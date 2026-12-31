@@ -4,7 +4,7 @@
 
 PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak, attack, use, and hotbar selection. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
 
-> **Status: v0.2.0 developer preview (Minecraft Java 26.4.1).** The body now covers both movement and a first player-legal **interaction layer**: attack/use through vanilla's own KeyMapping path, block breaking and placing, item use, hotbar selection, and screen open/close with screen-aware gating. It still is a foundation for player-level play, not a claim that the agent already plays like a person. See [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
+> **Status: v0.3.0 developer preview (Minecraft Java 26.4.1).** The body now includes gap-aware **parkour movement** (sprint-jump landings on 1–3-block gaps and seeded floating-platform courses) on top of the v0.2 player-legal interaction layer. It still is a foundation for player-level play, not a claim that the agent already plays like a person. See [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
 
 ![PlayerBody icon](src/main/resources/assets/playerbody/icon.png)
 
@@ -17,24 +17,23 @@ PlayerBody is deliberately narrow and measurable.
 - **Interaction is vanilla interaction.** `attack` and `use` feed the same `KeyMapping` state and click events as a human mouse, so cooldowns, block breaking, placement, item use and release semantics stay vanilla. Hotbar selection uses the vanilla inventory slot; a screen is closed through the client UI.
 - **Senses are local and bounded.** Nearby blocks and entities are collected in the client and filtered by the client's own line-of-sight raycast. No server query, ore map, chest contents, or hidden entity list is exposed.
 - **Leased control.** Every input command expires. If an agent stalls or crashes, vanilla keyboard control returns automatically. There is also an explicit stop endpoint.
-- **A movement yardstick.** The included benchmark measures flat speed, slalom turning, a one-block step-up, and a 180° turnaround, with explicit anti-cheat-style sanity checks (speed and step size).
+- **A movement yardstick.** The included benchmark measures flat speed, slalom turning, a one-block step-up, a 180° turnaround, 1/2/3-block gap jumps, a mixed floating-platform course, and seeded held-out parkour layouts, with explicit anti-cheat-style sanity checks (speed and step size).
 
 See [Prior art](docs/prior-art.md) for how this relates to Mineflayer, Baritone, MineBot, Minecraft Agent Body and other work. The combination of a small player-legal movement-and-interaction body, short leases, and a reproducible movement benchmark is the intended contribution.
 
 ## Current evidence
 
-Two consecutive v0.2.0 movement runs on 2026-12-31 (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed 4/4 each. Run 1 produced:
+On 2026-12-31 the v0.3.0 build (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed the 8-scenario fixed suite **8/8**, a 30-seed development suite **30/30**, and a fresh held-out parkour suite of seeds 301–320 **20/20** (the final set was run once after the controller was frozen). Every run had zero lease gaps, zero health lost, `stayed_on_course=true`, and all safety checks true. The held-out run ranged 4.50–9.00 s, averaged 4.50–5.45 m/s (0.802–0.971× sprint), with max speed 9.628 m/s and max step 0.385 blocks/tick.
 
 | Scenario | Result | Time | Avg speed | Notes |
 | --- | --- | ---: | ---: | --- |
-| Flat sprint, 48 blocks | PASS | 9.39 s | 5.15 m/s | 0.917× vanilla sprint speed; 48.35 m path; settled at target |
-| Six-gate slalom | PASS | 28.23 s | 4.21 m/s | 118.88 m path; 0.959 path efficiency; settled 0.63 m from target |
-| One-block plateau | PASS | 4.35 s | 3.98 m/s | exactly one jump input; finished on top at y=202; no damage |
-| 180° turnaround + return | PASS | 3.04 s | 3.25 m/s | 9.87 m path; settled 0.37 m from target |
+| Gap jump 1 / 2 / 3 blocks | PASS | 4.50 / 4.40 / 5.10 s | 4.30 / 4.49 / 4.34 m/s | landed on the far platform, grounded at y=201 |
+| Mixed floating platforms | PASS | 6.60 s | 5.06 m/s | four waypoints across diagonal and straight gaps |
+| Flat / slalom / step-up / turnaround | PASS | 9.80 / 30.41 / 4.70 / 3.50 s | 5.06 / 4.23 / 3.83 / 3.10 m/s | original v0.1 scenarios, also 4/4 |
 
-All four passed the provisional v0.1 gate: zero lease gaps, zero health lost, max step 0.281 blocks/tick, max speed 5.612 m/s. Run 2 timings were 9.46 s, 29.24 s, 4.14 s, and 3.04 s, also 4/4. See [the raw report](benchmarks/results/local-v0.2-2026-12-31.json), [validation notes](docs/validation.md), and [benchmark definitions](docs/benchmark.md). These are single-machine developer-preview numbers, not a human-baseline study.
+See [the fixed-suite report](benchmarks/results/m1-fixed-all-v0.3.0-final.json), [the final held-out report](benchmarks/results/m1-heldout-301-320-final.json), [the 30-seed development report](benchmarks/results/m1-dev12-trigger07-1-30.json), [validation notes](docs/validation.md), and [benchmark definitions](docs/benchmark.md). These are single-machine developer-preview numbers, not a human-baseline study.
 
-On the same build, scripted live interaction checks verified: hotbar slot selection; placing a stone block (count 16→15); breaking a block with a diamond pickaxe while `breaking.progress` was visible; eating a golden apple while `using_item` counted down; opening a chest screen; confirming movement/look/slot changes were suspended while the screen was open; and closing it with `close_screen`. See [the interaction live checks](benchmarks/results/interaction-live-checks-2026-12-31.json).
+The v0.2 interaction checks remain recorded in [the interaction live checks](benchmarks/results/interaction-live-checks-2026-12-31.json): hotbar selection, placing a stone block (count 16→15), breaking with a diamond pickaxe while `breaking.progress` was visible, eating a golden apple while `using_item` counted down, opening a chest screen, confirming movement/look/slot changes were suspended while the screen was open, and closing it with `close_screen`.
 
 ## Quick start (players)
 
@@ -56,7 +55,7 @@ Requirements: Minecraft **Java Edition 26.4.1**, Fabric Loader **0.20.1 or newer
 
    ```sh
    curl http://127.0.0.1:8734/v0/health
-   # {"ok":true,"name":"playerbody","version":"0.2.0","protocol":0}
+   # {"ok":true,"name":"playerbody","version":"0.3.0","protocol":0}
    curl -H "Authorization: Bearer $(cat ~/.minecraft/config/playerbody.token)" \
         http://127.0.0.1:8734/v0/state
    ```
@@ -92,6 +91,20 @@ const command = follower.next(state);
 if (command) await body.input(command); // send at ~20 Hz, each with a short lease
 // ...
 await body.stop();
+```
+
+For same-level gaps, use `ParkourFollower`. It scans the player-visible `senses.blocks`
+in the target direction, jumps when it sees a landing within `maxGapJump`, and
+brakes before an unjumpable edge. Set `targetY` to require a grounded arrival on the
+platform:
+
+```ts
+import { ParkourFollower } from './sdk/src/index.ts';
+
+const follower = new ParkourFollower({
+  x: 12.5, z: 22, targetY: 201,
+  jumpTriggerDistance: 0.7,
+});
 ```
 
 Interaction uses the same input endpoint:
@@ -135,11 +148,11 @@ See [docs/design.md](docs/design.md) for the principles, threading model, securi
 
 ## Scope and honest limitations
 
-v0.2 is a movement + first interaction body, not a complete Minecraft agent.
+v0.3 is a movement + first interaction body, not a complete Minecraft agent.
 
-- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, benchmark runner.
-- **Not yet implemented:** gap/parkour jumping, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. Attack is available as a raw player input; higher-level combat tactics are not. See [Roadmap](docs/roadmap.md).
-- The follower is a **flat-ground / one-block-step** controller. It is not a general navigator.
+- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, seeded parkour courses, benchmark runner.
+- **Not yet implemented:** 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. Attack is available as a raw player input; higher-level combat tactics are not. See [Roadmap](docs/roadmap.md).
+- The follower pair is a **flat-ground / one-block-step** `WaypointFollower` plus a **same-level gap** `ParkourFollower`. Neither is a general navigator; the parkour generator uses 3/5-wide landings and 5–7-block run-ups.
 - Nearby terrain is filtered by client raycast, but it is not FOV-limited: the body can report a block behind the player if the ray is unobstructed. There is no persistent memory model; an agent sees only the current observation.
 - Velocity is the previous completed tick's displacement ×20 (blocks/s). Teleport-sized displacement is reported as zero.
 - The body needs a running Minecraft client. It is not a headless protocol bot.
@@ -150,7 +163,7 @@ v0.2 is a movement + first interaction body, not a complete Minecraft agent.
 ```sh
 ./gradlew test            # Java unit tests (lease state, strict input parser, interaction state/parser)
 ./gradlew build           # compile, test, package the Fabric mod
-npm --prefix sdk test     # SDK / follower / CLI / interaction type tests (36 tests)
+npm --prefix sdk test     # SDK / follower / parkour / CLI / interaction type tests (50 tests)
 npm --prefix sdk run typecheck
 ```
 
@@ -163,8 +176,8 @@ The local acceptance path used a vanilla 26.4.1 server with RCON on loopback and
 | `src/main/java/dev/playerbody/core/` | version-independent lease state and strict BodyLink input parser |
 | `src/client/java/dev/playerbody/client/` | Fabric client mod: config, VirtualInput, InteractionController, observation builder, HTTP server |
 | `src/test/java/` | Java unit tests |
-| `sdk/` | TypeScript client, `WaypointFollower`, `walk-to` CLI, tests |
-| `benchmarks/` | Movement Benchmark v0.1: scenarios, RCON setup helper, runner, raw result |
+| `sdk/` | TypeScript client, `WaypointFollower`, `ParkourFollower`, `walk-to` CLI, tests |
+| `benchmarks/` | Movement Benchmark v0.2: scenarios, seeded parkour generator, RCON setup helper, runner, raw results |
 | `docs/` | design, protocol, benchmark, validation, roadmap, prior art |
 
 ## Contributing, security, license

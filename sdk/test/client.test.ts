@@ -151,15 +151,15 @@ test('waitForWorld throws WaitForWorldTimeoutError after its budget expires', as
 
   const startedAt = Date.now();
   await assert.rejects(
-    client.waitForWorld({ timeoutMs: 60, pollIntervalMs: 5 }),
+    client.waitForWorld({ timeoutMs: 200, pollIntervalMs: 5 }),
     (error: unknown) => {
       assert.ok(error instanceof WaitForWorldTimeoutError);
-      assert.equal(error.timeoutMs, 60);
-      assert.match(error.message, /Timed out after 60 ms/);
+      assert.equal(error.timeoutMs, 200);
+      assert.match(error.message, /Timed out after 200 ms/);
       return true;
     },
   );
-  assert.ok(Date.now() - startedAt >= 40, 'timeout should use the requested budget');
+  assert.ok(Date.now() - startedAt >= 150, 'timeout should use the requested budget');
   assert.ok(server.requests.length >= 2, 'waitForWorld should poll more than once');
 });
 

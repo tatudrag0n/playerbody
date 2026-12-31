@@ -47,7 +47,7 @@ PlayerBody is not an AI model, not a bot framework, not a server plugin, and not
 | `InteractionController` | client | Drives vanilla attack/use `KeyMapping` state and click events from leased flags; releases them on expiry/screen/world leave |
 | `ObservationBuilder` | client thread | Builds player state, hotbar, use/breaking feedback, screen, visibility-filtered blocks/entities, hit result |
 | `PlayerBodyClient` | client thread | Starts the server; attaches/detaches per world; applies one-shot requests; refreshes hit result; ticks VirtualInput/InteractionController |
-| `sdk/` | Node | `BodyClient`, token resolution, `WaypointFollower`, `walkTo`, CLI |
+| `sdk/` | Node | `BodyClient`, token resolution, `WaypointFollower`, `ParkourFollower`, `walkTo`, CLI |
 | `benchmarks/` | Node + RCON | Deterministic arena setup, scenario runner, metrics, raw report |
 
 ## Why a Fabric client mod?
@@ -79,6 +79,18 @@ Held-key state is replaced wholesale by each accepted input. Opposite directions
 ### Screen gating
 
 While `screen_open` is true (container, inventory, chat, pause, etc.), agent movement, look, hotbar selection, attack and use are suspended. The lease can still be accepted and its keys reported; the client simply does not apply them. `close_screen: true` is the one action that works while a screen is open. A player cannot walk around an open chest UI, so this is part of player legality and also prevents an agent from getting stuck after opening a container. The body does not yet click widgets inside a screen; it can only close it.
+
+### Parkour reflex and route execution
+
+`ParkourFollower` composes a `WaypointFollower` with a local support scan. In the direction of the current target it probes `senses.blocks` at 0.05-block steps up to 1.2 blocks ahead for the first missing support, then searches up to 4.5 blocks ahead for the first landing block. A gap up to `maxGapJump` (3.0, with two probe steps of measurement tolerance) is jumped when the edge is within the trigger distance (0.7 in the benchmark) and the player is on the ground and moving fast enough (3.5 blocks/s). If no landing is visible or the gap is too wide/slow, it stops approaching by commanding backward motion. It uses no hidden terrain.
+
+Several details are required for player-like landings and momentum:
+
+- Do not brake in midair. The base follower's brake test is restricted to `on_ground`; pressing backward while airborne just kills forward momentum and makes jumps land short.
+- While airborne inside the horizontal target radius, keep forward/sprint toward the target instead of going neutral; the target is not "arrived" until the player is on the ground at `targetY` (201 in the parkour benchmark).
+- Intermediate parkour waypoints use a very high `brakeDeceleration` (pass-through) so the agent carries sprint speed across platforms; the final waypoint uses normal braking. Arrival requires the correct height as well as horizontal proximity.
+- The benchmark runner detects a fall (feet more than 1.0 below the start level), marks `reason: fell`, teleports to the safe pad, and fails the scenario instead of letting the player die. It also refreshes the crosshair target each client tick and closes any stale client screen before a timed scenario.
+- The seeded course generator only emits courses whose centre-to-centre jump lines have a visible support gap within the controller limit; platform lengths 5–7 provide run-up after each landing. It is a deterministic generator, not a hand-authored test set.
 
 ### Lease state machine
 
@@ -140,11 +152,11 @@ Player-level is not “the movement looks human.” For this project it means:
 - **Robustness:** recover from collisions, turns, gaps, drops, water and server latency without resetting the world.
 - **Generalization:** succeed on held-out terrain, not a memorized benchmark arena.
 
-The movement benchmark v0.1 measures the first slice: flat sprint, a six-gate slalom, a one-block step-up, and a 180° turnaround. It is a regression gate and a foundation for harder tiers, not a full player-level evaluation. v0.2 adds scripted live interaction checks (hotbar, placement, breaking progress, item use, screen gating/close); see [validation.md](validation.md).
+The movement benchmark v0.2 measures the v0.1 slice (flat sprint, six-gate slalom, one-block step-up, 180° turnaround) plus 1/2/3-block gaps, a mixed floating-platform course, and seeded held-out platform courses. The parkour suite uses a 1080°/s turn-rate policy (the generic `WaypointFollower` default remains 540°/s). It is a regression gate and a foundation for harder tiers, not a full player-level evaluation. v0.2 also added scripted live interaction checks (hotbar, placement, breaking progress, item use, screen gating/close); see [validation.md](validation.md).
 
 ## Known limitations and next design questions
 
-- **No gap/parkour controller.** `WaypointFollower` jumps only when already colliding horizontally. It does not detect missing ground or plan landing points.
+- **Parkour scope.** The v0.3 controller handles same-level gaps up to 3 blocks on platform courses with 3- or 5-wide landings and 5–7-long run-ups. It does not yet control sprint speed for 1×1 pillar precision, varying heights, water, ladders, moving platforms, or arbitrary open-world navigation. A fall fails the scenario.
 - **No general navigation.** Straight-line waypoints, no obstacle map, no path search, no memory, no doors, no water/ladders/portals.
 - **Discrete keys.** No analog movement or mouse deltas. Players are also discrete, so this is fine for parity, but a continuous controller may need to choose its own input smoothing.
 - **FOV and memory.** Current senses are line-of-sight filtered but not FOV-limited and have no memory. A future “perception” layer should add field-of-view/attention, remembered blocks, and uncertainty.
@@ -158,7 +170,7 @@ The movement benchmark v0.1 measures the first slice: flat sprint, a six-gate sl
 ## Extension points
 
 1. Add the next low-level actions (for example inventory-screen widgets, crafting, container transfers, offhand swap) to `InputCommandParser`, `InteractionController` and `ObservationBuilder`. Keep them player-legal and observable, and respect screen gating.
-2. Add higher-level controllers in the SDK (gap jump, obstacle-aware waypoint navigation, fall avoidance, water escape). Keep them outside the body so different policies can compete on the same benchmark.
+2. Add higher-level controllers in the SDK (obstacle-aware waypoint navigation, fall avoidance, water escape). `ParkourFollower` is the first such layer; keep policies outside the body so different controllers can compete on the same benchmark.
 3. Add optional perceptual layers (FOV, memory, first-person frame) without granting hidden world access.
 4. Add a protocol adapter later behind BodyLink if headless deployment becomes important; it can be compared against this native client baseline.
-5. Expand the benchmark with human baselines, randomized worlds, latency injection and held-out courses.
+5. Expand the benchmark with human baselines, randomized worlds, dynamic obstacles and latency injection; the seeded held-out course suite is now in place.

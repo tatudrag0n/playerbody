@@ -19,8 +19,8 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
             "enabled=true",
             "port=8734",
             "# Nearby-block scan box, in blocks.",
-            "sense_radius=4",
-            "sense_vertical=3",
+            "sense_radius=5",
+            "sense_vertical=4",
             "# Nearby entities and a cap on how many are reported.",
             "entity_radius=16",
             "max_entities=24",
@@ -40,8 +40,8 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
 
         boolean enabled = readBoolean(properties, "enabled", true);
         int port = readInt(properties, "port", 8734, 1024, 65535);
-        int senseRadius = readInt(properties, "sense_radius", 4, 1, 8);
-        int senseVertical = readInt(properties, "sense_vertical", 3, 1, 8);
+        int senseRadius = readInt(properties, "sense_radius", 5, 1, 8);
+        int senseVertical = readInt(properties, "sense_vertical", 4, 1, 8);
         int entityRadius = readInt(properties, "entity_radius", 16, 0, 32);
         int maxEntities = readInt(properties, "max_entities", 24, 0, 64);
         String token = loadOrCreateToken(configDir.resolve("playerbody.token"));
@@ -97,4 +97,3 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
         return token;
     }
 }
-

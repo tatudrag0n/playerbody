@@ -1,6 +1,6 @@
-# Validation notes — v0.2.0 (2026-12-31)
+# Validation notes — v0.3.0 (2026-12-31)
 
-This page records what was actually executed for the v0.2 developer preview, on which software, and what the evidence does not cover. Commands and raw reports are kept in the repository. The v0.1 movement-only evidence is still available in the v0.1 result files and earlier commit `23abeb4`.
+This page records what was actually executed for the v0.3 developer preview, on which software, and what the evidence does not cover. v0.3 adds gap-aware parkour locomotion and a seeded parkour benchmark on top of the v0.2 interaction body. Earlier v0.2.0 interaction checks are retained below; the interaction code path is unchanged in v0.3.0, but it was not re-run in this cycle. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -17,7 +17,7 @@ This page records what was actually executed for the v0.2 developer preview, on 
 | Server | Vanilla 26.4.1 jar, local `127.0.0.1:25565`, offline mode, flat test world, RCON on loopback |
 | Client | Fabric development client via Loom, quick-play to the local server (`-Pplayerbody.quickPlay=127.0.0.1:25565`) |
 
-The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod.
+The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.3.0 client reported `version:"0.3.0"` from `/v0/health` after the final rebuild and restart.
 
 ## Automated checks
 
@@ -27,74 +27,60 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 36/36 passed |
+| `npm --prefix sdk test` | 50/50 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
 
-The Java tests cover lease expiry at its deadline, renewal, stop, world leave/enter invalidation, one-shot look/slot/close consumption, expired request suppression, attack/use key state, strict JSON validation, slot bounds and the new interaction field types. SDK tests use synthetic observations and a local fake HTTP server for auth, token precedence, 409 handling, waitForWorld, yaw/turn limits, alignment, braking, jump gating, sequence monotonicity, 20 Hz polling, CLI JSON output, timeout/stop-on-exit, interaction request round-trips and the new observation types.
+SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. The Java test counts are unchanged from v0.2 because the body API was not changed.
 
-## Live BodyLink checks (v0.1.0 movement foundation)
+## Live v0.3.0 parkour validation
 
-These checks were recorded on the v0.1.0 build. The v0.2.0 movement benchmark below re-ran the movement paths after interaction was added. On v0.2.0, `/v0/health` returned `version:"0.2.0"`, and in-world state included the new screen/hotbar/using/breaking fields.
+### Final runs
 
-| Check | Observed |
-| --- | --- |
-| `GET /v0/health` without auth | HTTP 200 `{ok:true,name:"playerbody",version:"0.1.0",protocol:0}` (v0.2.0 returned the same shape with `0.2.0`) |
-| `GET /v0/state` without auth | HTTP 401 `unauthorized` |
-| `POST /v0/input` before a world was joined | HTTP 409 `not_in_world` |
-| `GET /v0/state` in-world | `connected:true`, `player` and line-of-sight `senses` present; `screen_open` and interaction feedback present |
-| State while sprinting | `velocity.z` 5.608 m/s; rest velocity is 0 |
-| Look request (`yaw:90, pitch:15`) | Next state reports `yaw:90, pitch:15` |
-| Jump request at rest | Apex 1.252 blocks above start; landed back at y=201, `on_ground:true` |
-| Lease 200 ms, no renewal | Active at 80 ms (107 ms remaining); inactive with all keys false by 380 ms; horizontal speed 0 by 730 ms |
+All three reports below were produced on the final v0.3.0 build with the final controller policy (parkour turn rate 1080°/s, jump trigger 0.7 blocks, pass-through intermediate waypoints, grounded arrival at `targetY:201`).
 
-The v0.1 live-check JSON remains at [`benchmarks/results/final-live-checks.json`](../benchmarks/results/final-live-checks.json).
+| Suite | Seeds | Result | Report |
+| --- | --- | --- | --- |
+| Fixed v0.2 scenarios | — | **8/8** | [`m1-fixed-all-v0.3.0-final.json`](../benchmarks/results/m1-fixed-all-v0.3.0-final.json) |
+| Development parkour | 1–30 | **30/30** | [`m1-dev12-trigger07-1-30.json`](../benchmarks/results/m1-dev12-trigger07-1-30.json) |
+| Final held-out parkour | 301–320 | **20/20** | [`m1-heldout-301-320-final.json`](../benchmarks/results/m1-heldout-301-320-final.json) |
 
-## Live interaction checks (new in v0.2.0)
+The final held-out seeds 301–320 were generated and run once after the controller and benchmark were frozen; they were not used for tuning. Across all 20: time 4.50–9.00 s, average speed 4.50–5.45 m/s (0.802–0.971× sprint), max speed 9.628 m/s, max step 0.385 blocks/tick, minimum `min_y` 201, zero lease gaps, zero health lost, `stayed_on_course=true`, and every check true.
 
-Scripted HTTP calls through BodyLink on the v0.2.0 build, with RCON used only for world/inventory setup and teleport. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
+Across the 30 development seeds: time 4.00–9.30 s, average speed 4.71–5.71 m/s (0.839–1.018× sprint), max speed 9.629 m/s, max step 0.481 blocks/tick, minimum `min_y` 201, zero lease gaps, zero health lost, all checks true. Across the fixed 8 scenarios: zero lease gaps, zero health lost, max step 0.384 blocks/tick, max speed 9.612 m/s, all checks true. The fixed-suite times are in [benchmark.md](benchmark.md); the 20 held-out seed rows are also listed there.
+
+### Tuning history and failures
+
+An earlier candidate held-out set (seeds 201–220) was run with the then-current 0.8-block jump trigger. It passed 17/20; seeds 204, 215 and 220 failed with `reason: fell` at 3-block gaps after landing short. The diagnosis was that the 0.8 trigger jumped a fraction of a block too early, leaving the sprint-jump a few centimetres short. That candidate set was used to diagnose the issue and is retained as [`m1-candidate-201-220-trigger08.json`](../benchmarks/results/m1-candidate-201-220-trigger08.json); it is **not** the final held-out set. After lowering `jumpTriggerDistance` to 0.7, seeds 204, 215 and 220 passed 3/3 runs each, the development suite 1–30 passed 30/30, the fixed suite was re-run at 8/8, and the fresh final held-out set 301–320 passed 20/20.
+
+Other development iterations included tuning platform run-up length (platforms are now 5–7 blocks long), allowing two probe steps of gap-measurement tolerance for diagonal gaps, faster 1080°/s parkour turning, and airborne momentum/braking fixes. Earlier exploratory reports are not used as acceptance evidence; the three final reports above are.
+
+## Earlier v0.2.0 interaction evidence (unchanged code path)
+
+These checks were recorded on the v0.2.0 build with scripted BodyLink calls. The interaction source is unchanged in v0.3.0; it was not re-run in this validation cycle. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
 
 | Interaction | Observed |
 | --- | --- |
 | Hotbar selection | `select_slot:1` changed `selected_slot` 0→1 and `main_hand` to `minecraft:dirt`; selecting 0 restored stone. |
-| Block placement | With stone in slot 0 and `looking_at` the top face of `(10,200,-1)`, holding `use` placed `minecraft:stone` at `(10,201,-1)`; main-hand count went 16→15. |
-| Block breaking | With a diamond pickaxe in slot 3 and looking at `(10,201,-1)`, holding `attack` produced `breaking.active:true` and `progress` samples 0.178 → 0.711; the block disappeared and `breaking.active` returned false. |
-| Held item use | With a golden apple in slot 2, holding `use` produced `using_item.active:true`; `remaining_ticks` counted 31→25→19→14→8→3 while `ticks_used` rose 1→7→13→18→24→29; the stack went 4→3 and `using_item.active` returned false. |
-| Screen open | Using a chest at `(10,201,-2)` opened a screen: `screen_open:true`, `screen_type:"ContainerScreen"`. |
-| Screen gating | While the screen was open, a lease with `forward:true`, `look yaw:90`, `select_slot:0`, `attack:true`, `use:true` was accepted (`input.active:true`) but position `(10.5,201,-3.5)`, yaw 0 and selected slot 2 were unchanged. |
-| Close screen | `close_screen:true` changed `screen_open` to false; a following `select_slot:0` changed the selected slot to 0, so actions resumed. |
-| Lease expiry releases attack | A 250 ms attack lease had `breaking.active:true` at 100 ms (118 ms remaining) and `breaking.active:false` plus `input.active:false` at 600 ms. |
+| Block placement | Holding `use` placed `minecraft:stone` at `(10,201,-1)`; main-hand count went 16→15. |
+| Block breaking | A diamond pickaxe produced `breaking.progress` 0.178→0.711; the block disappeared and `breaking.active` returned false. |
+| Held item use | A golden apple produced `using_item.active:true` with remaining/used ticks counting down; the stack went 4→3. |
+| Screen open | A chest opened `screen_open:true`, `screen_type:"ContainerScreen"`. |
+| Screen gating | A lease with movement/look/slot/attack/use was accepted but left position, yaw and selected slot unchanged. |
+| Close screen | `close_screen:true` closed the screen; the next slot selection applied. |
+| Lease expiry releases attack | A 250 ms attack lease had `breaking.active:true` at 100 ms and false plus `input.active:false` at 600 ms. |
 
-The placement/breaking tests used `(10,201,-1)`. The client also calls `Minecraft.pick(1.0F)` each tick to refresh the crosshair hit result instead of relying on the render thread's last frame.
-
-## Movement benchmark
-
-Two consecutive v0.2.0 full runs passed 4/4 both times. Raw reports:
-
-- [`benchmarks/results/local-v0.2-2026-12-31.json`](../benchmarks/results/local-v0.2-2026-12-31.json) (run 1)
-- [`benchmarks/results/local-v0.2-2026-12-31-run2.json`](../benchmarks/results/local-v0.2-2026-12-31-run2.json) (run 2)
-
-Run 1:
-
-| Scenario | Time | Avg speed | Max speed | Path | Settled | Result |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| flat_sprint_48 | 9.39 s | 5.15 m/s | 5.612 m/s | 48.35 m | 0.00 m | PASS |
-| slalom_6 | 28.23 s | 4.21 m/s | 5.612 m/s | 118.88 m | 0.63 m | PASS |
-| step_up_plateau | 4.35 s | 3.98 m/s | 5.612 m/s | 17.28 m | 0.31 m | PASS |
-| turn_around_8 | 3.04 s | 3.25 m/s | 5.612 m/s | 9.87 m | 0.37 m | PASS |
-
-Run 2: 9.46 s, 29.24 s, 4.14 s, 3.04 s; 4/4 passed. Across both runs: `lease_gap_samples=0`, `health_lost=0`, `max_step_per_tick=0.281`, and every safety check was true. Step-up used one jump input and ended at y=202.
-
-These are single-machine developer-preview measurements. They are not a human baseline, not held-out terrain, and not evidence of full player-level movement. See [benchmark.md](benchmark.md) for definitions and limitations.
+The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0.2.0 four-scenario movement reports remain in the repository history and [`benchmarks/results/`](../benchmarks/results/).
 
 ## What was not validated
 
 - No human baseline or inter-rater comparison.
-- No gap/parkour, water, ladder, dynamic obstacle, latency, packet-loss, or multi-seed movement tests.
+- No 1×1-pillar precision, variable-height parkour, step-downs, water, ladders, slabs/stairs, dynamic obstacles, latency, packet-loss or long-horizon movement tests.
+- The seeded generator uses 3- or 5-wide landings with 5–7-block run-ups; shorter landings and jump timing under more severe scheduler jitter remain future work.
 - No inventory-screen widgets, crafting, container transfers, chat, sleeping, trading or portals. Opening a container screen and closing it was validated; editing inside the screen was not.
 - No entity combat validation beyond the raw attack path (block breaking and attack-lease release were validated).
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
-- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above.
+- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0.

@@ -32,6 +32,8 @@ export {
   yawToTarget,
 } from './follower.ts';
 export type { FollowerInput, WaypointFollowerOptions } from './follower.ts';
+export { ParkourFollower } from './parkour.ts';
+export type { GapAction, GapAnalysis, ParkourFollowerOptions } from './parkour.ts';
 export {
   DEFAULT_WALK_POLL_INTERVAL_MS,
   DEFAULT_WALK_TIMEOUT_MS,

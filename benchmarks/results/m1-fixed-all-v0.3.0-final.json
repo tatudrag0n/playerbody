@@ -1,0 +1,505 @@
+{
+  "benchmark": "Playerbody Movement Benchmark",
+  "version": "0.2.0",
+  "generated_at": "2026-12-31T05:49:37.850Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "vanilla_reference": {
+    "walkMps": 4.317,
+    "sprintMps": 5.612
+  },
+  "summary": {
+    "total": 8,
+    "passed": 8
+  },
+  "results": [
+    {
+      "id": "flat_sprint_48",
+      "title": "Flat sprint, 48 blocks",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 9802,
+        "game_ticks": 196,
+        "path_length_m": 49.582315654764855,
+        "ideal_path_length_m": 48,
+        "avg_speed_mps": 5.0583876407636055,
+        "max_speed_mps": 5.612336132432638,
+        "speed_ratio_vs_sprint": 0.9013520386250188,
+        "path_efficiency": 0.9680870965006493,
+        "max_step_per_tick": 0.2806168066216319,
+        "collision_samples": 0,
+        "jump_inputs": 0,
+        "airborne_events": 0,
+        "lease_gap_samples": 0,
+        "state_samples": 98,
+        "input_count": 97,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.4772769630860765
+      },
+      "waypointTimesMs": [
+        9802
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 13527
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 44.131697005626265,
+        "yaw": 0,
+        "tick": 13723
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 44.97727696308608,
+        "distanceToFinalWaypoint": 0.4772769630860765
+      }
+    },
+    {
+      "id": "slalom_6",
+      "title": "Six-gate slalom",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 30409,
+        "game_ticks": 608,
+        "path_length_m": 128.7729846539207,
+        "ideal_path_length_m": 113.98554449474005,
+        "avg_speed_mps": 4.234699748558674,
+        "max_speed_mps": 5.612336272523631,
+        "speed_ratio_vs_sprint": 0.7545794277545748,
+        "path_efficiency": 0.8851665960921686,
+        "max_step_per_tick": 0.28061681362618157,
+        "collision_samples": 0,
+        "jump_inputs": 0,
+        "airborne_events": 0,
+        "lease_gap_samples": 0,
+        "state_samples": 304,
+        "input_count": 298,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.336667779909913
+      },
+      "waypointTimesMs": [
+        4000,
+        9400,
+        15401,
+        20803,
+        26206,
+        30409
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 13741
+      },
+      "end": {
+        "x": 10.706588337390908,
+        "y": 201,
+        "z": 32.39409348557333,
+        "yaw": 62.85384,
+        "tick": 14349
+      },
+      "settled": {
+        "x": 10.799589627806657,
+        "y": 201,
+        "z": 32.34640556995731,
+        "distanceToFinalWaypoint": 0.336667779909913
+      }
+    },
+    {
+      "id": "step_up_plateau",
+      "title": "Jump onto a one-block plateau",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4702,
+        "game_ticks": 94,
+        "path_length_m": 17.991047370568545,
+        "ideal_path_length_m": 17,
+        "avg_speed_mps": 3.826254225982251,
+        "max_speed_mps": 5.612335998239022,
+        "speed_ratio_vs_sprint": 0.6817986860267732,
+        "path_efficiency": 0.9449144149222911,
+        "max_step_per_tick": 0.2806168014350483,
+        "collision_samples": 3,
+        "jump_inputs": 2,
+        "airborne_events": 1,
+        "lease_gap_samples": 0,
+        "state_samples": 47,
+        "input_count": 46,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.03830578216960845
+      },
+      "waypointTimesMs": [
+        4702
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 14367
+      },
+      "end": {
+        "x": 10.5,
+        "y": 202,
+        "z": 12.973246172759588,
+        "yaw": 0,
+        "tick": 14461
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 202,
+        "z": 13.538305782169608,
+        "distanceToFinalWaypoint": 0.03830578216960845
+      }
+    },
+    {
+      "id": "turn_around_8",
+      "title": "Turn around and return",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3500,
+        "game_ticks": 70,
+        "path_length_m": 10.841660026661117,
+        "ideal_path_length_m": 9,
+        "avg_speed_mps": 3.097617150474605,
+        "max_speed_mps": 5.612331067477321,
+        "speed_ratio_vs_sprint": 0.551963141567107,
+        "path_efficiency": 0.8301311771322635,
+        "max_step_per_tick": 0.28061661086110057,
+        "collision_samples": 0,
+        "jump_inputs": 0,
+        "airborne_events": 0,
+        "lease_gap_samples": 0,
+        "state_samples": 35,
+        "input_count": 34,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.23195239608777918
+      },
+      "waypointTimesMs": [
+        3500
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": 0.5,
+        "yaw": 0,
+        "tick": 14479
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": -8.372562622590367,
+        "yaw": -180,
+        "tick": 14549
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": -8.26804760391222,
+        "distanceToFinalWaypoint": 0.23195239608777918
+      }
+    },
+    {
+      "id": "gap_jump_1",
+      "title": "One-block gap jump",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4501,
+        "game_ticks": 90,
+        "path_length_m": 19.36283148931354,
+        "ideal_path_length_m": 18,
+        "avg_speed_mps": 4.301895465299609,
+        "max_speed_mps": 9.612335998239026,
+        "speed_ratio_vs_sprint": 0.7665530052208853,
+        "path_efficiency": 0.9296161054716768,
+        "max_step_per_tick": 0.38425680117025474,
+        "collision_samples": 0,
+        "jump_inputs": 2,
+        "airborne_events": 1,
+        "lease_gap_samples": 0,
+        "state_samples": 45,
+        "input_count": 44,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.046227438238403806
+      },
+      "waypointTimesMs": [
+        4501
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 14567
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.36124000313968,
+        "yaw": 0,
+        "tick": 14657
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.453772561761596,
+        "distanceToFinalWaypoint": 0.046227438238403806
+      }
+    },
+    {
+      "id": "gap_jump_2",
+      "title": "Two-block gap jump",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4401,
+        "game_ticks": 88,
+        "path_length_m": 19.755647516843602,
+        "ideal_path_length_m": 18,
+        "avg_speed_mps": 4.488899685717701,
+        "max_speed_mps": 9.612334622488055,
+        "speed_ratio_vs_sprint": 0.7998752112825555,
+        "path_efficiency": 0.9111318667056222,
+        "max_step_per_tick": 0.38425674799747744,
+        "collision_samples": 0,
+        "jump_inputs": 2,
+        "airborne_events": 1,
+        "lease_gap_samples": 0,
+        "state_samples": 44,
+        "input_count": 43,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.3179566624872887
+      },
+      "waypointTimesMs": [
+        4401
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 14675
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.286558356190797,
+        "yaw": 0,
+        "tick": 14763
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.182043337512711,
+        "distanceToFinalWaypoint": 0.3179566624872887
+      }
+    },
+    {
+      "id": "gap_jump_3",
+      "title": "Three-block gap jump",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5100,
+        "game_ticks": 102,
+        "path_length_m": 22.140322004907468,
+        "ideal_path_length_m": 18,
+        "avg_speed_mps": 4.341239608805386,
+        "max_speed_mps": 9.612334622488055,
+        "speed_ratio_vs_sprint": 0.7735637221677453,
+        "path_efficiency": 0.8129963058355812,
+        "max_step_per_tick": 0.38425674799747744,
+        "collision_samples": 0,
+        "jump_inputs": 2,
+        "airborne_events": 1,
+        "lease_gap_samples": 0,
+        "state_samples": 51,
+        "input_count": 50,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.3611144404147755
+      },
+      "waypointTimesMs": [
+        5100
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 14781
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.244349568288799,
+        "yaw": 0,
+        "tick": 14883
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 14.138885559585225,
+        "distanceToFinalWaypoint": 0.3611144404147755
+      }
+    },
+    {
+      "id": "parkour_mixed_1",
+      "title": "Mixed platform parkour (2/2.6/2.4/2.0 block gaps)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6600,
+        "game_ticks": 132,
+        "path_length_m": 33.42224318746405,
+        "ideal_path_length_m": 29.614226788360828,
+        "avg_speed_mps": 5.063976240524856,
+        "max_speed_mps": 9.612331067477324,
+        "speed_ratio_vs_sprint": 0.902347868945983,
+        "path_efficiency": 0.8860634105932326,
+        "max_step_per_tick": 0.384256610596307,
+        "collision_samples": 0,
+        "jump_inputs": 8,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 66,
+        "input_count": 62,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.21847185340198322
+      },
+      "waypointTimesMs": [
+        1900,
+        3300,
+        5101,
+        6600
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 14901
+      },
+      "end": {
+        "x": 10.499765113175114,
+        "y": 201,
+        "z": 23.532277939175028,
+        "yaw": 2.668574,
+        "tick": 15033
+      },
+      "settled": {
+        "x": 10.4915297351096,
+        "y": 201,
+        "z": 23.71830759341256,
+        "distanceToFinalWaypoint": 0.21847185340198322
+      }
+    }
+  ]
+}

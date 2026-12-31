@@ -196,7 +196,9 @@ export class WaypointFollower {
         towardSpeed * dtSeconds +
         (towardSpeed * towardSpeed) / (2 * this.#brakeDeceleration);
       const remaining = distance - this.#stopRadius;
-      const mustBrake = remaining <= stoppingDistance;
+      // A player cannot brake with the backward key while airborne; pressing
+      // back in midair just kills forward momentum and makes jumps land short.
+      const mustBrake = player.on_ground && remaining <= stoppingDistance;
 
       if (aligned && !mustBrake) {
         keys.forward = true;

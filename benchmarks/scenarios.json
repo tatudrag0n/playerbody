@@ -173,6 +173,179 @@
         "maxLeaseGapSamples": 0,
         "maxStepPerTick": 0.6
       }
+    },
+    {
+      "id": "gap_jump_1",
+      "title": "One-block gap jump",
+      "description": "A one-block gap is cut across the floor at z=4. The ParkourFollower must see missing support, jump, and land beyond it.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 14.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 15000,
+      "setup": [
+        "fill 8 200 4 12 200 4 minecraft:air"
+      ],
+      "controller": "parkour",
+      "follower": {
+        "maxGapJump": 3,
+        "jumpTriggerDistance": 0.7,
+        "lookAhead": 1.2,
+        "landingSearch": 4.5,
+        "minJumpSpeed": 3.5,
+        "targetY": 201,
+        "turnRateDegPerSec": 1080
+      },
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "gap_jump_2",
+      "title": "Two-block gap jump",
+      "description": "A two-block gap is cut across the floor at z=3..4. The ParkourFollower must jump from sensory support information and land beyond it.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 14.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 15000,
+      "setup": [
+        "fill 8 200 3 12 200 4 minecraft:air"
+      ],
+      "controller": "parkour",
+      "follower": {
+        "maxGapJump": 3,
+        "jumpTriggerDistance": 0.7,
+        "lookAhead": 1.2,
+        "landingSearch": 4.5,
+        "minJumpSpeed": 3.5,
+        "targetY": 201,
+        "turnRateDegPerSec": 1080
+      },
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "gap_jump_3",
+      "title": "Three-block gap jump",
+      "description": "A three-block gap is cut across the floor at z=3..5. This is the sprint-jump edge case for the v0.3 controller.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 14.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 15000,
+      "setup": [
+        "fill 8 200 3 12 200 5 minecraft:air"
+      ],
+      "controller": "parkour",
+      "follower": {
+        "maxGapJump": 3,
+        "jumpTriggerDistance": 0.7,
+        "lookAhead": 1.2,
+        "landingSearch": 4.5,
+        "minJumpSpeed": 3.5,
+        "targetY": 201,
+        "turnRateDegPerSec": 1080
+      },
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "parkour_mixed_1",
+      "title": "Mixed platform parkour (2/2.6/2.4/2.0 block gaps)",
+      "description": "A chain of five floating platforms with alternating diagonal and straight gaps. The controller must jump from block observations, turn, land, and continue without falling.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 5.5
+        },
+        {
+          "x": 14.5,
+          "z": 10.5
+        },
+        {
+          "x": 10.5,
+          "z": 16.5
+        },
+        {
+          "x": 10.5,
+          "z": 23.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 30000,
+      "setup": [
+        "fill -10 200 -10 30 200 50 minecraft:air",
+        "fill 6 200 -10 14 200 1 minecraft:stone",
+        "fill 8 200 4 12 200 6 minecraft:stone",
+        "fill 12 200 9 16 200 12 minecraft:stone",
+        "fill 8 200 15 12 200 18 minecraft:stone",
+        "fill 9 200 21 11 200 25 minecraft:stone"
+      ],
+      "controller": "parkour",
+      "follower": {
+        "maxGapJump": 3,
+        "jumpTriggerDistance": 0.7,
+        "lookAhead": 1.2,
+        "landingSearch": 4.5,
+        "minJumpSpeed": 3.5,
+        "targetY": 201,
+        "turnRateDegPerSec": 1080
+      },
+      "targets": {
+        "maxTimeMs": 20000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
     }
   ]
 }

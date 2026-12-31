@@ -1,0 +1,3509 @@
+{
+  "benchmark": "Playerbody Movement Benchmark",
+  "version": "0.2.0",
+  "generated_at": "2026-12-31T05:48:06.923Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "vanilla_reference": {
+    "walkMps": 4.317,
+    "sprintMps": 5.612
+  },
+  "summary": {
+    "total": 30,
+    "passed": 30
+  },
+  "results": [
+    {
+      "id": "heldout_1",
+      "title": "Held-out parkour seed 1 (gaps 1/1/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6010,
+        "game_ticks": 121,
+        "path_length_m": 32.87033600642055,
+        "ideal_path_length_m": 32.98835380875432,
+        "avg_speed_mps": 5.469273877940192,
+        "max_speed_mps": 9.612304975623587,
+        "speed_ratio_vs_sprint": 0.9745676902958289,
+        "path_efficiency": 1.0035904045006026,
+        "max_step_per_tick": 0.4806152487811793,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 100,
+        "input_count": 96,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.10203979185236725
+      },
+      "waypointTimesMs": [
+        1738,
+        3075,
+        4710,
+        6010
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9002
+      },
+      "end": {
+        "x": 10.566129209933198,
+        "y": 201,
+        "z": 28.77812795025148,
+        "yaw": 16.515965,
+        "tick": 9123
+      },
+      "settled": {
+        "x": 10.5294496522861,
+        "y": 201,
+        "z": 28.902302317829427,
+        "distanceToFinalWaypoint": 0.10203979185236725
+      },
+      "course": {
+        "seed": 1,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 10,
+            "z1": 3,
+            "x2": 14,
+            "z2": 8
+          },
+          {
+            "x1": 10,
+            "z1": 10,
+            "x2": 14,
+            "z2": 15
+          },
+          {
+            "x1": 11,
+            "z1": 19,
+            "x2": 13,
+            "z2": 24
+          },
+          {
+            "x1": 9,
+            "z1": 26,
+            "x2": 11,
+            "z2": 31
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 6
+          },
+          {
+            "x": 12.5,
+            "z": 13
+          },
+          {
+            "x": 12.5,
+            "z": 22
+          },
+          {
+            "x": 10.5,
+            "z": 29
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_2",
+      "title": "Held-out parkour seed 2 (gaps 1/2/1/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7285,
+        "game_ticks": 145,
+        "path_length_m": 34.702972048906545,
+        "ideal_path_length_m": 33.785917432503666,
+        "avg_speed_mps": 4.763620047893829,
+        "max_speed_mps": 9.621256120617389,
+        "speed_ratio_vs_sprint": 0.8488275210074534,
+        "path_efficiency": 0.9735741764391106,
+        "max_step_per_tick": 0.4806152422178704,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 120,
+        "input_count": 116,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.052205654933456955
+      },
+      "waypointTimesMs": [
+        1637,
+        3140,
+        4576,
+        7285
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9137
+      },
+      "end": {
+        "x": 13.499735139204224,
+        "y": 201,
+        "z": 29.41746877565763,
+        "yaw": -0.0265166,
+        "tick": 9282
+      },
+      "settled": {
+        "x": 13.499988811720351,
+        "y": 201,
+        "z": 29.947794346265432,
+        "distanceToFinalWaypoint": 0.052205654933456955
+      },
+      "course": {
+        "seed": 2,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 11,
+            "z1": 3,
+            "x2": 13,
+            "z2": 7
+          },
+          {
+            "x1": 12,
+            "z1": 10,
+            "x2": 14,
+            "z2": 15
+          },
+          {
+            "x1": 12,
+            "z1": 17,
+            "x2": 14,
+            "z2": 23
+          },
+          {
+            "x1": 12,
+            "z1": 27,
+            "x2": 14,
+            "z2": 32
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 5.5
+          },
+          {
+            "x": 13.5,
+            "z": 13
+          },
+          {
+            "x": 13.5,
+            "z": 20.5
+          },
+          {
+            "x": 13.5,
+            "z": 30
+          }
+        ],
+        "gaps": [
+          1,
+          2,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_3",
+      "title": "Held-out parkour seed 3 (gaps 1/2/2/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6453,
+        "game_ticks": 130,
+        "path_length_m": 32.99618164816113,
+        "ideal_path_length_m": 33.24337505907928,
+        "avg_speed_mps": 5.113308794074248,
+        "max_speed_mps": 9.612305019628161,
+        "speed_ratio_vs_sprint": 0.9111384166205003,
+        "path_efficiency": 1.0074915762543066,
+        "max_step_per_tick": 0.480615250981408,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 107,
+        "input_count": 103,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.26953401913420705
+      },
+      "waypointTimesMs": [
+        1673,
+        3112,
+        4549,
+        6453
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9296
+      },
+      "end": {
+        "x": 10.560658021432214,
+        "y": 201,
+        "z": 28.93842416573253,
+        "yaw": 6.165957,
+        "tick": 9426
+      },
+      "settled": {
+        "x": 10.528939238687993,
+        "y": 201,
+        "z": 29.23202405343987,
+        "distanceToFinalWaypoint": 0.26953401913420705
+      },
+      "course": {
+        "seed": 3,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 10,
+            "z1": 3,
+            "x2": 12,
+            "z2": 8
+          },
+          {
+            "x1": 9,
+            "z1": 11,
+            "x2": 11,
+            "z2": 16
+          },
+          {
+            "x1": 10,
+            "z1": 19,
+            "x2": 12,
+            "z2": 23
+          },
+          {
+            "x1": 8,
+            "z1": 26,
+            "x2": 12,
+            "z2": 32
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 11.5,
+            "z": 6
+          },
+          {
+            "x": 10.5,
+            "z": 14
+          },
+          {
+            "x": 11.5,
+            "z": 21.5
+          },
+          {
+            "x": 10.5,
+            "z": 29.5
+          }
+        ],
+        "gaps": [
+          1,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_4",
+      "title": "Held-out parkour seed 4 (gaps 1/2/3/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7847,
+        "game_ticks": 157,
+        "path_length_m": 37.11774541356055,
+        "ideal_path_length_m": 35.12645295000289,
+        "avg_speed_mps": 4.730182925138339,
+        "max_speed_mps": 9.61230499812803,
+        "speed_ratio_vs_sprint": 0.8428693736882287,
+        "path_efficiency": 0.946352009224403,
+        "max_step_per_tick": 0.48061524990640153,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 129,
+        "input_count": 125,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.31835191541716074
+      },
+      "waypointTimesMs": [
+        1637,
+        3075,
+        4644,
+        7847
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9440
+      },
+      "end": {
+        "x": 10.500011105215368,
+        "y": 201,
+        "z": 31.143846382469004,
+        "yaw": 0.0010046732,
+        "tick": 9597
+      },
+      "settled": {
+        "x": 10.500011105215368,
+        "y": 201,
+        "z": 31.181648084776533,
+        "distanceToFinalWaypoint": 0.31835191541716074
+      },
+      "course": {
+        "seed": 4,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 10,
+            "z2": 7
+          },
+          {
+            "x1": 8,
+            "z1": 10,
+            "x2": 12,
+            "z2": 14
+          },
+          {
+            "x1": 9,
+            "z1": 18,
+            "x2": 11,
+            "z2": 24
+          },
+          {
+            "x1": 9,
+            "z1": 28,
+            "x2": 11,
+            "z2": 34
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 5.5
+          },
+          {
+            "x": 10.5,
+            "z": 12.5
+          },
+          {
+            "x": 10.5,
+            "z": 21.5
+          },
+          {
+            "x": 10.5,
+            "z": 31.5
+          }
+        ],
+        "gaps": [
+          1,
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_5",
+      "title": "Held-out parkour seed 5 (gaps 3/1/3/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6985,
+        "game_ticks": 140,
+        "path_length_m": 34.52170083012261,
+        "ideal_path_length_m": 34.5,
+        "avg_speed_mps": 4.942262108822135,
+        "max_speed_mps": 9.612319142555808,
+        "speed_ratio_vs_sprint": 0.880659677266952,
+        "path_efficiency": 0.9993713858355532,
+        "max_step_per_tick": 0.4805054489600593,
+        "collision_samples": 0,
+        "jump_inputs": 7,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 115,
+        "input_count": 111,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.46907278891969995
+      },
+      "waypointTimesMs": [
+        2071,
+        3208,
+        4779,
+        6985
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9612
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 30.507352263691683,
+        "yaw": 0,
+        "tick": 9752
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 30.5309272110803,
+        "distanceToFinalWaypoint": 0.46907278891969995
+      },
+      "course": {
+        "seed": 5,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 5,
+            "x2": 12,
+            "z2": 9
+          },
+          {
+            "x1": 8,
+            "z1": 11,
+            "x2": 12,
+            "z2": 16
+          },
+          {
+            "x1": 8,
+            "z1": 20,
+            "x2": 12,
+            "z2": 24
+          },
+          {
+            "x1": 9,
+            "z1": 28,
+            "x2": 11,
+            "z2": 33
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 7.5
+          },
+          {
+            "x": 10.5,
+            "z": 14
+          },
+          {
+            "x": 10.5,
+            "z": 22.5
+          },
+          {
+            "x": 10.5,
+            "z": 31
+          }
+        ],
+        "gaps": [
+          3,
+          1,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_6",
+      "title": "Held-out parkour seed 6 (gaps 1/1/1/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5646,
+        "game_ticks": 113,
+        "path_length_m": 31.11674246795629,
+        "ideal_path_length_m": 31.147218118859016,
+        "avg_speed_mps": 5.511289845546633,
+        "max_speed_mps": 9.618131696512407,
+        "speed_ratio_vs_sprint": 0.982054498493698,
+        "path_efficiency": 1.00097939721467,
+        "max_step_per_tick": 0.4809065848256203,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 94,
+        "input_count": 90,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.26271444341920974
+      },
+      "waypointTimesMs": [
+        1704,
+        3006,
+        4209,
+        5646
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9766
+      },
+      "end": {
+        "x": 11.480314227388922,
+        "y": 201,
+        "z": 26.802275528634233,
+        "yaw": -5.6779265,
+        "tick": 9879
+      },
+      "settled": {
+        "x": 11.525952582696782,
+        "y": 201,
+        "z": 27.261429421130124,
+        "distanceToFinalWaypoint": 0.26271444341920974
+      },
+      "course": {
+        "seed": 6,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 3,
+            "x2": 11,
+            "z2": 8
+          },
+          {
+            "x1": 10,
+            "z1": 10,
+            "x2": 14,
+            "z2": 14
+          },
+          {
+            "x1": 9,
+            "z1": 16,
+            "x2": 11,
+            "z2": 22
+          },
+          {
+            "x1": 9,
+            "z1": 24,
+            "x2": 13,
+            "z2": 29
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 6
+          },
+          {
+            "x": 12.5,
+            "z": 12.5
+          },
+          {
+            "x": 10.5,
+            "z": 19.5
+          },
+          {
+            "x": 11.5,
+            "z": 27
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_7",
+      "title": "Held-out parkour seed 7 (gaps 1/2/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5846,
+        "game_ticks": 117,
+        "path_length_m": 28.168056497190342,
+        "ideal_path_length_m": 27,
+        "avg_speed_mps": 4.818346988913846,
+        "max_speed_mps": 9.612305015445738,
+        "speed_ratio_vs_sprint": 0.8585792923937715,
+        "path_efficiency": 0.9585325846919239,
+        "max_step_per_tick": 0.48061525077228695,
+        "collision_samples": 0,
+        "jump_inputs": 3,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 96,
+        "input_count": 93,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.415731066343497
+      },
+      "waypointTimesMs": [
+        1772,
+        3708,
+        5846
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 9893
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 23.069231978274033,
+        "yaw": 0,
+        "tick": 10010
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 23.084268933656503,
+        "distanceToFinalWaypoint": 0.415731066343497
+      },
+      "course": {
+        "seed": 7,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 12,
+            "z2": 9
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 17
+          },
+          {
+            "x1": 9,
+            "z1": 21,
+            "x2": 11,
+            "z2": 25
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 6.5
+          },
+          {
+            "x": 10.5,
+            "z": 15
+          },
+          {
+            "x": 10.5,
+            "z": 23.5
+          }
+        ],
+        "gaps": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_8",
+      "title": "Held-out parkour seed 8 (gaps 2/2/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4813,
+        "game_ticks": 96,
+        "path_length_m": 25.469088138883308,
+        "ideal_path_length_m": 25.5,
+        "avg_speed_mps": 5.2917282648832975,
+        "max_speed_mps": 9.612319142555808,
+        "speed_ratio_vs_sprint": 0.9429309096370808,
+        "path_efficiency": 1.0012137011324524,
+        "max_step_per_tick": 0.4801910065887647,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 79,
+        "input_count": 76,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.5445146344773661
+      },
+      "waypointTimesMs": [
+        1770,
+        3476,
+        4813
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10025
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 21.47081690944351,
+        "yaw": 0,
+        "tick": 10121
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 21.455485365522634,
+        "distanceToFinalWaypoint": 0.5445146344773661
+      },
+      "course": {
+        "seed": 8,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 4,
+            "x2": 12,
+            "z2": 8
+          },
+          {
+            "x1": 9,
+            "z1": 11,
+            "x2": 11,
+            "z2": 17
+          },
+          {
+            "x1": 9,
+            "z1": 19,
+            "x2": 11,
+            "z2": 24
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 6.5
+          },
+          {
+            "x": 10.5,
+            "z": 14.5
+          },
+          {
+            "x": 10.5,
+            "z": 22
+          }
+        ],
+        "gaps": [
+          2,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_9",
+      "title": "Held-out parkour seed 9 (gaps 3/3/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6281,
+        "game_ticks": 126,
+        "path_length_m": 29.98366324698907,
+        "ideal_path_length_m": 29,
+        "avg_speed_mps": 4.773708525233095,
+        "max_speed_mps": 9.612319142555808,
+        "speed_ratio_vs_sprint": 0.8506251826858687,
+        "path_efficiency": 0.9671933599678535,
+        "max_step_per_tick": 0.48053041082972214,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 103,
+        "input_count": 100,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.38408814901296395
+      },
+      "waypointTimesMs": [
+        2137,
+        3943,
+        6281
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10135
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 25.078100432132025,
+        "yaw": 0,
+        "tick": 10261
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 25.115911850987036,
+        "distanceToFinalWaypoint": 0.38408814901296395
+      },
+      "course": {
+        "seed": 9,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 5,
+            "x2": 12,
+            "z2": 9
+          },
+          {
+            "x1": 9,
+            "z1": 13,
+            "x2": 11,
+            "z2": 19
+          },
+          {
+            "x1": 8,
+            "z1": 23,
+            "x2": 12,
+            "z2": 27
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 7.5
+          },
+          {
+            "x": 10.5,
+            "z": 16.5
+          },
+          {
+            "x": 10.5,
+            "z": 25.5
+          }
+        ],
+        "gaps": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_10",
+      "title": "Held-out parkour seed 10 (gaps 3/2/1/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7552,
+        "game_ticks": 151,
+        "path_length_m": 38.31485098335755,
+        "ideal_path_length_m": 37.22633654470299,
+        "avg_speed_mps": 5.0734707340251,
+        "max_speed_mps": 9.612319142555808,
+        "speed_ratio_vs_sprint": 0.9040396888854418,
+        "path_efficiency": 0.9715902734653106,
+        "max_step_per_tick": 0.4805449619493207,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 124,
+        "input_count": 120,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.03946582902390325
+      },
+      "waypointTimesMs": [
+        2440,
+        3942,
+        5412,
+        7552
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10275
+      },
+      "end": {
+        "x": 8.436018513189508,
+        "y": 201,
+        "z": 32.67863309081445,
+        "yaw": -11.260524,
+        "tick": 10426
+      },
+      "settled": {
+        "x": 8.492299351877024,
+        "y": 201,
+        "z": 32.96129274384524,
+        "distanceToFinalWaypoint": 0.03946582902390325
+      },
+      "course": {
+        "seed": 10,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 5,
+            "x2": 12,
+            "z2": 11
+          },
+          {
+            "x1": 7,
+            "z1": 14,
+            "x2": 9,
+            "z2": 19
+          },
+          {
+            "x1": 4,
+            "z1": 21,
+            "x2": 8,
+            "z2": 27
+          },
+          {
+            "x1": 7,
+            "z1": 30,
+            "x2": 9,
+            "z2": 35
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 8.5
+          },
+          {
+            "x": 8.5,
+            "z": 17
+          },
+          {
+            "x": 6.5,
+            "z": 24.5
+          },
+          {
+            "x": 8.5,
+            "z": 33
+          }
+        ],
+        "gaps": [
+          3,
+          2,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_11",
+      "title": "Held-out parkour seed 11 (gaps 2/2/2/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7621,
+        "game_ticks": 152,
+        "path_length_m": 36.28325588116642,
+        "ideal_path_length_m": 35.25515213842675,
+        "avg_speed_mps": 4.760957339084952,
+        "max_speed_mps": 9.613683219448532,
+        "speed_ratio_vs_sprint": 0.8483530540065843,
+        "path_efficiency": 0.9716645125204069,
+        "max_step_per_tick": 0.4806841609724266,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 126,
+        "input_count": 122,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.0569325680538978
+      },
+      "waypointTimesMs": [
+        2107,
+        3443,
+        4946,
+        7621
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10440
+      },
+      "end": {
+        "x": 13.499986809459513,
+        "y": 201,
+        "z": 30.967238938361632,
+        "yaw": -0.000984126,
+        "tick": 10592
+      },
+      "settled": {
+        "x": 13.499986809459513,
+        "y": 201,
+        "z": 31.44306743347414,
+        "distanceToFinalWaypoint": 0.0569325680538978
+      },
+      "course": {
+        "seed": 11,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 10,
+            "z1": 4,
+            "x2": 14,
+            "z2": 9
+          },
+          {
+            "x1": 12,
+            "z1": 12,
+            "x2": 14,
+            "z2": 16
+          },
+          {
+            "x1": 11,
+            "z1": 19,
+            "x2": 15,
+            "z2": 24
+          },
+          {
+            "x1": 12,
+            "z1": 28,
+            "x2": 14,
+            "z2": 34
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 7
+          },
+          {
+            "x": 13.5,
+            "z": 14.5
+          },
+          {
+            "x": 13.5,
+            "z": 22
+          },
+          {
+            "x": 13.5,
+            "z": 31.5
+          }
+        ],
+        "gaps": [
+          2,
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_12",
+      "title": "Held-out parkour seed 12 (gaps 1/1/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5111,
+        "game_ticks": 103,
+        "path_length_m": 25.995636105024314,
+        "ideal_path_length_m": 26.2082439194738,
+        "avg_speed_mps": 5.086213286054454,
+        "max_speed_mps": 9.612319057744061,
+        "speed_ratio_vs_sprint": 0.9063102790546068,
+        "path_efficiency": 1.0081785963455765,
+        "max_step_per_tick": 0.48061595288720305,
+        "collision_samples": 0,
+        "jump_inputs": 4,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 84,
+        "input_count": 81,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.35286570826763547
+      },
+      "waypointTimesMs": [
+        1736,
+        3072,
+        5111
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10606
+      },
+      "end": {
+        "x": 8.500102847504243,
+        "y": 201,
+        "z": 22.123096107356787,
+        "yaw": 0.014666775,
+        "tick": 10709
+      },
+      "settled": {
+        "x": 8.500100977315428,
+        "y": 201,
+        "z": 22.14713430618038,
+        "distanceToFinalWaypoint": 0.35286570826763547
+      },
+      "course": {
+        "seed": 12,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 6,
+            "z1": 3,
+            "x2": 10,
+            "z2": 8
+          },
+          {
+            "x1": 6,
+            "z1": 10,
+            "x2": 10,
+            "z2": 16
+          },
+          {
+            "x1": 6,
+            "z1": 20,
+            "x2": 10,
+            "z2": 24
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 8.5,
+            "z": 6
+          },
+          {
+            "x": 8.5,
+            "z": 13.5
+          },
+          {
+            "x": 8.5,
+            "z": 22.5
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_13",
+      "title": "Held-out parkour seed 13 (gaps 2/1/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5981,
+        "game_ticks": 119,
+        "path_length_m": 31.854052134002007,
+        "ideal_path_length_m": 31.274512246168523,
+        "avg_speed_mps": 5.325873956529344,
+        "max_speed_mps": 9.629094136015167,
+        "speed_ratio_vs_sprint": 0.949015316559042,
+        "path_efficiency": 0.9818063998452848,
+        "max_step_per_tick": 0.4814547068007584,
+        "collision_samples": 0,
+        "jump_inputs": 7,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 99,
+        "input_count": 95,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.6236694740627716
+      },
+      "waypointTimesMs": [
+        2006,
+        3141,
+        4777,
+        5981
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10723
+      },
+      "end": {
+        "x": 7.534443303870978,
+        "y": 201,
+        "z": 27.27819217025927,
+        "yaw": 8.785337,
+        "tick": 10842
+      },
+      "settled": {
+        "x": 7.405013544336371,
+        "y": 201,
+        "z": 28.11639369409347,
+        "distanceToFinalWaypoint": 0.6236694740627716
+      },
+      "course": {
+        "seed": 13,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 7,
+            "z1": 4,
+            "x2": 9,
+            "z2": 8
+          },
+          {
+            "x1": 7,
+            "z1": 10,
+            "x2": 9,
+            "z2": 14
+          },
+          {
+            "x1": 6,
+            "z1": 18,
+            "x2": 10,
+            "z2": 23
+          },
+          {
+            "x1": 5,
+            "z1": 25,
+            "x2": 9,
+            "z2": 29
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 8.5,
+            "z": 6.5
+          },
+          {
+            "x": 8.5,
+            "z": 12.5
+          },
+          {
+            "x": 8.5,
+            "z": 21
+          },
+          {
+            "x": 7.5,
+            "z": 27.5
+          }
+        ],
+        "gaps": [
+          2,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_14",
+      "title": "Held-out parkour seed 14 (gaps 2/2/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6280,
+        "game_ticks": 126,
+        "path_length_m": 29.880009504831516,
+        "ideal_path_length_m": 28.920903761502466,
+        "avg_speed_mps": 4.757963296947693,
+        "max_speed_mps": 9.612319155573863,
+        "speed_ratio_vs_sprint": 0.8478195468545426,
+        "path_efficiency": 0.9679014244231091,
+        "max_step_per_tick": 0.48061595777869315,
+        "collision_samples": 0,
+        "jump_inputs": 4,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 103,
+        "input_count": 100,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.12881845090907998
+      },
+      "waypointTimesMs": [
+        2072,
+        3709,
+        6280
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10856
+      },
+      "end": {
+        "x": 10.504056972631371,
+        "y": 201,
+        "z": 24.58303628998081,
+        "yaw": 0.5560763,
+        "tick": 10982
+      },
+      "settled": {
+        "x": 10.5012666414113,
+        "y": 201,
+        "z": 24.871187776534406,
+        "distanceToFinalWaypoint": 0.12881845090907998
+      },
+      "course": {
+        "seed": 14,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 7,
+            "z1": 4,
+            "x2": 9,
+            "z2": 9
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 18
+          },
+          {
+            "x1": 9,
+            "z1": 22,
+            "x2": 11,
+            "z2": 27
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 8.5,
+            "z": 7
+          },
+          {
+            "x": 10.5,
+            "z": 15.5
+          },
+          {
+            "x": 10.5,
+            "z": 25
+          }
+        ],
+        "gaps": [
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_15",
+      "title": "Held-out parkour seed 15 (gaps 2/2/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5478,
+        "game_ticks": 109,
+        "path_length_m": 28.26569687495188,
+        "ideal_path_length_m": 28.01176075143747,
+        "avg_speed_mps": 5.159857041794794,
+        "max_speed_mps": 9.612347685484421,
+        "speed_ratio_vs_sprint": 0.919432829970562,
+        "path_efficiency": 0.991016102499159,
+        "max_step_per_tick": 0.4805459442607746,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 90,
+        "input_count": 87,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.40491757230140096
+      },
+      "waypointTimesMs": [
+        1836,
+        3472,
+        5478
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 10996
+      },
+      "end": {
+        "x": 5.6111144841748315,
+        "y": 201,
+        "z": 23.528897907331608,
+        "yaw": 13.271378,
+        "tick": 11105
+      },
+      "settled": {
+        "x": 5.59295336062323,
+        "y": 201,
+        "z": 23.605896063065455,
+        "distanceToFinalWaypoint": 0.40491757230140096
+      },
+      "course": {
+        "seed": 15,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 4,
+            "x2": 10,
+            "z2": 9
+          },
+          {
+            "x1": 6,
+            "z1": 12,
+            "x2": 8,
+            "z2": 18
+          },
+          {
+            "x1": 4,
+            "z1": 21,
+            "x2": 6,
+            "z2": 26
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 7
+          },
+          {
+            "x": 7.5,
+            "z": 15.5
+          },
+          {
+            "x": 5.5,
+            "z": 24
+          }
+        ],
+        "gaps": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_16",
+      "title": "Held-out parkour seed 16 (gaps 1/1/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6854,
+        "game_ticks": 138,
+        "path_length_m": 35.510769041056825,
+        "ideal_path_length_m": 35.07619676163673,
+        "avg_speed_mps": 5.18102845653003,
+        "max_speed_mps": 9.612503744829775,
+        "speed_ratio_vs_sprint": 0.9232053557608749,
+        "path_efficiency": 0.9877622397048723,
+        "max_step_per_tick": 0.4806152518906734,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 113,
+        "input_count": 109,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.3805523864168749
+      },
+      "waypointTimesMs": [
+        1874,
+        3312,
+        5217,
+        6854
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11119
+      },
+      "end": {
+        "x": 9.398202537258067,
+        "y": 201,
+        "z": 30.612654400538116,
+        "yaw": -14.725799,
+        "tick": 11257
+      },
+      "settled": {
+        "x": 9.40327371204537,
+        "y": 201,
+        "z": 30.631945460527795,
+        "distanceToFinalWaypoint": 0.3805523864168749
+      },
+      "course": {
+        "seed": 16,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 10,
+            "z2": 9
+          },
+          {
+            "x1": 6,
+            "z1": 11,
+            "x2": 8,
+            "z2": 17
+          },
+          {
+            "x1": 6,
+            "z1": 21,
+            "x2": 8,
+            "z2": 26
+          },
+          {
+            "x1": 7,
+            "z1": 28,
+            "x2": 11,
+            "z2": 33
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 6.5
+          },
+          {
+            "x": 7.5,
+            "z": 14.5
+          },
+          {
+            "x": 7.5,
+            "z": 24
+          },
+          {
+            "x": 9.5,
+            "z": 31
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_17",
+      "title": "Held-out parkour seed 17 (gaps 1/3/1/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6048,
+        "game_ticks": 121,
+        "path_length_m": 32.664367934926695,
+        "ideal_path_length_m": 32.35037954320475,
+        "avg_speed_mps": 5.400854486595022,
+        "max_speed_mps": 9.612304975623587,
+        "speed_ratio_vs_sprint": 0.9623760667489347,
+        "path_efficiency": 0.9903874340275782,
+        "max_step_per_tick": 0.4806479341704896,
+        "collision_samples": 0,
+        "jump_inputs": 7,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 100,
+        "input_count": 96,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.3343825283581539
+      },
+      "waypointTimesMs": [
+        1705,
+        3407,
+        4710,
+        6048
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11271
+      },
+      "end": {
+        "x": 8.470186642255475,
+        "y": 201,
+        "z": 28.26961963902056,
+        "yaw": -7.3590565,
+        "tick": 11392
+      },
+      "settled": {
+        "x": 8.542716748751703,
+        "y": 201,
+        "z": 28.831642811843217,
+        "distanceToFinalWaypoint": 0.3343825283581539
+      },
+      "course": {
+        "seed": 17,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 7,
+            "z1": 3,
+            "x2": 9,
+            "z2": 8
+          },
+          {
+            "x1": 7,
+            "z1": 12,
+            "x2": 9,
+            "z2": 16
+          },
+          {
+            "x1": 5,
+            "z1": 18,
+            "x2": 9,
+            "z2": 24
+          },
+          {
+            "x1": 6,
+            "z1": 26,
+            "x2": 10,
+            "z2": 30
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 8.5,
+            "z": 6
+          },
+          {
+            "x": 8.5,
+            "z": 14.5
+          },
+          {
+            "x": 7.5,
+            "z": 21.5
+          },
+          {
+            "x": 8.5,
+            "z": 28.5
+          }
+        ],
+        "gaps": [
+          1,
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_18",
+      "title": "Held-out parkour seed 18 (gaps 2/2/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6014,
+        "game_ticks": 120,
+        "path_length_m": 29.247657848016797,
+        "ideal_path_length_m": 27.97952514581431,
+        "avg_speed_mps": 4.863262029932955,
+        "max_speed_mps": 9.612305028463764,
+        "speed_ratio_vs_sprint": 0.8665826853052309,
+        "path_efficiency": 0.9566415639572837,
+        "max_step_per_tick": 0.48061525142318823,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 99,
+        "input_count": 96,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.22023284769984613
+      },
+      "waypointTimesMs": [
+        2005,
+        3943,
+        6014
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11406
+      },
+      "end": {
+        "x": 9.539166848132655,
+        "y": 201,
+        "z": 23.653981536796042,
+        "yaw": 6.456013,
+        "tick": 11526
+      },
+      "settled": {
+        "x": 9.47526399816604,
+        "y": 201,
+        "z": 24.21883929587543,
+        "distanceToFinalWaypoint": 0.22023284769984613
+      },
+      "course": {
+        "seed": 18,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 11,
+            "z1": 4,
+            "x2": 13,
+            "z2": 9
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 18
+          },
+          {
+            "x1": 8,
+            "z1": 21,
+            "x2": 10,
+            "z2": 26
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 7
+          },
+          {
+            "x": 10.5,
+            "z": 15.5
+          },
+          {
+            "x": 9.5,
+            "z": 24
+          }
+        ],
+        "gaps": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_19",
+      "title": "Held-out parkour seed 19 (gaps 1/1/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5644,
+        "game_ticks": 113,
+        "path_length_m": 26.620574281242295,
+        "ideal_path_length_m": 25.2082439194738,
+        "avg_speed_mps": 4.716614862020251,
+        "max_speed_mps": 9.615064383526708,
+        "speed_ratio_vs_sprint": 0.8404516860335443,
+        "path_efficiency": 0.9469459093238396,
+        "max_step_per_tick": 0.38672108684422213,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 93,
+        "input_count": 90,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.24079140991474723
+      },
+      "waypointTimesMs": [
+        2005,
+        3207,
+        5644
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11540
+      },
+      "end": {
+        "x": 12.499985542743921,
+        "y": 201,
+        "z": 20.97104382748488,
+        "yaw": -0.0033677137,
+        "tick": 11653
+      },
+      "settled": {
+        "x": 12.500013066331665,
+        "y": 201,
+        "z": 21.25920859043977,
+        "distanceToFinalWaypoint": 0.24079140991474723
+      },
+      "course": {
+        "seed": 19,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 10,
+            "z1": 3,
+            "x2": 14,
+            "z2": 8
+          },
+          {
+            "x1": 11,
+            "z1": 10,
+            "x2": 13,
+            "z2": 15
+          },
+          {
+            "x1": 11,
+            "z1": 19,
+            "x2": 13,
+            "z2": 23
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 6
+          },
+          {
+            "x": 12.5,
+            "z": 13
+          },
+          {
+            "x": 12.5,
+            "z": 21.5
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_20",
+      "title": "Held-out parkour seed 20 (gaps 2/1/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5847,
+        "game_ticks": 117,
+        "path_length_m": 33.40187788252339,
+        "ideal_path_length_m": 33.576473218982954,
+        "avg_speed_mps": 5.7126522802331765,
+        "max_speed_mps": 9.612578578208542,
+        "speed_ratio_vs_sprint": 1.017935188922519,
+        "path_efficiency": 1.005227111393965,
+        "max_step_per_tick": 0.4806206089020553,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 97,
+        "input_count": 93,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.04379192989248076
+      },
+      "waypointTimesMs": [
+        1805,
+        3142,
+        4644,
+        5847
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11667
+      },
+      "end": {
+        "x": 9.527675810628116,
+        "y": 201,
+        "z": 29.82895844018721,
+        "yaw": 9.01789,
+        "tick": 11784
+      },
+      "settled": {
+        "x": 9.507592373124407,
+        "y": 201,
+        "z": 29.95687125095661,
+        "distanceToFinalWaypoint": 0.04379192989248076
+      },
+      "course": {
+        "seed": 20,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 4,
+            "x2": 11,
+            "z2": 9
+          },
+          {
+            "x1": 8,
+            "z1": 11,
+            "x2": 12,
+            "z2": 17
+          },
+          {
+            "x1": 9,
+            "z1": 21,
+            "x2": 11,
+            "z2": 25
+          },
+          {
+            "x1": 8,
+            "z1": 27,
+            "x2": 10,
+            "z2": 32
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 7
+          },
+          {
+            "x": 10.5,
+            "z": 14.5
+          },
+          {
+            "x": 10.5,
+            "z": 23.5
+          },
+          {
+            "x": 9.5,
+            "z": 30
+          }
+        ],
+        "gaps": [
+          2,
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_21",
+      "title": "Held-out parkour seed 21 (gaps 2/3/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5915,
+        "game_ticks": 117,
+        "path_length_m": 28.792899034112935,
+        "ideal_path_length_m": 28.055385138137417,
+        "avg_speed_mps": 4.8677766752515526,
+        "max_speed_mps": 9.612305015445738,
+        "speed_ratio_vs_sprint": 0.8673871481203764,
+        "path_efficiency": 0.9743855630826985,
+        "max_step_per_tick": 0.48061525077228695,
+        "collision_samples": 0,
+        "jump_inputs": 5,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 96,
+        "input_count": 93,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.9012627718859122
+      },
+      "waypointTimesMs": [
+        2073,
+        3777,
+        5915
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11798
+      },
+      "end": {
+        "x": 9.55939949363366,
+        "y": 201,
+        "z": 23.98757684858632,
+        "yaw": 6.612716,
+        "tick": 11915
+      },
+      "settled": {
+        "x": 9.603789239167112,
+        "y": 201,
+        "z": 23.604733348202565,
+        "distanceToFinalWaypoint": 0.9012627718859122
+      },
+      "course": {
+        "seed": 21,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 4,
+            "x2": 11,
+            "z2": 8
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 18
+          },
+          {
+            "x1": 8,
+            "z1": 21,
+            "x2": 10,
+            "z2": 27
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 6.5
+          },
+          {
+            "x": 10.5,
+            "z": 15.5
+          },
+          {
+            "x": 9.5,
+            "z": 24.5
+          }
+        ],
+        "gaps": [
+          2,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_22",
+      "title": "Held-out parkour seed 22 (gaps 1/3/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6908,
+        "game_ticks": 138,
+        "path_length_m": 34.95995458778147,
+        "ideal_path_length_m": 32.379940458474174,
+        "avg_speed_mps": 5.060792499678846,
+        "max_speed_mps": 9.612331050159572,
+        "speed_ratio_vs_sprint": 0.901780559458098,
+        "path_efficiency": 0.9262008729779926,
+        "max_step_per_tick": 0.3842566099040232,
+        "collision_samples": 0,
+        "jump_inputs": 7,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 69,
+        "input_count": 65,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 1.3306015731331546
+      },
+      "waypointTimesMs": [
+        1906,
+        3606,
+        5408,
+        6908
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 11933
+      },
+      "end": {
+        "x": 7.442347132913958,
+        "y": 201,
+        "z": 28.695761952472896,
+        "yaw": 16.291962,
+        "tick": 12071
+      },
+      "settled": {
+        "x": 7.1264954282012285,
+        "y": 201,
+        "z": 29.777104099621422,
+        "distanceToFinalWaypoint": 1.3306015731331546
+      },
+      "course": {
+        "seed": 22,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 10,
+            "z2": 7
+          },
+          {
+            "x1": 7,
+            "z1": 11,
+            "x2": 11,
+            "z2": 16
+          },
+          {
+            "x1": 8,
+            "z1": 20,
+            "x2": 10,
+            "z2": 24
+          },
+          {
+            "x1": 6,
+            "z1": 26,
+            "x2": 8,
+            "z2": 30
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 5.5
+          },
+          {
+            "x": 9.5,
+            "z": 14
+          },
+          {
+            "x": 9.5,
+            "z": 22.5
+          },
+          {
+            "x": 7.5,
+            "z": 28.5
+          }
+        ],
+        "gaps": [
+          1,
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_23",
+      "title": "Held-out parkour seed 23 (gaps 1/1/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4400,
+        "game_ticks": 88,
+        "path_length_m": 24.565379483039166,
+        "ideal_path_length_m": 24.594683824681933,
+        "avg_speed_mps": 5.58304079159981,
+        "max_speed_mps": 9.612331071659762,
+        "speed_ratio_vs_sprint": 0.9948397704204935,
+        "path_efficiency": 1.0011929122309304,
+        "max_step_per_tick": 0.3842566107635016,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 44,
+        "input_count": 41,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.46765683770377386
+      },
+      "waypointTimesMs": [
+        1900,
+        3100,
+        4400
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12089
+      },
+      "end": {
+        "x": 9.691220097962976,
+        "y": 201,
+        "z": 20.094493099249707,
+        "yaw": 23.776995,
+        "tick": 12177
+      },
+      "settled": {
+        "x": 9.702937393986781,
+        "y": 201,
+        "z": 20.078669569134927,
+        "distanceToFinalWaypoint": 0.46765683770377386
+      },
+      "course": {
+        "seed": 23,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 10,
+            "z2": 8
+          },
+          {
+            "x1": 9,
+            "z1": 10,
+            "x2": 13,
+            "z2": 15
+          },
+          {
+            "x1": 8,
+            "z1": 17,
+            "x2": 10,
+            "z2": 23
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 6
+          },
+          {
+            "x": 11.5,
+            "z": 13
+          },
+          {
+            "x": 9.5,
+            "z": 20.5
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_24",
+      "title": "Held-out parkour seed 24 (gaps 3/2/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6202,
+        "game_ticks": 124,
+        "path_length_m": 29.388542075361343,
+        "ideal_path_length_m": 27,
+        "avg_speed_mps": 4.738558864134367,
+        "max_speed_mps": 9.612331067477324,
+        "speed_ratio_vs_sprint": 0.844361878855019,
+        "path_efficiency": 0.9187253974955144,
+        "max_step_per_tick": 0.384256610596307,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 62,
+        "input_count": 59,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.2110012344596015
+      },
+      "waypointTimesMs": [
+        2101,
+        3701,
+        6202
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12195
+      },
+      "end": {
+        "x": 10.5,
+        "y": 201,
+        "z": 23.39353527187341,
+        "yaw": 0,
+        "tick": 12319
+      },
+      "settled": {
+        "x": 10.5,
+        "y": 201,
+        "z": 23.2889987655404,
+        "distanceToFinalWaypoint": 0.2110012344596015
+      },
+      "course": {
+        "seed": 24,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 5,
+            "x2": 11,
+            "z2": 9
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 16
+          },
+          {
+            "x1": 8,
+            "z1": 20,
+            "x2": 12,
+            "z2": 26
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 7.5
+          },
+          {
+            "x": 10.5,
+            "z": 14.5
+          },
+          {
+            "x": 10.5,
+            "z": 23.5
+          }
+        ],
+        "gaps": [
+          3,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_25",
+      "title": "Held-out parkour seed 25 (gaps 3/1/2/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6901,
+        "game_ticks": 138,
+        "path_length_m": 34.871694452060986,
+        "ideal_path_length_m": 32.35117770114599,
+        "avg_speed_mps": 5.053136422556294,
+        "max_speed_mps": 9.612331067477324,
+        "speed_ratio_vs_sprint": 0.9004163261860824,
+        "path_efficiency": 0.9277202673824751,
+        "max_step_per_tick": 0.384256610596307,
+        "collision_samples": 0,
+        "jump_inputs": 8,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 69,
+        "input_count": 65,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.22155999251354727
+      },
+      "waypointTimesMs": [
+        2700,
+        4300,
+        5401,
+        6901
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12337
+      },
+      "end": {
+        "x": 7.536177236695573,
+        "y": 201,
+        "z": 28.300874469074266,
+        "yaw": 10.16121,
+        "tick": 12475
+      },
+      "settled": {
+        "x": 7.539761510658518,
+        "y": 201,
+        "z": 28.28203703857592,
+        "distanceToFinalWaypoint": 0.22155999251354727
+      },
+      "course": {
+        "seed": 25,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 5,
+            "x2": 12,
+            "z2": 10
+          },
+          {
+            "x1": 9,
+            "z1": 12,
+            "x2": 11,
+            "z2": 16
+          },
+          {
+            "x1": 7,
+            "z1": 19,
+            "x2": 9,
+            "z2": 23
+          },
+          {
+            "x1": 5,
+            "z1": 26,
+            "x2": 9,
+            "z2": 30
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 8
+          },
+          {
+            "x": 10.5,
+            "z": 14.5
+          },
+          {
+            "x": 8.5,
+            "z": 21.5
+          },
+          {
+            "x": 7.5,
+            "z": 28.5
+          }
+        ],
+        "gaps": [
+          3,
+          1,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_26",
+      "title": "Held-out parkour seed 26 (gaps 3/3/3/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 9300,
+        "game_ticks": 186,
+        "path_length_m": 43.81350235584383,
+        "ideal_path_length_m": 37.28010988928052,
+        "avg_speed_mps": 4.711129285574605,
+        "max_speed_mps": 9.612245281145244,
+        "speed_ratio_vs_sprint": 0.8394742133953323,
+        "path_efficiency": 0.8508817575572821,
+        "max_step_per_tick": 0.3842532952676529,
+        "collision_samples": 0,
+        "jump_inputs": 7,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 93,
+        "input_count": 89,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 1.4612937660158543
+      },
+      "waypointTimesMs": [
+        2700,
+        5100,
+        7600,
+        9300
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12493
+      },
+      "end": {
+        "x": 12.582882138409595,
+        "y": 201,
+        "z": 33.82432409612805,
+        "yaw": -14.313562,
+        "tick": 12679
+      },
+      "settled": {
+        "x": 12.861311503790148,
+        "y": 201,
+        "z": 34.91592142007447,
+        "distanceToFinalWaypoint": 1.4612937660158543
+      },
+      "course": {
+        "seed": 26,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 5,
+            "x2": 11,
+            "z2": 10
+          },
+          {
+            "x1": 8,
+            "z1": 14,
+            "x2": 12,
+            "z2": 19
+          },
+          {
+            "x1": 8,
+            "z1": 23,
+            "x2": 12,
+            "z2": 29
+          },
+          {
+            "x1": 10,
+            "z1": 31,
+            "x2": 14,
+            "z2": 35
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 8
+          },
+          {
+            "x": 10.5,
+            "z": 17
+          },
+          {
+            "x": 10.5,
+            "z": 26.5
+          },
+          {
+            "x": 12.5,
+            "z": 33.5
+          }
+        ],
+        "gaps": [
+          3,
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_27",
+      "title": "Held-out parkour seed 27 (gaps 1/1/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4001,
+        "game_ticks": 80,
+        "path_length_m": 22.377993457113366,
+        "ideal_path_length_m": 22.71954445729289,
+        "avg_speed_mps": 5.593100089256027,
+        "max_speed_mps": 9.614723584345915,
+        "speed_ratio_vs_sprint": 0.9966322325830412,
+        "path_efficiency": 1.0152628072232703,
+        "max_step_per_tick": 0.3843470855247235,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 40,
+        "input_count": 37,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.4750759041432682
+      },
+      "waypointTimesMs": [
+        1900,
+        2900,
+        4001
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12697
+      },
+      "end": {
+        "x": 12.421215913345922,
+        "y": 201,
+        "z": 18.551939984534474,
+        "yaw": -5.9403853,
+        "tick": 12777
+      },
+      "settled": {
+        "x": 12.407217268680922,
+        "y": 201,
+        "z": 18.534072452556714,
+        "distanceToFinalWaypoint": 0.4750759041432682
+      },
+      "course": {
+        "seed": 27,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 11,
+            "z1": 3,
+            "x2": 13,
+            "z2": 7
+          },
+          {
+            "x1": 11,
+            "z1": 9,
+            "x2": 13,
+            "z2": 13
+          },
+          {
+            "x1": 11,
+            "z1": 16,
+            "x2": 13,
+            "z2": 21
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 12.5,
+            "z": 5.5
+          },
+          {
+            "x": 12.5,
+            "z": 11.5
+          },
+          {
+            "x": 12.5,
+            "z": 19
+          }
+        ],
+        "gaps": [
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "heldout_28",
+      "title": "Held-out parkour seed 28 (gaps 3/1/3)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6600,
+        "game_ticks": 132,
+        "path_length_m": 31.404748406185416,
+        "ideal_path_length_m": 27.780109889280517,
+        "avg_speed_mps": 4.758295213058396,
+        "max_speed_mps": 9.61474634797144,
+        "speed_ratio_vs_sprint": 0.8478786908514605,
+        "path_efficiency": 0.8845831060314753,
+        "max_step_per_tick": 0.3843487806753808,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 66,
+        "input_count": 63,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.08564823715795615
+      },
+      "waypointTimesMs": [
+        2800,
+        4500,
+        6600
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12795
+      },
+      "end": {
+        "x": 8.480387328610492,
+        "y": 201,
+        "z": 23.813405946663096,
+        "yaw": -6.0080686,
+        "tick": 12927
+      },
+      "settled": {
+        "x": 8.491063418203026,
+        "y": 201,
+        "z": 23.914819262541045,
+        "distanceToFinalWaypoint": 0.08564823715795615
+      },
+      "course": {
+        "seed": 28,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 5,
+            "x2": 12,
+            "z2": 11
+          },
+          {
+            "x1": 7,
+            "z1": 13,
+            "x2": 9,
+            "z2": 17
+          },
+          {
+            "x1": 6,
+            "z1": 21,
+            "x2": 10,
+            "z2": 26
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 8.5
+          },
+          {
+            "x": 8.5,
+            "z": 15.5
+          },
+          {
+            "x": 8.5,
+            "z": 24
+          }
+        ],
+        "gaps": [
+          3,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "id": "heldout_29",
+      "title": "Held-out parkour seed 29 (gaps 1/2/1)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4600,
+        "game_ticks": 92,
+        "path_length_m": 24.221926369717153,
+        "ideal_path_length_m": 23.69282592521367,
+        "avg_speed_mps": 5.265636167329816,
+        "max_speed_mps": 9.628978265681768,
+        "speed_ratio_vs_sprint": 0.9382815693745218,
+        "path_efficiency": 0.9781561368642843,
+        "max_step_per_tick": 0.3849000131342303,
+        "collision_samples": 0,
+        "jump_inputs": 6,
+        "airborne_events": 3,
+        "lease_gap_samples": 0,
+        "state_samples": 46,
+        "input_count": 43,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 1.0887028754026777
+      },
+      "waypointTimesMs": [
+        1900,
+        3000,
+        4600
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 12945
+      },
+      "end": {
+        "x": 9.49595630710366,
+        "y": 201,
+        "z": 19.962376985579088,
+        "yaw": -6.338087,
+        "tick": 13037
+      },
+      "settled": {
+        "x": 9.620336640196426,
+        "y": 201,
+        "z": 21.08203190523029,
+        "distanceToFinalWaypoint": 1.0887028754026777
+      },
+      "course": {
+        "seed": 29,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 8,
+            "z1": 3,
+            "x2": 10,
+            "z2": 7
+          },
+          {
+            "x1": 7,
+            "z1": 10,
+            "x2": 9,
+            "z2": 15
+          },
+          {
+            "x1": 8,
+            "z1": 17,
+            "x2": 10,
+            "z2": 22
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 9.5,
+            "z": 5.5
+          },
+          {
+            "x": 8.5,
+            "z": 13
+          },
+          {
+            "x": 9.5,
+            "z": 20
+          }
+        ],
+        "gaps": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "heldout_30",
+      "title": "Held-out parkour seed 30 (gaps 3/1/3/2)",
+      "passed": true,
+      "success": true,
+      "reason": "arrived",
+      "checks": {
+        "success": true,
+        "stayed_on_course": true,
+        "within_time_target": true,
+        "health_preserved": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 8001,
+        "game_ticks": 160,
+        "path_length_m": 39.55951679696952,
+        "ideal_path_length_m": 36.05862138431185,
+        "avg_speed_mps": 4.944321559426262,
+        "max_speed_mps": 9.617333048998304,
+        "speed_ratio_vs_sprint": 0.8810266499334037,
+        "path_efficiency": 0.9115030795086492,
+        "max_step_per_tick": 0.3844499371900234,
+        "collision_samples": 0,
+        "jump_inputs": 8,
+        "airborne_events": 4,
+        "lease_gap_samples": 0,
+        "state_samples": 80,
+        "input_count": 76,
+        "health_lost": 0,
+        "min_health": 20,
+        "min_y": 201,
+        "settled_distance_to_target_m": 0.6508256957416985
+      },
+      "waypointTimesMs": [
+        2700,
+        4301,
+        5701,
+        8001
+      ],
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -3.5,
+        "yaw": 0,
+        "tick": 13055
+      },
+      "end": {
+        "x": 11.443186247577534,
+        "y": 201,
+        "z": 31.95754719258374,
+        "yaw": -5.9809885,
+        "tick": 13215
+      },
+      "settled": {
+        "x": 11.4322011987901,
+        "y": 201,
+        "z": 31.8527153572097,
+        "distanceToFinalWaypoint": 0.6508256957416985
+      },
+      "course": {
+        "seed": 30,
+        "platforms": [
+          {
+            "x1": 8,
+            "z1": -8,
+            "x2": 12,
+            "z2": 1
+          },
+          {
+            "x1": 9,
+            "z1": 5,
+            "x2": 11,
+            "z2": 10
+          },
+          {
+            "x1": 8,
+            "z1": 12,
+            "x2": 12,
+            "z2": 17
+          },
+          {
+            "x1": 8,
+            "z1": 21,
+            "x2": 12,
+            "z2": 26
+          },
+          {
+            "x1": 9,
+            "z1": 29,
+            "x2": 13,
+            "z2": 35
+          }
+        ],
+        "waypoints": [
+          {
+            "x": 10.5,
+            "z": 8
+          },
+          {
+            "x": 10.5,
+            "z": 15
+          },
+          {
+            "x": 10.5,
+            "z": 24
+          },
+          {
+            "x": 11.5,
+            "z": 32.5
+          }
+        ],
+        "gaps": [
+          3,
+          1,
+          3,
+          2
+        ]
+      }
+    }
+  ]
+}

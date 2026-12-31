@@ -1,7 +1,7 @@
 # PlayerBody TypeScript SDK
 
-A small TypeScript SDK for PlayerBody protocol v0: an HTTP client, a pure waypoint
-controller, a `walk-to` CLI, and `node:test` coverage. It runs TypeScript directly on
+A small TypeScript SDK for PlayerBody protocol v0: an HTTP client, pure waypoint and
+parkour controllers, a `walk-to` CLI, and `node:test` coverage. It runs TypeScript directly on
 Node.js 26 (native type stripping) and has no runtime dependencies. TypeScript and
 Node type definitions are dev dependencies only.
 
@@ -261,7 +261,8 @@ At the target, `next()` returns a command with all nine keys false;
   the target yaw. When aligned and not braking, it sets `forward: true` and
   `sprint: true` (unless `sprint: false` was configured). It never strafes,
   attacks, or uses items: `attack` and `use` are always explicitly false.
-- Braking uses the velocity projection onto the target direction:
+- Braking is skipped while airborne; pressing back in midair just kills forward momentum.
+  On the ground, braking uses the velocity projection onto the target direction:
   `v = max(0, velocity.x * ux + velocity.z * uz)`, where `(ux, uz)` is the unit
   direction to the target. With `remaining = distance - stopRadius`, it brakes when
   `remaining <= v * dtSeconds + v * v / (2 * brakeDeceleration)`. An aligned
@@ -287,6 +288,51 @@ At the target, `next()` returns a command with all nine keys false;
 
 `look.pitch` preserves the observed `player.pitch`; the follower only controls yaw.
 
+## ParkourFollower (v0.3.0)
+
+`ParkourFollower` composes `WaypointFollower` with a support scan over the player's
+visible `senses.blocks`. It detects a missing-support edge in the direction of the
+current waypoint, searches for a landing block, and either sprint-jumps or brakes.
+It uses only the BodyLink observation; no terrain memory or server query is involved.
+
+```ts
+import { ParkourFollower } from './src/index.ts';
+
+const follower = new ParkourFollower({
+  x: 12.5, z: 22, targetY: 201,
+  jumpTriggerDistance: 0.7,
+});
+
+const state = await client.state();
+if (!follower.isAtTarget(state)) {
+  const command = follower.next(state);
+  if (command !== null) await client.input(command);
+}
+await client.stop();
+```
+
+`analyzeGap(state)` exposes the current scan result:
+`{ action: 'none' | 'jump' | 'unsafe', edgeDistance, landingDistance, gapWidth }`.
+
+Parkour-specific options (all extend `WaypointFollowerOptions`):
+
+| Option | Default | Meaning |
+| --- | ---: | --- |
+| `lookAhead` | `1.2` | Distance to scan for the first missing support. |
+| `jumpTriggerDistance` | `0.5` | Jump when the edge is this close; must not exceed `lookAhead`. The benchmark uses `0.7` to balance early triggering against overshooting a 3-block gap at 20 Hz. |
+| `landingSearch` | `4.5` | Maximum distance to scan for a landing block. |
+| `maxGapJump` | `3.0` | Maximum measured gap width; two `probeStep` units of grid tolerance are allowed. |
+| `minJumpSpeed` | `3.5` | Minimum horizontal speed before attempting a jump. |
+| `probeStep` | `0.05` | Support-scan step. |
+| `targetY` | unset | If set, arrival also requires `on_ground` at this feet height (within 0.35 blocks). |
+
+Behavior details that matter for landings:
+
+- A jump takes precedence over the base follower's final-target brake when the player is aligned.
+- While airborne, the follower keeps forward/sprint toward the target instead of going neutral when it crosses the horizontal target radius. It does not brake in midair.
+- If the gap is too wide, no landing is visible, or speed is below `minJumpSpeed`, `action` is `unsafe` and a forward command is replaced with backward braking.
+- For a chain of parkour waypoints, create one follower per waypoint. The benchmark gives intermediate waypoints a high `brakeDeceleration` (pass-through) and uses normal braking on the last one; it requires grounded arrival at the platform height.
+
 ## Programmatic walk loop
 
 `walkTo(client, options)` is exported for callers that want the CLI's loop without
@@ -301,7 +347,8 @@ timeout, or abort. HTTP/token errors are thrown. It deliberately does **not** ca
 The `node:test` suite uses synthetic `WorldState` observations for controller tests
 and a real local HTTP fake server for client, walk-loop, and spawned-CLI tests. It
 covers health/auth behavior, request bodies, 409 `BodyHttpError`, token precedence,
-yaw/turn limits, braking projections, jump gating, sequence monotonicity, 20 Hz
+  yaw/turn limits, braking projections, jump gating, airborne momentum, gap scans,
+  sequence monotonicity, 20 Hz
 polling, JSON output, timeout handling, stop-on-exit, and interaction field typing
 (`select_slot`, `close_screen`, `screen_open`, `screen_type`, `hotbar`,
 `off_hand`, `attack_strength`, `using_item`, and `breaking`).
@@ -313,6 +360,7 @@ polling, JSON output, timeout handling, stop-on-exit, and interaction field typi
 - `src/client.ts` - `BodyClient`, `BodyHttpError`, `waitForWorld`
 - `src/token.ts` - token lookup and OS Minecraft paths
 - `src/follower.ts` - `WaypointFollower` and yaw helpers
+- `src/parkour.ts` - `ParkourFollower`, gap analysis and parkour landing rules
 - `src/walk.ts` - reusable polling loop
 - `src/cli.ts` - `walk-to` argument parsing, output, signals, stop-on-exit
 

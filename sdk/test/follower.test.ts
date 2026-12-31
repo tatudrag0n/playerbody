@@ -385,3 +385,21 @@ test('constructor rejects out-of-range control options', () => {
   assert.throws(() => new WaypointFollower({ x: 0, z: 0, brakeDeceleration: 0 }), RangeError);
   assert.throws(() => new WaypointFollower({ x: 0, z: 0, initialSeq: -1 }), RangeError);
 });
+
+test('does not brake in midair when a landing target is close', () => {
+  const follower = new WaypointFollower({ x: 10, z: 0, stopRadius: 0.5, brakeDeceleration: 6 });
+  const airborne = makeState(
+    {
+      position: { x: 9, y: 65, z: 0 },
+      velocity: { x: 5.6, y: 0, z: 0 },
+      yaw: -90,
+      on_ground: false,
+    },
+    { now_ms: 1000 },
+  );
+  const command = follower.next(airborne);
+  assert.ok(command);
+  assert.equal(command.keys.forward, true);
+  assert.equal(command.keys.sprint, true);
+  assert.equal(command.keys.back, false);
+});

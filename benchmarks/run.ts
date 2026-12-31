@@ -4,16 +4,19 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { BodyClient, BodyHttpError, WaypointFollower } from '../sdk/src/index.ts';
+import { BodyClient, BodyHttpError, ParkourFollower, WaypointFollower } from '../sdk/src/index.ts';
 import type { InputKeys, WorldState } from '../sdk/src/index.ts';
 import { RconClient } from './rcon.ts';
+import { generateParkourCourse, type ParkourCourse } from './parkour-courses.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCENARIO_FILE = path.join(HERE, 'scenarios.json');
-const BENCHMARK_VERSION = '0.1.0';
+const BENCHMARK_VERSION = '0.2.0';
 const POLL_INTERVAL_MS = 50;
 const VANILLA_SPRINT_MPS = 5.612;
-const MAX_PLAUSIBLE_SPEED_MPS = 7.5;
+// Vanilla sprint-jumping adds horizontal momentum; the reference run observed
+// 9.612 m/s while airborne. This is still far below teleport-sized movement.
+const MAX_PLAUSIBLE_SPEED_MPS = 10.5;
 const RCON_ERROR = /^(Unknown or incomplete command|Incorrect argument|Expected |Invalid |Could not )/i;
 
 interface Waypoint { x: number; z: number }
@@ -33,7 +36,23 @@ interface Scenario {
   timeoutMs: number;
   setup: string[];
   targets?: Targets;
-  follower?: { turnRateDegPerSec?: number; alignmentToleranceDeg?: number; leaseMs?: number; sprint?: boolean };
+  controller?: 'waypoint' | 'parkour';
+  course?: ParkourCourse;
+  follower?: {
+    turnRateDegPerSec?: number;
+    alignmentToleranceDeg?: number;
+    leaseMs?: number;
+    sprint?: boolean;
+    lookAhead?: number;
+    jumpTriggerDistance?: number;
+    landingSearch?: number;
+    maxGapJump?: number;
+    minJumpSpeed?: number;
+    probeStep?: number;
+    targetY?: number;
+    brakeDeceleration?: number;
+    passThroughBrakeDeceleration?: number;
+  };
 }
 interface ScenarioFile {
   version: number;
@@ -52,6 +71,8 @@ interface ScenarioFile {
 
 interface CliOptions {
   scenarioIds: string[];
+  randomCount: number;
+  seedStart: number;
   out: string | null;
   url: string;
   tokenFile?: string;
@@ -76,6 +97,7 @@ interface ScenarioResult {
   start: { x: number; y: number; z: number; yaw: number; tick: number };
   end: { x: number; y: number; z: number; yaw: number; tick: number } | null;
   settled: { x: number; y: number; z: number; distanceToFinalWaypoint: number } | null;
+  course?: ParkourCourse;
 }
 
 function usage(): string {
@@ -86,6 +108,8 @@ function usage(): string {
     '',
     'Options:',
     '  --scenario ID[,ID...]     Run only the named scenario(s). Default: all.',
+    '  --random N                Generate N seeded held-out parkour courses instead of fixed scenarios.',
+    '  --seed-start N            First seed for --random. Default: 1.',
     '  --out PATH                Write the JSON report to PATH.',
     '  --url URL                 BodyLink base URL. Default: http://127.0.0.1:8734',
     '  --token-file PATH         BodyLink token file (otherwise SDK token discovery).',
@@ -105,6 +129,8 @@ function usage(): string {
 function parseCli(argv: string[]): CliOptions {
   const options: CliOptions = {
     scenarioIds: [],
+    randomCount: 0,
+    seedStart: 1,
     out: null,
     url: 'http://127.0.0.1:8734',
     rconHost: '127.0.0.1',
@@ -127,6 +153,18 @@ function parseCli(argv: string[]): CliOptions {
       case '--scenario':
         options.scenarioIds.push(...value().split(',').map((id) => id.trim()).filter(Boolean));
         break;
+      case '--random': {
+        const parsed = Number(value());
+        if (!Number.isInteger(parsed) || parsed < 1 || parsed > 100) throw new Error('--random must be an integer from 1 to 100');
+        options.randomCount = parsed;
+        break;
+      }
+      case '--seed-start': {
+        const parsed = Number(value());
+        if (!Number.isInteger(parsed) || parsed < 0) throw new Error('--seed-start must be a non-negative integer');
+        options.seedStart = parsed;
+        break;
+      }
       case '--out':
         options.out = value();
         break;
@@ -197,6 +235,19 @@ function isConnected(state: WorldState): state is WorldState & { player: NonNull
   return state.connected && state.player !== undefined;
 }
 
+async function closeAnyScreen(client: BodyClient, timeoutMs = 2000): Promise<void> {
+  let state = await client.state();
+  if (!state.screen_open) return;
+  await client.input({ seq: 0, lease_ms: 250, keys: {}, close_screen: true });
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    state = await client.state();
+    if (!state.screen_open) return;
+    await sleep(50);
+  }
+  throw new Error(`A client screen stayed open: ${state.screen_type ?? 'unknown'}`);
+}
+
 async function waitForStart(client: BodyClient, scenario: Scenario): Promise<WorldState> {
   const [sx, sy, sz] = scenario.start;
   const deadline = Date.now() + 6000;
@@ -230,6 +281,9 @@ async function setupArena(rcon: RconClient, playerName: string, file: ScenarioFi
     'difficulty peaceful',
     'time set day',
     'weather clear',
+    // Keep the player off the arena while the next course is cleared/built.
+    'fill 8 250 -5 12 250 -2 minecraft:stone',
+    `tp ${playerName} 10.5 251 -3.5 0 0`,
     `fill ${arena.clearFrom.join(' ')} ${arena.clearTo.join(' ')} minecraft:air`,
     `fill ${arena.floorFrom.join(' ')} ${arena.floorTo.join(' ')} ${arena.floorBlock}`,
     ...scenario.setup,
@@ -259,6 +313,7 @@ function emptyMetrics(): Record<string, number | boolean | null> {
     input_count: 0,
     health_lost: 0,
     min_health: 0,
+    min_y: 0,
     settled_distance_to_target_m: null
   };
 }
@@ -282,7 +337,9 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
   let settled: ScenarioResult['settled'] = null;
 
   try {
+    await closeAnyScreen(client);
     await setupArena(rcon, playerName, file, scenario);
+    await closeAnyScreen(client);
     startState = await waitForStart(client, scenario);
     const startPlayer = startState.player!;
     metrics.min_health = startPlayer.health;
@@ -301,18 +358,27 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
     let stateSamples = 0;
     let inputCount = 0;
     let minHealth = startPlayer.health;
+    let minY = startPlayer.position.y;
     const deadline = Date.now() + scenario.timeoutMs;
 
     outer: for (let waypointIndex = 0; waypointIndex < scenario.waypoints.length; waypointIndex++) {
       const waypoint = scenario.waypoints[waypointIndex]!;
-      const follower = new WaypointFollower({
+      const isFinalWaypoint = waypointIndex === scenario.waypoints.length - 1;
+      const passThrough = scenario.controller === 'parkour' && !isFinalWaypoint;
+      const followerOptions = {
         ...file.defaults.follower,
         ...(scenario.follower ?? {}),
         x: waypoint.x,
         z: waypoint.z,
         stopRadius: scenario.stopRadius,
-        initialSeq: seq
-      });
+        initialSeq: seq,
+        ...(passThrough
+          ? { brakeDeceleration: scenario.follower?.passThroughBrakeDeceleration ?? 1000 }
+          : {})
+      };
+      const follower = scenario.controller === 'parkour'
+        ? new ParkourFollower(followerOptions)
+        : new WaypointFollower(followerOptions);
 
       for (;;) {
         if (Date.now() > deadline) {
@@ -351,9 +417,20 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
         if (player.horizontal_collision) collisionSamples++;
         if (previous.player!.on_ground && !player.on_ground) airborneEvents++;
         minHealth = Math.min(minHealth, player.health);
+        minY = Math.min(minY, player.position.y);
 
         previous = state;
         endState = state;
+
+        if (player.position.y < startPlayer.position.y - 1.0) {
+          reason = 'fell';
+          try {
+            await rconCommand(rcon, `tp ${playerName} 10.5 251 -3.5 0 0`);
+          } catch {
+            // The fall is still a failure; preserve the metrics if the safety teleport fails.
+          }
+          break outer;
+        }
 
         if (follower.isAtTarget(state)) {
           waypointTimesMs.push(Date.now() - measurementStartedAt);
@@ -416,6 +493,7 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
     metrics.input_count = inputCount;
     metrics.health_lost = Math.max(0, startPlayer.health - minHealth);
     metrics.min_health = minHealth;
+    metrics.min_y = minY;
 
     try {
       await client.stop();
@@ -442,6 +520,7 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
 
     const targets = scenario.targets ?? {};
     checks.success = success;
+    checks.stayed_on_course = minY >= startPlayer.position.y - 1.0;
     if (targets.maxTimeMs !== undefined) checks.within_time_target = timeMs <= targets.maxTimeMs;
     if (targets.maxHealthLost !== undefined) checks.health_preserved = metrics.health_lost <= targets.maxHealthLost;
     if (targets.maxLeaseGapSamples !== undefined) checks.lease_continuous = leaseGapSamples <= targets.maxLeaseGapSamples;
@@ -465,7 +544,43 @@ async function runScenario(client: BodyClient, rcon: RconClient, playerName: str
     waypointTimesMs,
     start: summarizeState(startState ?? ({} as WorldState)) ?? { x: 0, y: 0, z: 0, yaw: 0, tick: 0 },
     end: endState ? summarizeState(endState) : null,
-    settled
+    settled,
+    ...(scenario.course ? { course: scenario.course } : {})
+  };
+}
+
+function scenarioFromCourse(course: ParkourCourse): Scenario {
+  const setup = [
+    'fill -10 200 -10 30 200 50 minecraft:air',
+    ...course.platforms.map((platform) =>
+      `fill ${platform.x1} 200 ${platform.z1} ${platform.x2} 200 ${platform.z2} minecraft:stone`)
+  ];
+  return {
+    id: `heldout_${course.seed}`,
+    title: `Held-out parkour seed ${course.seed} (gaps ${course.gaps.join('/')})`,
+    description: 'Seeded floating-platform course generated from visible-support geometry; not hand-tuned for a seed.',
+    start: [10.5, 201, -3.5, 0, 0],
+    waypoints: course.waypoints,
+    stopRadius: 0.6,
+    timeoutMs: 30000,
+    setup,
+    controller: 'parkour',
+    follower: {
+      maxGapJump: 3.0,
+      jumpTriggerDistance: 0.7,
+      lookAhead: 1.2,
+      landingSearch: 4.5,
+      minJumpSpeed: 3.5,
+      targetY: 201,
+      turnRateDegPerSec: 1080
+    },
+    targets: {
+      maxTimeMs: 30000,
+      maxHealthLost: 0,
+      maxLeaseGapSamples: 0,
+      maxStepPerTick: 0.6
+    },
+    course
   };
 }
 
@@ -485,9 +600,14 @@ async function main(): Promise<void> {
   }
 
   const file = JSON.parse(await readFile(SCENARIO_FILE, 'utf8')) as ScenarioFile;
-  const selected = options.scenarioIds.length > 0
-    ? file.scenarios.filter((scenario) => options.scenarioIds.includes(scenario.id))
-    : file.scenarios;
+  if (options.randomCount > 0 && options.scenarioIds.length > 0) {
+    throw new Error('Use --random or --scenario, not both');
+  }
+  const selected: Scenario[] = options.randomCount > 0
+    ? Array.from({ length: options.randomCount }, (_, index) => scenarioFromCourse(generateParkourCourse(options.seedStart + index)))
+    : options.scenarioIds.length > 0
+      ? file.scenarios.filter((scenario) => options.scenarioIds.includes(scenario.id))
+      : file.scenarios;
   if (options.scenarioIds.length > 0) {
     const unknown = options.scenarioIds.filter((id) => !file.scenarios.some((scenario) => scenario.id === id));
     if (unknown.length > 0) throw new Error(`Unknown scenario id(s): ${unknown.join(', ')}`);
@@ -528,7 +648,7 @@ async function main(): Promise<void> {
   }
 
   const passed = results.filter((result) => result.passed).length;
-  console.log(`${passed}/${results.length} scenarios passed the v0.1 acceptance gate.`);
+  console.log(`${passed}/${results.length} scenarios passed the v0.2 acceptance gate.`);
   const report = {
     benchmark: 'Playerbody Movement Benchmark',
     version: BENCHMARK_VERSION,

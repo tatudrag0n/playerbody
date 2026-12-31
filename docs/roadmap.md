@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.2 is a working movement body, a first player-legal interaction layer, and a movement benchmark. The destination is player-level movement in real Minecraft, then broader player-legal agency. This is a direction, not a promise of dates.
+PlayerBody v0.3 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, and a movement benchmark. The destination is player-level movement in real Minecraft, then broader player-legal agency. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -21,18 +21,18 @@ PlayerBody v0.2 is a working movement body, a first player-legal interaction lay
 - Live validation of selection, placement, breaking, golden-apple use, chest open/gating/close, and lease expiry releasing attack.
 - Remaining interaction work is the inventory GUI/crafting/container layer below.
 
-## M1 — Player-level locomotion
+## M1 — Player-level locomotion (gap/parkour core done for v0.3; broader M1 open)
 
-Goal: complete a mixed parkour course without privileged actions, with success and speed approaching a competent human.
+**v0.3 status (2026-12-31):** `ParkourFollower` detects visible missing support, chooses sprint-jumps up to 3 blocks, and lands on floating platforms using only `senses.blocks` and player state. The v0.2 benchmark now covers 1/2/3-block gaps, a fixed mixed course, and deterministic seeded courses. The final v0.3.0 runs passed the fixed suite 8/8, development seeds 1–30 30/30, and a fresh held-out set 301–320 20/20, with zero lease gaps, zero health lost, and every safety check true. An earlier candidate held-out set (201–220) at a 0.8-block jump trigger passed 17/20; the three failures were short 3-block landings. Lowering the trigger to 0.7 produced the clean development and fresh held-out runs. The full M1 still includes broader traversal and a human baseline.
 
-1. **Gap awareness and jumping.** Use `senses.blocks` to detect missing ground ahead, estimate gap width and landing block, and choose walk-jump vs sprint-jump timing. Add 1/2/3-block gap and step-down scenarios.
-2. **General obstacle handling.** Avoid walking off cliffs, recover from falls, step up ledges, route around walls and water. Start with local reactive rules; add a grid/path planner only when the benchmark justifies it.
-3. **More traversal.** Water, ladders, vines, slabs/stairs, ice, sprint-jump, crouch-bridging (when item use exists).
-4. **Controller profiles.** Tune turn rate, brake deceleration, sprint and jump timing; expose options and compare controllers on the same benchmark.
-5. **Mixed course and held-out layouts.** Randomize gate positions within a seeded arena; report success rate, falls, damage, time and path efficiency across seeds.
-6. **Human baseline.** Record a small number of humans on the same course and rules; publish the protocol and confidence intervals.
+1. **Gap awareness and jumping — done for same-level gaps (v0.3).** Use `senses.blocks` to find missing ground, a landing block and gap width; `ParkourFollower` jumps with sprint, overrides a final-target brake when a jump is due, preserves momentum while airborne, and fails a course on a fall. 1/2/3-block gaps and a mixed platform course are in the benchmark.
+2. **General obstacle handling — open.** Avoid cliffs, recover from falls, step down safely, route around walls and water. Start with local reactive rules; add a grid/path planner only when the benchmark justifies it.
+3. **More traversal — open.** Water, ladders, vines, slabs/stairs, ice, sprint-jump variants, crouch-bridging (when item use exists), variable heights.
+4. **Controller profiles — partially done.** `WaypointFollower` and `ParkourFollower` expose turn rate, alignment, braking, jump trigger, look-ahead and gap options; the parkour suite uses 1080°/s turning and pass-through intermediate braking. Comparing multiple controllers on the same benchmark is still open.
+5. **Mixed course and held-out layouts — done (v0.3).** The seeded generator emits deterministic 4–5-platform courses with 1–3-block gaps; seeds 1–30 were development, and a fresh held-out set 301–320 was run once after freezing the controller. Report all seeds, including failures.
+6. **Human baseline — open.** Record a small number of humans on the same course and rules; publish the protocol and confidence intervals.
 
-Exit criteria (proposal): 100% on the fixed v0.1 gate across several runs; ≥90% on held-out mixed courses; flat sprint within ~5% of vanilla acceleration-adjusted time; zero lease gaps, zero health loss, no step/speed sanity violations; report human comparison.
+v0.3 clears the gap/parkour part of the proposed exit criteria: 100% of the fixed v0.2 gate (8/8), ≥90% on a fresh held-out set (20/20), zero lease gaps, zero health loss, and no step/speed sanity violations. The full M1 exit still needs general traversal and a human comparison.
 
 ## M2 — Interaction body (in progress; v0.2 covers the raw player-input slice)
 
@@ -66,7 +66,8 @@ Goal: let an agent act on the world through the same key/mouse-level surface as 
 
 ## Near-term issues to open
 
-- [ ] Gap-jump controller and L4 scenarios.
+- [x] Gap-jump controller and L4/L5 scenarios (v0.3; fixed gaps, mixed course, seeded held-out).
+- [ ] 1×1-pillar and variable-height parkour, plus shorter-run-up speed control.
 - [ ] FOV filtering for senses.
 - [ ] Real keyboard takeover test after lease expiry.
 - [ ] Human baseline protocol and first recordings.
