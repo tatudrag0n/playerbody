@@ -2,6 +2,7 @@ package dev.playerbody.client;
 
 import dev.playerbody.core.ControlState;
 import dev.playerbody.core.Keys;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -23,7 +24,9 @@ public final class VirtualInput extends KeyboardInput {
     @Override
     public void tick() {
         Keys keys = state.keysForTick(System.nanoTime());
-        if (keys == null) {
+        // A player cannot walk or look while a screen is open. Fall back to the
+        // vanilla keyboard handler in that state, just as for an expired lease.
+        if (keys == null || Minecraft.getInstance().gui.screen() != null) {
             super.tick();
             return;
         }
@@ -47,4 +50,3 @@ public final class VirtualInput extends KeyboardInput {
         return positive ? 1.0f : -1.0f;
     }
 }
-

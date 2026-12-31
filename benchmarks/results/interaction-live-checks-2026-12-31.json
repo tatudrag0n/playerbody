@@ -1,0 +1,107 @@
+{
+  "checked_at": "2026-12-31T03:53:31.592Z",
+  "minecraft_version": "26.4.1",
+  "mod_version": "0.2.0",
+  "protocol": 0,
+  "player": "Player836",
+  "method": "Scripted HTTP calls through BodyLink v0 on a local vanilla server; RCON used only for world/inventory setup and teleport. Values are from the live run recorded in docs/validation.md.",
+  "checks": {
+    "hotbar_select": {
+      "from_slot": 0,
+      "requested_slot": 1,
+      "observed_selected_slot": 1,
+      "main_hand": "minecraft:dirt",
+      "restored_slot": 0
+    },
+    "place_block": {
+      "target": [
+        10,
+        201,
+        -1
+      ],
+      "block": "minecraft:stone",
+      "main_hand_count_before": 16,
+      "main_hand_count_after": 15,
+      "block_appeared_in_senses": true
+    },
+    "break_block": {
+      "target": [
+        10,
+        201,
+        -1
+      ],
+      "tool": "minecraft:diamond_pickaxe",
+      "progress_samples": [
+        0.178,
+        0.711
+      ],
+      "block_gone": true,
+      "breaking_after_stop": {
+        "active": false,
+        "progress": 0
+      }
+    },
+    "use_item": {
+      "item": "minecraft:golden_apple",
+      "count_before": 4,
+      "count_after": 3,
+      "samples": [
+        {
+          "remaining_ticks": 31,
+          "ticks_used": 1
+        },
+        {
+          "remaining_ticks": 25,
+          "ticks_used": 7
+        },
+        {
+          "remaining_ticks": 19,
+          "ticks_used": 13
+        },
+        {
+          "remaining_ticks": 14,
+          "ticks_used": 18
+        },
+        {
+          "remaining_ticks": 8,
+          "ticks_used": 24
+        },
+        {
+          "remaining_ticks": 3,
+          "ticks_used": 29
+        }
+      ],
+      "using_item_active_after": false
+    },
+    "screen": {
+      "opened_with": "use on minecraft:chest at [10,201,-2]",
+      "screen_open": true,
+      "screen_type": "ContainerScreen",
+      "gating_during_screen": {
+        "requested_forward": true,
+        "requested_yaw": 90,
+        "requested_slot": 0,
+        "position_unchanged": true,
+        "yaw_unchanged": true,
+        "selected_slot_unchanged": true,
+        "input_lease_active": true
+      },
+      "after_close_screen": {
+        "screen_open": false,
+        "actions_resumed": true
+      }
+    },
+    "attack_lease_expiry": {
+      "lease_ms": 250,
+      "at_100ms": {
+        "input_active": true,
+        "remaining_ms": 118,
+        "breaking_active": true
+      },
+      "at_600ms": {
+        "input_active": false,
+        "breaking_active": false
+      }
+    }
+  }
+}

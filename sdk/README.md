@@ -156,6 +156,36 @@ accept an optional `AbortSignal`.
 normally only `baseUrl` (and possibly `tokenFile`) is needed. A base URL trailing
 slash is normalized, and query strings/fragments are rejected.
 
+### Interaction inputs (v0.2.0)
+
+`attack` and `use` are held keys, just like `forward`: `true` keeps the button
+held while the lease is renewed; send `false` (or let the lease expire) to release
+it. `select_slot` (0..8) and `close_screen` are one-shot fields on that request.
+Each input still replaces the whole held-key set, so include any keys you want to
+keep holding on the same request.
+
+```ts
+let seq = 0;
+
+await client.input({ seq: ++seq, lease_ms: 250, keys: { use: true } });    // hold use
+await client.input({ seq: ++seq, lease_ms: 250, keys: { use: false } });   // release use
+await client.input({ seq: ++seq, lease_ms: 250, keys: { attack: true } }); // hold attack
+await client.input({ seq: ++seq, lease_ms: 250, keys: { attack: false } });
+
+await client.input({ seq: ++seq, select_slot: 3 }); // one-shot slot change
+
+const observed = await client.state();
+if (observed.screen_open) {
+  await client.input({ seq: ++seq, close_screen: true }); // one-shot close
+}
+```
+
+While `state.screen_open` is true, the mod does not apply movement, look, slot
+selection, attack, or use input; send `close_screen: true` to close the screen
+first. `screen_type` identifies the open screen (or is null/absent). Player observations
+may also include `hotbar` (nine slots), `off_hand`, `attack_strength` (0..1),
+`using_item`, and `breaking`.
+
 ### Token resolution
 
 For normal use (no explicit options), the bearer token is resolved in this order:
@@ -203,14 +233,17 @@ returns a complete `InputRequest`-shaped command otherwise:
 {
   seq: 1,
   lease_ms: 250,
-  keys: { forward: true, back: false, left: false, right: false, jump: false, sneak: false, sprint: true },
+  keys: {
+    forward: true, back: false, left: false, right: false, jump: false,
+    sneak: false, sprint: true, attack: false, use: false
+  },
   look: { yaw: -90, pitch: 0 }
 }
 ```
 
 Every non-null call consumes one strictly increasing `seq`, starting at
 `initialSeq + 1` (first default `seq` is 1). A `null` call does not consume one.
-At the target, `next()` returns a command with all movement keys false;
+At the target, `next()` returns a command with all nine keys false;
 `isAtTarget(state)` and `distanceToTarget(state)` are also available.
 
 ### Steering and movement rules
@@ -226,7 +259,8 @@ At the target, `next()` returns a command with all movement keys false;
   is used for alignment.
 - The follower is aligned when its commanded yaw is within `alignmentToleranceDeg` of
   the target yaw. When aligned and not braking, it sets `forward: true` and
-  `sprint: true` (unless `sprint: false` was configured). It never strafes.
+  `sprint: true` (unless `sprint: false` was configured). It never strafes,
+  attacks, or uses items: `attack` and `use` are always explicitly false.
 - Braking uses the velocity projection onto the target direction:
   `v = max(0, velocity.x * ux + velocity.z * uz)`, where `(ux, uz)` is the unit
   direction to the target. With `remaining = distance - stopRadius`, it brakes when
@@ -235,7 +269,7 @@ At the target, `next()` returns a command with all movement keys false;
   not aligned yet it coasts. A velocity pointing sideways or away is not braking.
 - While not at the target, `jump` is `on_ground && horizontal_collision`. It is false
   for airborne, unobstructed, and at-target states.
-- When `distance <= stopRadius`, every movement key is false (including jump),
+- When `distance <= stopRadius`, every key is false (including jump, attack, and use),
   regardless of velocity.
 
 | Option | Default | Constraint / meaning |
@@ -268,7 +302,9 @@ The `node:test` suite uses synthetic `WorldState` observations for controller te
 and a real local HTTP fake server for client, walk-loop, and spawned-CLI tests. It
 covers health/auth behavior, request bodies, 409 `BodyHttpError`, token precedence,
 yaw/turn limits, braking projections, jump gating, sequence monotonicity, 20 Hz
-polling, JSON output, timeout handling, and stop-on-exit.
+polling, JSON output, timeout handling, stop-on-exit, and interaction field typing
+(`select_slot`, `close_screen`, `screen_open`, `screen_type`, `hotbar`,
+`off_hand`, `attack_strength`, `using_item`, and `breaking`).
 
 ## Source layout
 

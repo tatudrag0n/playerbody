@@ -2,9 +2,9 @@
 
 **Give an agent a body, not a cheat menu.**
 
-PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
+PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak, attack, use, and hotbar selection. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
 
-> **Status: v0.1.0 developer preview (Minecraft Java 26.4.1).** The body, lease safety, TypeScript SDK, waypoint controller, and a reproducible four-scenario movement benchmark are implemented and were exercised on a live vanilla server. This is a foundation for player-level movement, not a claim that the agent already plays like a person. See [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
+> **Status: v0.2.0 developer preview (Minecraft Java 26.4.1).** The body now covers both movement and a first player-legal **interaction layer**: attack/use through vanilla's own KeyMapping path, block breaking and placing, item use, hotbar selection, and screen open/close with screen-aware gating. It still is a foundation for player-level play, not a claim that the agent already plays like a person. See [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
 
 ![PlayerBody icon](src/main/resources/assets/playerbody/icon.png)
 
@@ -14,24 +14,27 @@ PlayerBody is deliberately narrow and measurable.
 
 - **Native, not screen-scraping.** The Fabric client installs a `VirtualInput` into the local player. Vanilla `LocalPlayer` physics, collisions and the normal client→server packets do the rest. The server sees an ordinary player.
 - **Player-legal, not privileged.** The body never sets position, velocity, block state, game mode, or server-side state. `look` sets the player's yaw/pitch (the same result as moving the mouse); movement comes from the keyboard inputs.
+- **Interaction is vanilla interaction.** `attack` and `use` feed the same `KeyMapping` state and click events as a human mouse, so cooldowns, block breaking, placement, item use and release semantics stay vanilla. Hotbar selection uses the vanilla inventory slot; a screen is closed through the client UI.
 - **Senses are local and bounded.** Nearby blocks and entities are collected in the client and filtered by the client's own line-of-sight raycast. No server query, ore map, chest contents, or hidden entity list is exposed.
 - **Leased control.** Every input command expires. If an agent stalls or crashes, vanilla keyboard control returns automatically. There is also an explicit stop endpoint.
 - **A movement yardstick.** The included benchmark measures flat speed, slalom turning, a one-block step-up, and a 180° turnaround, with explicit anti-cheat-style sanity checks (speed and step size).
 
-See [Prior art](docs/prior-art.md) for how this relates to Mineflayer, Baritone, MineBot, Minecraft Agent Body and other work. The combination of a small player-legal movement body, short leases, and a reproducible movement benchmark is the intended contribution.
+See [Prior art](docs/prior-art.md) for how this relates to Mineflayer, Baritone, MineBot, Minecraft Agent Body and other work. The combination of a small player-legal movement-and-interaction body, short leases, and a reproducible movement benchmark is the intended contribution.
 
 ## Current evidence
 
-Two consecutive full acceptance runs on 2026-12-31 (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed 4/4 each. Run 1 produced:
+Two consecutive v0.2.0 movement runs on 2026-12-31 (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed 4/4 each. Run 1 produced:
 
 | Scenario | Result | Time | Avg speed | Notes |
 | --- | --- | ---: | ---: | --- |
-| Flat sprint, 48 blocks | PASS | 9.39 s | 5.13 m/s | 0.914× vanilla sprint speed; 48.19 m path; settled 0.21 m from target |
-| Six-gate slalom | PASS | 27.84 s | 4.24 m/s | 118.15 m path; 0.965 path efficiency; settled within radius |
-| One-block plateau | PASS | 4.79 s | 3.86 m/s | exactly one jump input; finished on top at y=202; no damage |
-| 180° turnaround + return | PASS | 2.83 s | 3.32 m/s | 9.38 m path; settled 0.44 m from target |
+| Flat sprint, 48 blocks | PASS | 9.39 s | 5.15 m/s | 0.917× vanilla sprint speed; 48.35 m path; settled at target |
+| Six-gate slalom | PASS | 28.23 s | 4.21 m/s | 118.88 m path; 0.959 path efficiency; settled 0.63 m from target |
+| One-block plateau | PASS | 4.35 s | 3.98 m/s | exactly one jump input; finished on top at y=202; no damage |
+| 180° turnaround + return | PASS | 3.04 s | 3.25 m/s | 9.87 m path; settled 0.37 m from target |
 
-All four passed the provisional v0.1 gate: zero lease gaps, zero health lost, max step 0.281 blocks/tick, max speed 5.612 m/s. See [the raw report](benchmarks/results/local-2026-12-31.json), [validation notes](docs/validation.md), and [benchmark definitions](docs/benchmark.md). These are single-machine developer-preview numbers, not a human-baseline study.
+All four passed the provisional v0.1 gate: zero lease gaps, zero health lost, max step 0.281 blocks/tick, max speed 5.612 m/s. Run 2 timings were 9.46 s, 29.24 s, 4.14 s, and 3.04 s, also 4/4. See [the raw report](benchmarks/results/local-v0.2-2026-12-31.json), [validation notes](docs/validation.md), and [benchmark definitions](docs/benchmark.md). These are single-machine developer-preview numbers, not a human-baseline study.
+
+On the same build, scripted live interaction checks verified: hotbar slot selection; placing a stone block (count 16→15); breaking a block with a diamond pickaxe while `breaking.progress` was visible; eating a golden apple while `using_item` counted down; opening a chest screen; confirming movement/look/slot changes were suspended while the screen was open; and closing it with `close_screen`. See [the interaction live checks](benchmarks/results/interaction-live-checks-2026-12-31.json).
 
 ## Quick start (players)
 
@@ -53,7 +56,7 @@ Requirements: Minecraft **Java Edition 26.4.1**, Fabric Loader **0.20.1 or newer
 
    ```sh
    curl http://127.0.0.1:8734/v0/health
-   # {"ok":true,"name":"playerbody","version":"0.1.0","protocol":0}
+   # {"ok":true,"name":"playerbody","version":"0.2.0","protocol":0}
    curl -H "Authorization: Bearer $(cat ~/.minecraft/config/playerbody.token)" \
         http://127.0.0.1:8734/v0/state
    ```
@@ -91,6 +94,17 @@ if (command) await body.input(command); // send at ~20 Hz, each with a short lea
 await body.stop();
 ```
 
+Interaction uses the same input endpoint:
+
+```ts
+// Select slot 0, aim down slightly, and hold right-click (use) for one short lease.
+await body.input({ seq: 10, lease_ms: 150, select_slot: 0, look: { yaw: 0, pitch: 30 }, keys: { use: true } });
+await body.input({ seq: 11, lease_ms: 150 }); // release
+
+// Hold left-click (attack) while continuing to send state→input to break a block.
+await body.input({ seq: 12, lease_ms: 250, keys: { attack: true }, look: { yaw: 0, pitch: 30 } });
+```
+
 The full wire contract is in [docs/protocol.md](docs/protocol.md); SDK usage is in [sdk/README.md](sdk/README.md).
 
 ## How it works
@@ -101,11 +115,12 @@ The full wire contract is in [docs/protocol.md](docs/protocol.md); SDK usage is 
         ▼
   PlayerBody Fabric client mod
         ├─ observation: player state, line-of-sight blocks/entities, current lease
-        ├─ ControlState: keys + short lease + one-shot look request
-        └─ VirtualInput (extends KeyboardInput) → LocalPlayer → vanilla server
+        ├─ ControlState: keys + short lease + one-shot look/slot/close requests
+        ├─ VirtualInput → LocalPlayer movement; InteractionController → vanilla attack/use KeyMappings
+        └─ vanilla client UI / hit result → observation (hotbar, using_item, breaking, screen)
 ```
 
-The mod replaces the local player's `ClientInput` with a subclass of `KeyboardInput`. While a lease is active it supplies the agent's seven keys; when no lease is active or the lease has expired it calls the vanilla keyboard implementation. Look is applied by setting yaw/pitch. Inputs are read and observations are built on the client thread; HTTP handlers only parse/validate JSON and coordinate through a small synchronized state object.
+The mod replaces the local player's `ClientInput` with a subclass of `KeyboardInput`. While a lease is active it supplies the agent's movement keys; when no lease is active, a screen is open, or the lease has expired it calls the vanilla keyboard implementation. Look is applied by setting yaw/pitch. For interaction, `InteractionController` sets the vanilla attack/use `KeyMapping` states and click events; vanilla `handleKeybinds()` then does the attack, mining, placing and item use. The screen state gates those inputs. Inputs are read and observations are built on the client thread; HTTP handlers only parse/validate JSON and coordinate through a small synchronized state object.
 
 See [docs/design.md](docs/design.md) for the principles, threading model, security boundary and limitations.
 
@@ -113,17 +128,17 @@ See [docs/design.md](docs/design.md) for the principles, threading model, securi
 
 - `GET /v0/health` — no auth; liveness and protocol version.
 - `GET /v0/state` — player, input lease, and `senses` (visible blocks/entities).
-- `POST /v0/input` — `{seq, lease_ms?, keys?, look?}`; `lease_ms` is 50–1000 ms (default 250).
-- `POST /v0/stop` — clear keys and any pending look immediately.
+- `POST /v0/input` — `{seq, lease_ms?, keys?, look?, select_slot?, close_screen?}`; `lease_ms` is 50–1000 ms (default 250). `keys` now includes `attack` and `use`.
+- `POST /v0/stop` — clear keys and pending look/slot/close requests immediately.
 - All endpoints except health require `Authorization: Bearer <token>`.
 - The server binds only to `127.0.0.1`.
 
 ## Scope and honest limitations
 
-v0.1 is a movement body, not a complete Minecraft agent.
+v0.2 is a movement + first interaction body, not a complete Minecraft agent.
 
-- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities, selected hotbar item, TypeScript client, waypoint follower (yaw-limited steering, braking, jump on horizontal collision), benchmark runner.
-- **Not yet implemented:** gap/parkour jumping, water/ladder/climb traversal, obstacle avoidance or general path planning, combat, mining, placing, crafting, using items, containers, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
+- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, benchmark runner.
+- **Not yet implemented:** gap/parkour jumping, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. Attack is available as a raw player input; higher-level combat tactics are not. See [Roadmap](docs/roadmap.md).
 - The follower is a **flat-ground / one-block-step** controller. It is not a general navigator.
 - Nearby terrain is filtered by client raycast, but it is not FOV-limited: the body can report a block behind the player if the ray is unobstructed. There is no persistent memory model; an agent sees only the current observation.
 - Velocity is the previous completed tick's displacement ×20 (blocks/s). Teleport-sized displacement is reported as zero.
@@ -133,9 +148,9 @@ v0.1 is a movement body, not a complete Minecraft agent.
 ## Development and verification
 
 ```sh
-./gradlew test            # Java unit tests (lease state, strict input parser)
+./gradlew test            # Java unit tests (lease state, strict input parser, interaction state/parser)
 ./gradlew build           # compile, test, package the Fabric mod
-npm --prefix sdk test     # SDK / follower / CLI tests (32 tests)
+npm --prefix sdk test     # SDK / follower / CLI / interaction type tests (36 tests)
 npm --prefix sdk run typecheck
 ```
 
@@ -146,7 +161,7 @@ The local acceptance path used a vanilla 26.4.1 server with RCON on loopback and
 | Path | Contents |
 | --- | --- |
 | `src/main/java/dev/playerbody/core/` | version-independent lease state and strict BodyLink input parser |
-| `src/client/java/dev/playerbody/client/` | Fabric client mod: config, VirtualInput, observation builder, HTTP server |
+| `src/client/java/dev/playerbody/client/` | Fabric client mod: config, VirtualInput, InteractionController, observation builder, HTTP server |
 | `src/test/java/` | Java unit tests |
 | `sdk/` | TypeScript client, `WaypointFollower`, `walk-to` CLI, tests |
 | `benchmarks/` | Movement Benchmark v0.1: scenarios, RCON setup helper, runner, raw result |

@@ -16,6 +16,8 @@ const ALL_FALSE_KEYS = {
   jump: false,
   sneak: false,
   sprint: false,
+  attack: false,
+  use: false,
 };
 
 function assertClose(actual: number, expected: number, epsilon = 1e-9): void {
@@ -122,6 +124,8 @@ test('an aligned follower drives forward and sprints with an increasing seq', ()
     jump: false,
     sneak: false,
     sprint: true,
+    attack: false,
+    use: false,
   });
 
   const second = follower.next({ ...state, now_ms: 2050 });
@@ -139,6 +143,33 @@ test('sprint and lease length are configurable', () => {
   assert.equal(command.keys.forward, true);
   assert.equal(command.keys.sprint, false);
   assert.equal(command.lease_ms, 500);
+});
+
+test('follower always sends attack and use explicitly false for all nine keys', () => {
+  const follower = new WaypointFollower({ x: 10, z: 0, stopRadius: 0.5 });
+  const cases = [
+    { label: 'turning', state: makeState({ yaw: 0 }, { now_ms: 1000 }) },
+    { label: 'aligned', state: makeState({ yaw: -90 }, { now_ms: 1050 }) },
+    {
+      label: 'braking',
+      state: makeState(
+        { position: { x: 7.5, y: 64, z: 0 }, velocity: { x: 5, y: 0, z: 0 }, yaw: -90 },
+        { now_ms: 1100 },
+      ),
+    },
+    {
+      label: 'arrived',
+      state: makeState({ position: { x: 9.7, y: 64, z: 0 }, yaw: -90 }, { now_ms: 1150 }),
+    },
+  ];
+
+  for (const { label, state } of cases) {
+    const command = follower.next(state);
+    assert.ok(command, label);
+    assert.equal(command.keys.attack, false, label);
+    assert.equal(command.keys.use, false, label);
+    assert.equal(Object.keys(command.keys).length, 9, label);
+  }
 });
 
 test('the follower releases every movement key at the stop radius', () => {

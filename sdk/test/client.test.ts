@@ -42,8 +42,10 @@ test('BodyClient uses the protocol routes, bodies, and bearer auth rules', async
   const input = {
     seq: 4,
     lease_ms: 250,
-    keys: { forward: true, sprint: true },
+    keys: { forward: true, sprint: true, attack: true, use: false },
     look: { yaw: -90, pitch: 12.5 },
+    select_slot: 3,
+    close_screen: false,
   };
   const accepted = await client.input(input);
   const stopped = await client.stop();

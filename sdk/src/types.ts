@@ -32,6 +32,24 @@ export interface PlayerState {
   spectator?: boolean;
   selected_slot?: number;
   main_hand?: { item: string; count: number };
+  /** Hotbar contents for slots 0..8; nine entries when present. */
+  hotbar?: { slot: number; item: string; count: number }[];
+  off_hand?: { item: string; count: number };
+  /** Current attack cooldown strength, 0..1. */
+  attack_strength?: number;
+  using_item?: {
+    active: boolean;
+    item?: { item: string; count: number };
+    remaining_ticks?: number;
+    ticks_used?: number;
+  };
+  breaking?: {
+    active: boolean;
+    progress: number;
+    x?: number;
+    y?: number;
+    z?: number;
+  };
 }
 
 export interface InputKeys {
@@ -42,6 +60,8 @@ export interface InputKeys {
   jump?: boolean;
   sneak?: boolean;
   sprint?: boolean;
+  attack?: boolean;
+  use?: boolean;
 }
 
 export interface Look {
@@ -91,6 +111,10 @@ export interface WorldState {
   ok: true;
   now_ms: number;
   connected: boolean;
+  /** True while an inventory/container screen is open. */
+  screen_open?: boolean;
+  /** Identifier of the open screen, or null when no screen is open. */
+  screen_type?: string | null;
   player?: PlayerState;
   input?: InputState;
   senses?: Senses;
@@ -107,6 +131,10 @@ export interface InputRequest {
   lease_ms?: number;
   keys?: InputKeys;
   look?: Look;
+  /** One-shot hotbar slot selection, 0..8. */
+  select_slot?: number;
+  /** One-shot request to close the currently open screen. */
+  close_screen?: boolean;
 }
 
 export interface InputAccepted {

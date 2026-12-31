@@ -183,6 +183,8 @@ export class WaypointFollower {
       jump: false,
       sneak: false,
       sprint: false,
+      attack: false,
+      use: false,
     };
 
     if (distance > this.#stopRadius) {

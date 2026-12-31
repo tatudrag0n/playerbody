@@ -2,15 +2,15 @@
 
 ## Goal
 
-Give an AI agent a **body** in Minecraft Java Edition that is native to the game and legal for a player, so that movement research and agent engineering can be measured against a real player's action space. The north star is **player-level movement**: an agent should get through the same spaces, at comparable reliability and speed, using only what a player can perceive and do.
+Give an AI agent a **body** in Minecraft Java Edition that is native to the game and legal for a player, so that movement and interaction research can be measured against a real player's action space. The north star is **player-level play**: an agent should get through the same spaces and perform the same ordinary actions at comparable reliability, using only what a player can perceive and do.
 
 PlayerBody is not an AI model, not a bot framework, not a server plugin, and not a cheat client. It is the thin, inspectable layer between a brain and one Minecraft player.
 
 ## Principles
 
-1. **Player-legal actuation.** The body may set the player's look direction and the seven held keys. It never writes position, velocity, block state, game mode, inventory, or server state. On the wire it is an ordinary Fabric client. Movement happens through `LocalPlayer`'s own tick.
-2. **Player-proximate observation.** Observations are produced locally on the client: own state, the selected item, nearby blocks and entities that survive a client-side line-of-sight raycast, and the current hit result. No server queries, no hidden inventories, no ore maps. The current version is bounded and line-of-sight filtered, not a perfect model of human vision; see Limitations.
-3. **Short leases, human fallback.** Control is borrowed for 50–1000 ms at a time. If the agent stops, the lease expires and vanilla keyboard input resumes. A human at the keyboard can always take over by waiting out the lease or calling stop.
+1. **Player-legal actuation.** The body may set the player's look direction, the seven movement keys, the left/right mouse buttons (`attack`/`use`), a hotbar slot, and close the current client screen. It never writes position, velocity, block state, game mode, item stacks, or server state. On the wire it is an ordinary Fabric client. Movement happens through `LocalPlayer`'s own tick; interaction goes through vanilla's own `KeyMapping` handlers.
+2. **Player-proximate observation.** Observations are produced locally on the client: own state, hotbar contents, selected/off-hand items, nearby blocks and entities that survive a client-side line-of-sight raycast, the current hit result, use/breaking feedback and screen state. No server queries, no hidden inventories, no ore maps. The current version is bounded and line-of-sight filtered, not a perfect model of human vision; see Limitations.
+3. **Short leases, human fallback.** Control is borrowed for 50–1000 ms at a time. If the agent stops, the lease expires and vanilla keyboard/mouse input resumes. A human at the keyboard can always take over by waiting out the lease or calling stop.
 4. **Thin body, external brain.** No LLM, API key, prompt, or policy is embedded in the mod. Any language or controller can speak BodyLink v0; the included TypeScript SDK is optional convenience.
 5. **Measurable mobility.** A movement claim needs a task, a world setup, a controller, raw observations, and failure criteria. `benchmarks/` is part of the product, not an afterthought.
 6. **Local by default.** HTTP binds to `127.0.0.1` only. A bearer token is generated locally. No network exposure, no CORS, no telemetry.
@@ -20,17 +20,17 @@ PlayerBody is not an AI model, not a bot framework, not a server plugin, and not
 ```text
  external agent / policy
         │   GET state  →  observation
-        │   POST input →  keys + look + lease
+        │   POST input →  keys + look + slot + close + lease
         ▼
  PlayerBody Fabric client mod
    BodyServer (HTTP, JSON, auth, validation)
         │                         │
         │ client.submit(...)      │ ControlState (synchronized)
         ▼                         ▼
-   ObservationBuilder ← client tick → VirtualInput
+   ObservationBuilder ← client tick → VirtualInput / InteractionController
         │                                  │
         └──── ClientLevel / LocalPlayer ───┘
-                        │
+                        │  vanilla handleKeybinds → KeyMapping
                         ▼
                   vanilla server
 ```
@@ -42,10 +42,11 @@ PlayerBody is not an AI model, not a bot framework, not a server plugin, and not
 | `BodyConfig` | client | Loads `config/playerbody.properties`; creates/loads the token |
 | `BodyServer` | client, HTTP threads | Routes `/v0/*`, authenticates, validates, enforces body limit, returns JSON |
 | `InputCommandParser` | common | Strict parsing of input JSON; unknown fields fail |
-| `ControlState` | common | Lease, held keys, one-shot look request; thread-safe |
-| `VirtualInput` | client | `KeyboardInput` subclass; supplies agent keys while active, otherwise calls `super.tick()` |
-| `ObservationBuilder` | client thread | Builds player state, visibility-filtered blocks/entities, hit result |
-| `PlayerBodyClient` | client thread | Starts the server; attaches/detaches per world; installs VirtualInput; applies look |
+| `ControlState` | common | Lease, held keys, one-shot look/slot/close requests; thread-safe |
+| `VirtualInput` | client | `KeyboardInput` subclass; supplies movement keys while active and no screen is open, otherwise calls `super.tick()` |
+| `InteractionController` | client | Drives vanilla attack/use `KeyMapping` state and click events from leased flags; releases them on expiry/screen/world leave |
+| `ObservationBuilder` | client thread | Builds player state, hotbar, use/breaking feedback, screen, visibility-filtered blocks/entities, hit result |
+| `PlayerBodyClient` | client thread | Starts the server; attaches/detaches per world; applies one-shot requests; refreshes hit result; ticks VirtualInput/InteractionController |
 | `sdk/` | Node | `BodyClient`, token resolution, `WaypointFollower`, `walkTo`, CLI |
 | `benchmarks/` | Node + RCON | Deterministic arena setup, scenario runner, metrics, raw report |
 
@@ -57,7 +58,7 @@ Three broad ways exist to put an agent in Minecraft Java:
 - **In-client pathfinding library** (for example Baritone): strong movement, but it is a high-level planner with its own world model, not a small player-input body; its internal knowledge and action granularity are not the player's.
 - **Fabric client mod**: the game's own `LocalPlayer` handles movement, collisions, packets and server compatibility. The agent can be held to exactly the player's action space, while a small socket API stays language-neutral.
 
-PlayerBody chooses the third for the v0 native body. It does not need a mixin: `LocalPlayer.input` is a public `ClientInput`, and `VirtualInput` replaces it with a `KeyboardInput` subclass. That keeps the integration small and makes the human-fallback path explicit. A protocol adapter could be added later behind the same BodyLink contract.
+PlayerBody chooses the third for the v0 native body. It does not need a mixin: `LocalPlayer.input` is a public `ClientInput`, and `VirtualInput` replaces it with a `KeyboardInput` subclass. For interaction, a small class tweaker makes the vanilla `KeyMapping.clickCount` field, the `Minecraft.pick(float)` hit-result refresh, and `MultiPlayerGameMode` breaking progress accessible. That keeps the integration small and makes the human-fallback path explicit. A protocol adapter could be added later behind the same BodyLink contract.
 
 The mod targets Minecraft **26.4.1** with Fabric Loader 0.20.1 and Fabric API 0.170.1+26.4.1. Minecraft 26.1+ is unobfuscated and requires Java 25; the code uses official names and compiles with `--release 25`.
 
@@ -66,11 +67,18 @@ The mod targets Minecraft **26.4.1** with Fabric Loader 0.20.1 and Fabric API 0.
 On every client tick:
 
 1. `PlayerBodyClient` notices the local player/world, clears any state from the previous world, marks the state in-world, and installs `VirtualInput` if needed.
-2. It consumes at most one pending absolute look request and writes `yaw`, `pitch`, head yaw and body yaw on the player. Look is not a held value.
-3. `LocalPlayer` ticks `input`. If a lease is active, `VirtualInput.tick()` sets `keyPresses` to the seven agent booleans and sets the normalized movement vector exactly as `KeyboardInput` does for those keys. Otherwise it calls `KeyboardInput.tick()`, which reads the real keyboard.
-4. The vanilla movement code and network code do the rest. No movement packet is fabricated and no position is assigned by PlayerBody.
+2. It consumes at most one pending screen-close request and closes the screen if one is open. It computes `screen_open`.
+3. It consumes at most one pending absolute look request and hotbar selection, and applies them only while no screen is open. Look writes `yaw`, `pitch`, head yaw and body yaw; look is not a held value. The hotbar selection uses the vanilla inventory slot.
+4. It refreshes the crosshair hit result with `Minecraft.pick(1.0F)` while no screen is open, so interaction does not use a stale target when rendering is throttled in a background window.
+5. `InteractionController` sets the vanilla attack/use `KeyMapping` down states and injects one click event on a rising edge (while a lease is active and no screen is open). Vanilla `Minecraft.handleKeybinds()` then does attack, block breaking, placement, item use and their cooldowns. When the lease ends or a screen opens, the controller releases the agent-owned mapping state and click counts.
+6. `LocalPlayer` ticks `input`. If a lease is active and no screen is open, `VirtualInput.tick()` sets `keyPresses` to the seven movement booleans and sets the normalized movement vector exactly as `KeyboardInput` does for those keys. Otherwise it calls `KeyboardInput.tick()`, which reads the real keyboard.
+7. The vanilla movement/interaction code and network code do the rest. No movement packet is fabricated and no position is assigned by PlayerBody.
 
-Held-key state is replaced wholesale by each accepted input. Opposite directions cancel. Jump is a held flag; holding it lets vanilla jump again on landing, so controllers generally pulse it. Sprint uses the vanilla sprint input flag.
+Held-key state is replaced wholesale by each accepted input. Opposite directions cancel. Jump is a held flag; holding it lets vanilla jump again on landing, so controllers generally pulse it. Sprint uses the vanilla sprint input flag. `attack` and `use` are also held flags: a rising edge is a click, holding continues mining/using under vanilla's own timing. For a single placement, send a short lease or a release after the click.
+
+### Screen gating
+
+While `screen_open` is true (container, inventory, chat, pause, etc.), agent movement, look, hotbar selection, attack and use are suspended. The lease can still be accepted and its keys reported; the client simply does not apply them. `close_screen: true` is the one action that works while a screen is open. A player cannot walk around an open chest UI, so this is part of player legality and also prevents an agent from getting stuck after opening a container. The body does not yet click widgets inside a screen; it can only close it.
 
 ### Lease state machine
 
@@ -86,16 +94,16 @@ Held-key state is replaced wholesale by each accepted input. Opposite directions
 ```
 
 - `expiresAt = now + lease_ms`; `lease_ms` is 50..1000, default 250.
-- `active` is computed at read time, so no background timer is needed. An expired lease reports neutral keys and cannot apply a pending look.
-- A new world/player never inherits keys or a look request from the old one. Leaving a world clears everything.
-- `stop()` clears keys and pending look immediately. It does not disconnect the player.
+- `active` is computed at read time, so no background timer is needed. An expired lease reports neutral keys and cannot apply a pending look/slot/close request; attack/use key mappings and block breaking are released.
+- A new world/player never inherits keys or one-shot requests from the old one. Leaving a world clears everything.
+- `stop()` clears keys and pending look/slot/close requests immediately. It does not disconnect the player.
 - An agent should send state→input at about 20 Hz with a lease of roughly 250 ms, leaving room for scheduling jitter.
 
 ## Observation path
 
 `GET /v0/state` calls `Minecraft.submit(() -> observationBuilder.build(control))` and waits up to 2 s. The observation is therefore built on the client thread. HTTP worker threads never read `ClientLevel` or `LocalPlayer` directly.
 
-The state contains the local player, the lease state, and the senses object described in [protocol.md](protocol.md). Blocks come from a bounded box around the player's block position. Each non-air block is kept only if the ray from the player's eye to its centre is unobstructed (a `ClipContext.Block.OUTLINE` raycast). Entities are alive, non-invisible, non-self entities inside `entity_radius`, similarly raycast-filtered from eye to eye, sorted by distance and capped. `looking_at` is the game's current `hitResult`.
+The state contains the local player, the lease state, the screen state, interaction feedback, and the senses object described in [protocol.md](protocol.md). Player fields include the nine-slot hotbar, off-hand stack, attack cooldown scale, active item use (`using_item`) and block-breaking progress (`breaking`). Blocks come from a bounded box around the player's block position. Each non-air block is kept only if the ray from the player's eye to its centre is unobstructed (a `ClipContext.Block.OUTLINE` raycast). Entities are alive, non-invisible, non-self entities inside `entity_radius`, similarly raycast-filtered from eye to eye, sorted by distance and capped. `looking_at` is the game's current `hitResult`, refreshed on the client tick.
 
 These filters mean the body does not get an ore map or entities through walls. They do **not** yet model human FOV, attention, occlusion memory, or the difference between seeing a block and knowing its state. A player could turn to see a block behind them; the current observation may include it without turning if the ray is clear. Treat v0 as a bounded, line-of-sight sensory layer, not a cognitive model.
 
@@ -105,10 +113,10 @@ These filters mean the body does not get an ore map or entities through walls. T
 
 | Thread | Work |
 | --- | --- |
-| Render/client thread | player tick, VirtualInput, look application, observation building, world attach/detach |
+| Render/client thread | player tick, VirtualInput, InteractionController, look/slot/close application, hit-result refresh, observation building, world attach/detach |
 | Virtual HTTP threads (`newVirtualThreadPerTaskExecutor`) | accept, auth, JSON parsing, state coordination, response |
 
-`ControlState` is synchronized. `accept` and `stop` can be called from HTTP threads; `keysForTick`, `takePendingLook` and `snapshot` from the client thread. No Minecraft object is touched from HTTP threads. The only blocking interaction is the client-thread state call with a 2 s timeout.
+`ControlState` is synchronized. `accept` and `stop` can be called from HTTP threads; `keysForTick`, `takePendingLook`, `takePendingSlot`, `takePendingCloseScreen` and `snapshot` from the client thread. No Minecraft object is touched from HTTP threads. The only blocking interaction is the client-thread state call with a 2 s timeout.
 
 ## Safety and threat model
 
@@ -118,6 +126,8 @@ These filters mean the body does not get an ore map or entities through walls. T
 - Requests larger than 4096 bytes are rejected. Unknown JSON fields are rejected. Leases are bounded.
 - A port bind failure is logged and disables the link; it does not crash Minecraft. The game's own controls remain available.
 - If the agent process dies, the lease expires. A human does not need to press a special key.
+- When a lease expires, agent-owned attack/use mapping state is released too; block breaking stops, and held item use is released through the vanilla path. The same release happens on world leave, screen open, or `stop()`.
+- Interaction can change the world (place/break blocks, use items, open screens). There is no separate undo or policy sandbox; use a disposable world until higher-level safety exists.
 - The body cannot undo a server-side effect once sent (for example walking into lava); it is a body, not a policy sandbox. Use a disposable world until higher-level safety exists.
 - The mod is not a security boundary against a malicious local user, a malicious server, or a compromised Minecraft client.
 
@@ -130,7 +140,7 @@ Player-level is not “the movement looks human.” For this project it means:
 - **Robustness:** recover from collisions, turns, gaps, drops, water and server latency without resetting the world.
 - **Generalization:** succeed on held-out terrain, not a memorized benchmark arena.
 
-v0.1 measures the first slice: flat sprint, a six-gate slalom, a one-block step-up, and a 180° turnaround. It is a regression gate and a foundation for harder tiers, not a full player-level evaluation. See [benchmark.md](benchmark.md).
+The movement benchmark v0.1 measures the first slice: flat sprint, a six-gate slalom, a one-block step-up, and a 180° turnaround. It is a regression gate and a foundation for harder tiers, not a full player-level evaluation. v0.2 adds scripted live interaction checks (hotbar, placement, breaking progress, item use, screen gating/close); see [validation.md](validation.md).
 
 ## Known limitations and next design questions
 
@@ -140,14 +150,14 @@ v0.1 measures the first slice: flat sprint, a six-gate slalom, a one-block step-
 - **FOV and memory.** Current senses are line-of-sight filtered but not FOV-limited and have no memory. A future “perception” layer should add field-of-view/attention, remembered blocks, and uncertainty.
 - **No visual stream.** The body exposes structured senses only. A first-person frame (opt-in, not the sole sense) is a possible optional extension.
 - **Tick alignment.** Commands are applied at the next client tick; latency and scheduling jitter are visible. Leases cover them; future controllers should account for tick boundaries.
-- **Screens and menus.** Agent input is not yet suppressed while a client screen (inventory, chat, pause) is open. The lease still bounds it, but a future iteration should mirror the player's menu semantics.
-- **Other actions.** Use/attack/place/dig/inventory/chat are intentionally absent. They need their own safety and observation design.
+- **Interaction scope.** `attack` and `use` are raw player inputs; there is no combat planner. Block breaking and placement use the vanilla path, but inventory screen widgets, crafting, container transfers, chat, sleeping and trading are not implemented. Opening a container opens a screen; the body can only close it with `close_screen`.
+- **Item-use details.** `using_item` reports the vanilla remaining/used ticks and held item. Item-specific semantics (food effects, shields, bows, projectiles) are vanilla; the body does not model their outcomes beyond what the normal client exposes.
 - **Anti-cheat and servers.** The server sees normal vanilla movement and rotation. Some servers may treat very fast rotation or automated input as suspicious; that is a policy question for the operator.
 - **Version portability.** Only Minecraft 26.4.1 is supported in v0. Minecraft is unobfuscated now, which should make ports less painful, but API changes still require work.
 
 ## Extension points
 
-1. Add new low-level actions to `InputCommandParser` and `VirtualInput`/`PlayerBodyClient` (for example use/attack with an edge-triggered press, hotbar slot changes). Keep them player-legal and observable.
+1. Add the next low-level actions (for example inventory-screen widgets, crafting, container transfers, offhand swap) to `InputCommandParser`, `InteractionController` and `ObservationBuilder`. Keep them player-legal and observable, and respect screen gating.
 2. Add higher-level controllers in the SDK (gap jump, obstacle-aware waypoint navigation, fall avoidance, water escape). Keep them outside the body so different policies can compete on the same benchmark.
 3. Add optional perceptual layers (FOV, memory, first-person frame) without granting hidden world access.
 4. Add a protocol adapter later behind BodyLink if headless deployment becomes important; it can be compared against this native client baseline.

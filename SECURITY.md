@@ -14,6 +14,7 @@ PlayerBody gives a local process control of a Minecraft player's movement. The i
 - **Bearer token.** All endpoints except `/v0/health` require the per-install token in `config/playerbody.token`. The token is generated with `SecureRandom`, compared in constant time and not logged. On POSIX it is set to owner read/write. On Windows, filesystem ACLs determine access.
 - **Bounded input.** Leases are 50–1000 ms, requests are limited to 4096 bytes, JSON is parsed strictly, and all keys are cleared on lease expiry, stop, world leave, or world change.
 - **No privileged Minecraft actions.** The body does not expose commands, teleports, block edits, game-mode changes, or server queries.
+- **Interaction is still a body, not a sandbox.** `attack`/`use` can break or place blocks, use items, and open a screen; they go through vanilla input/cooldowns. A container screen is gated until the agent calls `close_screen`. Agent-owned attack/use state is released on lease expiry, screen open, world leave, or stop.
 
 The token is a local secret, not an account credential. Any process running as the same OS user may be able to read it. Do not expose the port through a proxy/tunnel, do not put the token in shared logs/screenshots, and do not run a world you care about while testing an untrusted agent.
 

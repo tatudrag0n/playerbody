@@ -171,7 +171,8 @@ public final class BodyServer {
             return;
         }
         InputCommand command = InputCommandParser.parse(new String(body, StandardCharsets.UTF_8));
-        if (!control.accept(command.seq(), command.keys(), command.look(), command.leaseMs())) {
+        if (!control.accept(command.seq(), command.keys(), command.look(),
+                command.selectedSlot(), command.closeScreen(), command.leaseMs())) {
             sendError(exchange, 409, "not_in_world", "No player is currently in a world");
             return;
         }
@@ -236,4 +237,3 @@ public final class BodyServer {
         exchange.getResponseBody().flush();
     }
 }
-

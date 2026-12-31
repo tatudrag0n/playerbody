@@ -128,3 +128,7 @@ The report contains, per scenario: pass/fail, success/reason, individual checks,
 - The force-loaded chunks remain loaded until `forceload remove -16 -16 47 63` (or world edit).
 - Stop the server after the run; do not leave RCON exposed beyond loopback.
 - The benchmark's anti-cheat sanity checks catch teleport-sized steps and speed beyond plausible vanilla values; they are sanity checks, not a proof of fair play.
+
+## Interaction checks
+
+The v0.2.0 interaction checks (hotbar selection, placement, breaking progress, item use, screen gating/close, lease expiry releasing attack) are recorded in [docs/validation.md](../docs/validation.md) with the summary in [`results/interaction-live-checks-2026-12-31.json`](results/interaction-live-checks-2026-12-31.json). They were scripted HTTP calls and are not yet a committed automated runner.

@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.1 is a working movement body and a first benchmark. The destination is player-level movement in real Minecraft, then broader player-legal agency. This is a direction, not a promise of dates.
+PlayerBody v0.2 is a working movement body, a first player-legal interaction layer, and a movement benchmark. The destination is player-level movement in real Minecraft, then broader player-legal agency. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -11,6 +11,15 @@ PlayerBody v0.1 is a working movement body and a first benchmark. The destinatio
 - TypeScript SDK, `WaypointFollower`, `walk-to` CLI.
 - Movement Benchmark v0.1 with flat sprint, slalom, step-up and turnaround; two clean 4/4 runs on the reference machine.
 - Java and SDK unit tests, build, documentation, Apache-2.0 license.
+
+## M0.5 — First interaction body (done for v0.2)
+
+- `attack`/`use` as held inputs, fed into vanilla's own `KeyMapping` click/held path (no forged interaction packets).
+- Block breaking with `breaking.progress`; placement; held item use with `using_item`; attack cooldown (`attack_strength`).
+- Hotbar contents and one-shot slot selection; `off_hand` observation.
+- Screen observation (`screen_open`, `screen_type`), screen-aware gating, and `close_screen`; movement/look/slot/interaction suspended while a screen is open.
+- Live validation of selection, placement, breaking, golden-apple use, chest open/gating/close, and lease expiry releasing attack.
+- Remaining interaction work is the inventory GUI/crafting/container layer below.
 
 ## M1 — Player-level locomotion
 
@@ -25,14 +34,14 @@ Goal: complete a mixed parkour course without privileged actions, with success a
 
 Exit criteria (proposal): 100% on the fixed v0.1 gate across several runs; ≥90% on held-out mixed courses; flat sprint within ~5% of vanilla acceleration-adjusted time; zero lease gaps, zero health loss, no step/speed sanity violations; report human comparison.
 
-## M2 — Interaction body
+## M2 — Interaction body (in progress; v0.2 covers the raw player-input slice)
 
 Goal: let an agent act on the world through the same key/mouse-level surface as a player.
 
-- Edge-triggered use/attack, continuous mining, block placement with face/raycast selection, item use, eating, shield, drop, hotbar selection, inventory screens.
-- Observation additions: targeted block/entity, block breaking progress, cooldowns, inventory slots, nearby items.
-- Benchmarks: target acquisition, breaking time vs vanilla, placing a short bridge, eating under pressure, simple crafting via player UI.
-- Keep each action player-legal and bounded; no server-side `/give` shortcuts.
+- Done in v0.2: edge-triggered and held attack/use, continuous mining, block placement via the current hit result, item use/eating, hotbar selection, screen open/close, block-breaking progress, attack cooldown, screen state.
+- Next: inventory-screen widget interaction (click, shift-click, drag, hotbar swap), crafting via the player UI, container transfers, drop and offhand swap, shield use, nearby-item observation.
+- Benchmarks: target acquisition, breaking time vs vanilla, placing a short bridge, eating under pressure, simple crafting via the player UI.
+- Keep each action player-legal and bounded; no server-side `/give` shortcuts. RCON in tests is setup only.
 
 ## M3 — Perception, memory and latency
 
@@ -61,5 +70,6 @@ Goal: let an agent act on the world through the same key/mouse-level surface as 
 - [ ] FOV filtering for senses.
 - [ ] Real keyboard takeover test after lease expiry.
 - [ ] Human baseline protocol and first recordings.
-- [ ] Interaction API design (use/attack/place/dig) and safety review.
+- [ ] Inventory-screen/GUI action API and crafting/container benchmarks.
+- [ ] Automated interaction benchmark and human baselines for breaking/placement times.
 - [ ] Portability notes for Minecraft versions after 26.4.1.

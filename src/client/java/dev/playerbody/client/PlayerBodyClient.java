@@ -20,6 +20,7 @@ public final class PlayerBodyClient implements ClientModInitializer {
     private BodyServer server;
     private LocalPlayer lastPlayer;
     private ClientLevel lastLevel;
+    private final InteractionController interaction = new InteractionController();
 
     @Override
     public void onInitializeClient() {
@@ -52,6 +53,7 @@ public final class PlayerBodyClient implements ClientModInitializer {
     private void onStartTick(Minecraft client) {
         LocalPlayer player = client.player;
         if (player == null || client.level == null) {
+            interaction.release(client);
             if (control.inWorld()) {
                 control.leaveWorld();
             }
@@ -62,6 +64,7 @@ public final class PlayerBodyClient implements ClientModInitializer {
 
         if (player != lastPlayer || client.level != lastLevel) {
             // A new world/player never inherits keys or a look request from the old one.
+            interaction.release(client);
             control.leaveWorld();
             control.enterWorld();
             lastPlayer = player;
@@ -73,13 +76,34 @@ public final class PlayerBodyClient implements ClientModInitializer {
             player.input = new VirtualInput(client.options, control);
         }
 
-        PendingLook look = control.takePendingLook(System.nanoTime());
-        if (look != null) {
+        long now = System.nanoTime();
+
+        // close_screen is the only one-shot that works while a screen is open.
+        if (control.takePendingCloseScreen(now) && client.gui.screen() != null) {
+            client.gui.setScreen(null);
+        }
+
+        boolean screenOpen = client.gui.screen() != null;
+        PendingLook look = control.takePendingLook(now);
+        if (look != null && !screenOpen) {
             player.setYRot((float) look.yaw());
             player.setXRot((float) look.pitch());
             player.setYHeadRot((float) look.yaw());
             player.setYBodyRot((float) look.yaw());
         }
+
+        Integer slot = control.takePendingSlot(now);
+        if (slot != null && !screenOpen) {
+            player.getInventory().setSelectedSlot(slot);
+        }
+
+        // Refresh the crosshair hit result on the client tick. Rendering may be
+        // throttled for a background window, but interaction must not use a stale target.
+        if (!screenOpen) {
+            client.pick(1.0F);
+        }
+
+        // Feed the vanilla attack/use KeyMappings before handleKeybinds runs.
+        interaction.tick(client, control, screenOpen);
     }
 }
-

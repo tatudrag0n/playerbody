@@ -1,0 +1,8 @@
+classTweaker v2 official
+
+# PlayerBody needs to feed the vanilla key-mapping interaction path and read its feedback.
+# These are vanilla player actions, not privileged state changes.
+accessible field net/minecraft/client/KeyMapping clickCount I
+accessible method net/minecraft/client/Minecraft pick (F)V
+accessible field net/minecraft/client/multiplayer/MultiPlayerGameMode destroyBlockPos Lnet/minecraft/core/BlockPos;
+accessible field net/minecraft/client/multiplayer/MultiPlayerGameMode destroyProgress F

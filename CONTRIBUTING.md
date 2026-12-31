@@ -1,6 +1,6 @@
 # Contributing to PlayerBody
 
-Thanks for helping. This project is small on purpose: a player-legal movement body, a client SDK/controller, and a measurable benchmark. Contributions that sharpen those are welcome.
+Thanks for helping. This project is small on purpose: a player-legal movement and interaction body, a client SDK/controller, and a measurable benchmark. Contributions that sharpen those are welcome.
 
 ## Development setup
 
@@ -28,12 +28,13 @@ See [benchmarks/README.md](benchmarks/README.md) for the optional live acceptanc
 
 ## Design rules
 
-1. **No privileged actions.** Do not add teleport, velocity/position assignment, block edits, server commands, hidden server state, or inventory/cheat shortcuts. Look and the player's own inputs are the allowed actuation surface for v0.
+1. **No privileged actions.** Do not add teleport, velocity/position assignment, block edits, server commands, hidden server state, or inventory/cheat shortcuts. Look and the player's own inputs are the allowed actuation surface for v0. `attack`/`use` must go through vanilla's `KeyMapping`/interaction path; hotbar selection uses the vanilla inventory slot; screen changes use the client UI. Do not call game-mode attack/use methods directly to bypass cooldowns or screen gating.
 2. **No hidden senses.** New observations must come from the client player's local view and stay bounded/justifiable. Do not expose ore maps, chest contents, hidden entities or server queries.
 3. **Leases stay short and bounded.** Never add a permanent input flag. New action types should have an explicit stop/expiry path.
 4. **Keep the brain outside.** No model SDK, prompt, API key, or provider-specific code in the mod.
 5. **Measure it.** Movement changes should include a before/after benchmark or a focused test. Do not report only the best run; keep failures.
 6. **Client thread discipline.** If an HTTP handler needs game state, use `Minecraft.submit(...)` (with a timeout) or pass plain data through synchronized state. Never read `ClientLevel` from a virtual thread.
+7. **Respect screen gating.** While a client screen is open, agent movement, look, slot, attack and use inputs must not apply. `close_screen` is the only interaction that works there. New UI actions need an explicit design.
 
 ## Tests and evidence
 

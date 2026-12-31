@@ -9,11 +9,14 @@ import dev.playerbody.core.InputSnapshot;
 import dev.playerbody.core.Keys;
 import dev.playerbody.core.PlayerBody;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,6 +48,14 @@ public final class ObservationBuilder {
         root.addProperty("protocol", PlayerBody.PROTOCOL);
         root.addProperty("ok", true);
         root.addProperty("now_ms", System.nanoTime() / 1_000_000L);
+
+        Screen screen = client.gui == null ? null : client.gui.screen();
+        root.addProperty("screen_open", screen != null);
+        if (screen == null) {
+            root.add("screen_type", JsonNull.INSTANCE);
+        } else {
+            root.addProperty("screen_type", screen.getClass().getSimpleName());
+        }
 
         LocalPlayer player = client.player;
         ClientLevel level = client.level;
@@ -79,10 +90,12 @@ public final class ObservationBuilder {
         obj.addProperty("jump", keys.jump());
         obj.addProperty("sneak", keys.sneak());
         obj.addProperty("sprint", keys.sprint());
+        obj.addProperty("attack", keys.attack());
+        obj.addProperty("use", keys.use());
         return obj;
     }
 
-    private static JsonObject player(LocalPlayer player) {
+    private JsonObject player(LocalPlayer player) {
         JsonObject obj = new JsonObject();
         obj.addProperty("name", player.getGameProfile().name());
         obj.add("position", vec(player.position()));
@@ -114,7 +127,51 @@ public final class ObservationBuilder {
         obj.addProperty("spectator", player.isSpectator());
         obj.addProperty("selected_slot", player.getInventory().getSelectedSlot());
         obj.add("main_hand", itemStack(player.getMainHandItem()));
+        obj.add("off_hand", itemStack(player.getItemBySlot(EquipmentSlot.OFFHAND)));
+        obj.addProperty("attack_strength", player.getAttackStrengthScale(0.0F));
+        obj.add("hotbar", hotbar(player));
+        obj.add("using_item", usingItem(player));
+        obj.add("breaking", breaking());
         return obj;
+    }
+
+    private static JsonArray hotbar(LocalPlayer player) {
+        JsonArray hotbar = new JsonArray();
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            JsonObject entry = new JsonObject();
+            entry.addProperty("slot", slot);
+            entry.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            entry.addProperty("count", stack.getCount());
+            hotbar.add(entry);
+        }
+        return hotbar;
+    }
+
+    private static JsonObject usingItem(LocalPlayer player) {
+        JsonObject using = new JsonObject();
+        boolean active = player.isUsingItem();
+        using.addProperty("active", active);
+        if (active) {
+            using.add("item", itemStack(player.getUseItem()));
+            using.addProperty("remaining_ticks", player.getUseItemRemainingTicks());
+            using.addProperty("ticks_used", player.getTicksUsingItem());
+        }
+        return using;
+    }
+
+    private JsonObject breaking() {
+        JsonObject breaking = new JsonObject();
+        MultiPlayerGameMode gameMode = client.gameMode;
+        boolean active = gameMode != null && gameMode.isDestroying();
+        breaking.addProperty("active", active);
+        breaking.addProperty("progress", active ? gameMode.destroyProgress : 0.0F);
+        if (active && gameMode.destroyBlockPos != null) {
+            breaking.addProperty("x", gameMode.destroyBlockPos.getX());
+            breaking.addProperty("y", gameMode.destroyBlockPos.getY());
+            breaking.addProperty("z", gameMode.destroyBlockPos.getZ());
+        }
+        return breaking;
     }
 
     private JsonObject senses(ClientLevel level, LocalPlayer player) {

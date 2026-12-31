@@ -22,6 +22,8 @@ public final class ControlState {
     private long expiresAtNanos;
     private Keys keys = Keys.NONE;
     private PendingLook pendingLook;
+    private Integer pendingSlot;
+    private boolean pendingCloseScreen;
 
     public ControlState() {
         this(System::nanoTime);
@@ -48,17 +50,33 @@ public final class ControlState {
         expiresAtNanos = 0;
         keys = Keys.NONE;
         pendingLook = null;
+        pendingSlot = null;
+        pendingCloseScreen = false;
     }
 
     /**
      * Accept a command. Returns false when no player is currently in a world.
      */
     public synchronized boolean accept(long seq, Keys keys, Look look, long leaseMs) {
+        return accept(seq, keys, look, null, false, leaseMs);
+    }
+
+    /**
+     * Accept a command. Returns false when no player is currently in a world.
+     *
+     * @param selectedSlot optional hotbar slot 0..8; null means no change request
+     * @param closeScreen request closing the current client screen exactly once
+     */
+    public synchronized boolean accept(long seq, Keys keys, Look look, Integer selectedSlot,
+                                       boolean closeScreen, long leaseMs) {
         if (!inWorld) {
             return false;
         }
         if (leaseMs < MIN_LEASE_MS || leaseMs > MAX_LEASE_MS) {
             throw new IllegalArgumentException("lease_ms out of range");
+        }
+        if (selectedSlot != null && (selectedSlot < 0 || selectedSlot > 8)) {
+            throw new IllegalArgumentException("select_slot out of range");
         }
         this.seq = seq;
         this.leaseMs = leaseMs;
@@ -66,6 +84,12 @@ public final class ControlState {
         this.expiresAtNanos = clock.getAsLong() + leaseMs * 1_000_000L;
         this.active = true;
         this.pendingLook = look == null ? null : new PendingLook(seq, look.yaw(), look.pitch());
+        if (selectedSlot != null) {
+            this.pendingSlot = selectedSlot;
+        }
+        if (closeScreen) {
+            this.pendingCloseScreen = true;
+        }
         return true;
     }
 
@@ -74,6 +98,8 @@ public final class ControlState {
         expiresAtNanos = 0;
         keys = Keys.NONE;
         pendingLook = null;
+        pendingSlot = null;
+        pendingCloseScreen = false;
     }
 
     public synchronized InputSnapshot snapshot(long nowNanos) {
@@ -101,13 +127,36 @@ public final class ControlState {
         return look;
     }
 
+    /** Consume a queued hotbar selection exactly once, or null when none is pending. */
+    public synchronized Integer takePendingSlot(long nowNanos) {
+        if (!activeAt(nowNanos)) {
+            pendingSlot = null;
+            return null;
+        }
+        Integer slot = pendingSlot;
+        pendingSlot = null;
+        return slot;
+    }
+
+    /** Consume a queued request to close the current screen exactly once. */
+    public synchronized boolean takePendingCloseScreen(long nowNanos) {
+        if (!activeAt(nowNanos)) {
+            pendingCloseScreen = false;
+            return false;
+        }
+        boolean close = pendingCloseScreen;
+        pendingCloseScreen = false;
+        return close;
+    }
+
     private boolean activeAt(long nowNanos) {
         if (active && inWorld && nowNanos >= expiresAtNanos) {
             active = false;
             keys = Keys.NONE;
             pendingLook = null;
+            pendingSlot = null;
+            pendingCloseScreen = false;
         }
         return active && inWorld;
     }
 }
-

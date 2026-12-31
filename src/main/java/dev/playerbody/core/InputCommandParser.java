@@ -10,9 +10,10 @@ import java.util.Set;
 
 /** Strict, dependency-light parser for POST /v0/input bodies. */
 public final class InputCommandParser {
-    private static final Set<String> ROOT_FIELDS = Set.of("seq", "lease_ms", "keys", "look");
+    private static final Set<String> ROOT_FIELDS = Set.of(
+            "seq", "lease_ms", "keys", "look", "select_slot", "close_screen");
     private static final Set<String> KEY_FIELDS = Set.of(
-            "forward", "back", "left", "right", "jump", "sneak", "sprint");
+            "forward", "back", "left", "right", "jump", "sneak", "sprint", "attack", "use");
 
     private InputCommandParser() {
     }
@@ -45,7 +46,26 @@ public final class InputCommandParser {
 
         Keys keys = parseKeys(root.get("keys"));
         Look look = parseLook(root.get("look"));
-        return new InputCommand(seq, leaseMs, keys, look);
+
+        Integer selectedSlot = null;
+        if (root.has("select_slot")) {
+            long slot = requireLong(root, "select_slot", "select_slot");
+            if (slot < 0 || slot > 8) {
+                throw new ProtocolException("invalid_slot", "select_slot must be an integer between 0 and 8");
+            }
+            selectedSlot = (int) slot;
+        }
+
+        boolean closeScreen = false;
+        if (root.has("close_screen")) {
+            JsonElement element = root.get("close_screen");
+            if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isBoolean()) {
+                throw new ProtocolException("invalid_field", "close_screen must be a boolean");
+            }
+            closeScreen = element.getAsBoolean();
+        }
+
+        return new InputCommand(seq, leaseMs, keys, look, selectedSlot, closeScreen);
     }
 
     private static Keys parseKeys(JsonElement element) throws ProtocolException {
@@ -64,7 +84,9 @@ public final class InputCommandParser {
                 optionalBool(obj, "right"),
                 optionalBool(obj, "jump"),
                 optionalBool(obj, "sneak"),
-                optionalBool(obj, "sprint"));
+                optionalBool(obj, "sprint"),
+                optionalBool(obj, "attack"),
+                optionalBool(obj, "use"));
     }
 
     private static Look parseLook(JsonElement element) throws ProtocolException {
@@ -143,4 +165,3 @@ public final class InputCommandParser {
         return Math.max(min, Math.min(max, value));
     }
 }
-

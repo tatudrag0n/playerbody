@@ -51,20 +51,20 @@ A scenario passes only if all of the following hold:
 
 The time targets (12 s for flat sprint, 35 s for slalom, 12 s for step-up, 8 s for turnaround) are **provisional engineering gates**, not human baselines. They should be tightened or replaced after human and multi-seed data exist.
 
-## Result — 2026-12-31
+## Result — 2026-12-31 (mod v0.2.0)
 
-Environment: Windows, NVIDIA RTX 3060, Minecraft 26.4.1, Fabric Loader 0.20.1, Fabric API 0.170.1+26.4.1, JDK 25.0.5.1, Node 26.15.1, local vanilla 26.4.1 server in offline mode. The client was a Loom development client launched with quick play. Two consecutive full runs passed 4/4 scenarios. The table below is run 1; run 2 is in [`local-2026-12-31-run2.json`](../benchmarks/results/local-2026-12-31-run2.json).
+Environment: Windows, NVIDIA RTX 3060, Minecraft 26.4.1, Fabric Loader 0.20.1, Fabric API 0.170.1+26.4.1, JDK 25.0.5.1, Node 26.15.1, local vanilla 26.4.1 server in offline mode. The client was a Loom development client launched with quick play. Two consecutive full v0.2.0 runs passed 4/4 scenarios. The table below is run 1; run 2 is in [`local-v0.2-2026-12-31-run2.json`](../benchmarks/results/local-v0.2-2026-12-31-run2.json). The v0.1.0 results are retained as `local-2026-12-31*.json`.
 
 | Scenario | Result | Time | Avg speed | Max speed | Path | Path efficiency | Settled |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `flat_sprint_48` | PASS | 9.39 s | 5.13 m/s (0.914×) | 5.612 m/s | 48.19 m | 0.996 | 0.21 m |
-| `slalom_6` | PASS | 27.84 s | 4.24 m/s | 5.612 m/s | 118.15 m | 0.965 | 0.66 m |
-| `step_up_plateau` | PASS | 4.79 s | 3.86 m/s | 5.612 m/s | 18.47 m | 0.921 | 0.20 m |
-| `turn_around_8` | PASS | 2.83 s | 3.32 m/s | 5.612 m/s | 9.38 m | 0.959 | 0.44 m |
+| `flat_sprint_48` | PASS | 9.39 s | 5.15 m/s (0.917×) | 5.612 m/s | 48.35 m | 0.993 | 0.00 m |
+| `slalom_6` | PASS | 28.23 s | 4.21 m/s | 5.612 m/s | 118.88 m | 0.959 | 0.63 m |
+| `step_up_plateau` | PASS | 4.35 s | 3.98 m/s | 5.612 m/s | 17.28 m | 0.984 | 0.31 m |
+| `turn_around_8` | PASS | 3.04 s | 3.25 m/s | 5.612 m/s | 9.87 m | 0.912 | 0.37 m |
 
-All runs: `lease_gap_samples=0`, `health_lost=0`, `max_step_per_tick=0.281`, all safety checks true. Step-up used one jump input and one airborne transition and ended at `y=202`; the other scenarios stayed on the floor. Run 2 timings were 9.39 s, 28.44 s, 4.24 s, and 2.81 s, also 4/4.
+All runs: `lease_gap_samples=0`, `health_lost=0`, `max_step_per_tick=0.281`, all safety checks true. Step-up used one jump input and one airborne transition and ended at `y=202`; the other scenarios stayed on the floor. Run 2 timings were 9.46 s, 29.24 s, 4.14 s, and 3.04 s, also 4/4.
 
-Raw report: [`benchmarks/results/local-2026-12-31.json`](../benchmarks/results/local-2026-12-31.json).
+Raw report: [`benchmarks/results/local-v0.2-2026-12-31.json`](../benchmarks/results/local-v0.2-2026-12-31.json). Interaction checks for the same build are in [validation.md](validation.md).
 
 ### What this does and does not show
 
