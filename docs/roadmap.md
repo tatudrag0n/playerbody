@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.3 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, and a movement benchmark. The destination is player-level movement in real Minecraft, then broader player-legal agency. This is a direction, not a promise of dates.
+PlayerBody v0.4 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a melee mob combat controller, and movement/combat benchmarks. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -43,6 +43,16 @@ Goal: let an agent act on the world through the same key/mouse-level surface as 
 - Benchmarks: target acquisition, breaking time vs vanilla, placing a short bridge, eating under pressure, simple crafting via the player UI.
 - Keep each action player-legal and bounded; no server-side `/give` shortcuts. RCON in tests is setup only.
 
+## M2.5 — Melee mob combat (done for v0.4)
+
+**v0.4 status (2026-12-31):** Added client-visible entity hitbox dimensions, Enemy status and observed velocity to `senses.entities`. Added `CombatFollower`, which selects a hostile target, aims at the hitbox, closes to melee range, keeps spacing, and pulses one-tick attack clicks only at full vanilla cooldown. Added Combat Benchmark v0.1 with seven scenarios: zombie, husk, spider and skeleton 1v1, zombie+spider and zombie+skeleton 2v1, and a zombie+skeleton+spider 3v1, using normal AI, normal difficulty, iron sword and full iron armor in a closed arena.
+
+The final v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats) with zero deaths, zero lease gaps and all safety checks true. The three-mob horde took 7.92–9.52 s, dealt 4.44–8.16 damage and left 11.84 health. The first prototype held attack instead of clicking at cooldown and lost its zombie duel; the fix is documented in [validation.md](validation.md).
+
+- Done: target selection and priority, bounded yaw/pitch aim, approach/sprint/retreat, click-gated attacks at full cooldown, closed-arena combat benchmark, victory/death measurement, entity hitbox senses.
+- Next: creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, open-terrain kiting, latency/packet loss, boss fights and PvP.
+- Not validated: human combat baseline, multiple difficulties, enchanted gear, dynamic terrain, or combat against players.
+
 ## M3 — Perception, memory and latency
 
 - FOV and attention model for senses; avoid reporting every block behind the player.
@@ -73,4 +83,6 @@ Goal: let an agent act on the world through the same key/mouse-level surface as 
 - [ ] Human baseline protocol and first recordings.
 - [ ] Inventory-screen/GUI action API and crafting/container benchmarks.
 - [ ] Automated interaction benchmark and human baselines for breaking/placement times.
+- [x] Melee combat controller and Combat Benchmark v0.1 (v0.4; 21/21 final trials).
+- [ ] Creeper/enderman handling, shields, ranged weapons, boss fights and PvP.
 - [ ] Portability notes for Minecraft versions after 26.4.1.

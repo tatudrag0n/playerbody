@@ -1,0 +1,299 @@
+import {
+  DEFAULT_INITIAL_DT_MS,
+  DEFAULT_LEASE_MS,
+  DEFAULT_MAX_DT_MS,
+  normalizeYaw,
+  shortestYawDelta,
+  yawToTarget,
+} from './follower.ts';
+import type { FollowerInput } from './follower.ts';
+import type { InputKeys, SenseEntity, WorldState } from './types.ts';
+
+/** Common hostile entity types used when an older observation lacks `hostile`. */
+const HOSTILE_TYPES = new Set([
+  'minecraft:zombie', 'minecraft:husk', 'minecraft:drowned', 'minecraft:zombie_villager',
+  'minecraft:skeleton', 'minecraft:stray', 'minecraft:bogged', 'minecraft:wither_skeleton',
+  'minecraft:spider', 'minecraft:cave_spider', 'minecraft:creeper', 'minecraft:enderman',
+  'minecraft:witch', 'minecraft:vindicator', 'minecraft:pillager', 'minecraft:ravager',
+  'minecraft:silverfish', 'minecraft:endermite', 'minecraft:phantom', 'minecraft:blaze',
+  'minecraft:magma_cube', 'minecraft:slime', 'minecraft:guardian', 'minecraft:elder_guardian',
+  'minecraft:pillager', 'minecraft:evoker', 'minecraft:vex', 'minecraft:warden',
+  'minecraft:piglin', 'minecraft:piglin_brute', 'minecraft:zoglin', 'minecraft:ghast',
+]);
+
+export interface CombatFollowerOptions {
+  /** Restrict targets to these entity type ids. Default: all hostile entities. */
+  targetTypes?: readonly string[];
+  /** Prefer a target of this type when several hostiles are visible. */
+  targetPriority?: readonly string[];
+  /** Ignore hostiles farther than this many blocks. Default 24. */
+  maxTargetDistance?: number;
+  /** Center-to-player distance at which a melee attack is attempted. Default 3.0. */
+  attackRange?: number;
+  /** Stop pressing forward inside this horizontal distance. Default 2.4. */
+  approachDistance?: number;
+  /** Start sprinting while approaching when farther than this. Default 4.5. */
+  sprintDistance?: number;
+  /** Step backward when a target is closer than this. Default 1.25. */
+  retreatDistance?: number;
+  /** Maximum yaw and pitch turn in degrees per second. Default 1080. */
+  turnRateDegPerSec?: number;
+  /** Yaw error at or below which an attack may be started. Default 8. */
+  alignmentToleranceDeg?: number;
+  /** Pitch error at or below which an attack may be started. Default 10. */
+  pitchToleranceDeg?: number;
+  /** Input lease sent on every command. Default 250. */
+  leaseMs?: number;
+  /** Sequence number before the first command. Default 0. */
+  initialSeq?: number;
+  /** Time used for the first bounded turn. Default 50. */
+  initialDtMs?: number;
+  /** Upper bound for elapsed state time. Default 1000. */
+  maxDtMs?: number;
+  /** Minimum observed attack_strength before a new click is sent. Default 0.95. */
+  attackCooldownThreshold?: number;
+  /** Add a left/right strafe while in melee range. Default false. */
+  strafe?: boolean;
+  /** How long to hold each strafe direction. Default 600. */
+  strafeIntervalMs?: number;
+}
+
+const DEFAULTS = {
+  maxTargetDistance: 24,
+  attackRange: 3.0,
+  approachDistance: 2.4,
+  sprintDistance: 4.5,
+  retreatDistance: 1.25,
+  turnRateDegPerSec: 1080,
+  alignmentToleranceDeg: 8,
+  pitchToleranceDeg: 10,
+  attackCooldownThreshold: 0.95,
+  strafe: false,
+  strafeIntervalMs: 600,
+} as const;
+
+function finite(name: string, value: number): number {
+  if (!Number.isFinite(value)) throw new RangeError(`${name} must be a finite number`);
+  return value;
+}
+
+function nonNegative(name: string, value: number): number {
+  finite(name, value);
+  if (value < 0) throw new RangeError(`${name} must be >= 0`);
+  return value;
+}
+
+function positive(name: string, value: number): number {
+  finite(name, value);
+  if (value <= 0) throw new RangeError(`${name} must be > 0`);
+  return value;
+}
+
+/**
+ * A pure melee combat policy driven only by the player-centric observation.
+ * It selects one visible hostile, turns toward its hitbox, closes to melee range,
+ * and holds attack while the crosshair hit result is on that entity. It never
+ * uses hidden entity data: hostility and hitbox dimensions are client-visible
+ * fields of the same senses.entities list.
+ */
+export class CombatFollower {
+  readonly #targetTypes: ReadonlySet<string> | undefined;
+  readonly #targetPriority: readonly string[];
+  readonly #maxTargetDistance: number;
+  readonly #attackRange: number;
+  readonly #approachDistance: number;
+  readonly #sprintDistance: number;
+  readonly #retreatDistance: number;
+  readonly #turnRateDegPerSec: number;
+  readonly #alignmentToleranceDeg: number;
+  readonly #pitchToleranceDeg: number;
+  readonly #attackCooldownThreshold: number;
+  readonly #leaseMs: number;
+  readonly #initialDtMs: number;
+  readonly #maxDtMs: number;
+  readonly #strafe: boolean;
+  readonly #strafeIntervalMs: number;
+  #seq: number;
+  #lastNowMs: number | undefined;
+  #targetId: string | number | null = null;
+  #attackHeld = false;
+
+  constructor(options: CombatFollowerOptions = {}) {
+    this.#targetTypes = options.targetTypes === undefined ? undefined : new Set(options.targetTypes);
+    this.#targetPriority = options.targetPriority ?? [];
+    this.#maxTargetDistance = positive('maxTargetDistance', options.maxTargetDistance ?? DEFAULTS.maxTargetDistance);
+    this.#attackRange = positive('attackRange', options.attackRange ?? DEFAULTS.attackRange);
+    this.#approachDistance = nonNegative('approachDistance', options.approachDistance ?? DEFAULTS.approachDistance);
+    this.#sprintDistance = nonNegative('sprintDistance', options.sprintDistance ?? DEFAULTS.sprintDistance);
+    this.#retreatDistance = nonNegative('retreatDistance', options.retreatDistance ?? DEFAULTS.retreatDistance);
+    this.#turnRateDegPerSec = nonNegative('turnRateDegPerSec', options.turnRateDegPerSec ?? DEFAULTS.turnRateDegPerSec);
+    const tolerance = options.alignmentToleranceDeg ?? DEFAULTS.alignmentToleranceDeg;
+    if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance > 180) {
+      throw new RangeError('alignmentToleranceDeg must be between 0 and 180');
+    }
+    this.#alignmentToleranceDeg = tolerance;
+    const pitchTolerance = options.pitchToleranceDeg ?? DEFAULTS.pitchToleranceDeg;
+    if (!Number.isFinite(pitchTolerance) || pitchTolerance < 0 || pitchTolerance > 90) {
+      throw new RangeError('pitchToleranceDeg must be between 0 and 90');
+    }
+    this.#pitchToleranceDeg = pitchTolerance;
+    const cooldownThreshold = options.attackCooldownThreshold ?? DEFAULTS.attackCooldownThreshold;
+    if (!Number.isFinite(cooldownThreshold) || cooldownThreshold < 0 || cooldownThreshold > 1) {
+      throw new RangeError('attackCooldownThreshold must be between 0 and 1');
+    }
+    this.#attackCooldownThreshold = cooldownThreshold;
+    const leaseMs = options.leaseMs ?? DEFAULT_LEASE_MS;
+    if (!Number.isInteger(leaseMs) || leaseMs < 50 || leaseMs > 1000) {
+      throw new RangeError('leaseMs must be an integer between 50 and 1000');
+    }
+    this.#leaseMs = leaseMs;
+    const initialSeq = options.initialSeq ?? 0;
+    if (!Number.isSafeInteger(initialSeq) || initialSeq < 0) {
+      throw new RangeError('initialSeq must be a non-negative safe integer');
+    }
+    this.#seq = initialSeq;
+    this.#initialDtMs = positive('initialDtMs', options.initialDtMs ?? DEFAULT_INITIAL_DT_MS);
+    this.#maxDtMs = positive('maxDtMs', options.maxDtMs ?? DEFAULT_MAX_DT_MS);
+    this.#strafe = options.strafe ?? DEFAULTS.strafe;
+    this.#strafeIntervalMs = positive('strafeIntervalMs', options.strafeIntervalMs ?? DEFAULTS.strafeIntervalMs);
+  }
+
+  /** Sequence number of the last command produced. */
+  get seq(): number { return this.#seq; }
+
+  /** Currently tracked entity id, or null when no hostile is selected. */
+  get targetId(): string | number | null { return this.#targetId; }
+
+  /** Return the currently tracked target from a state, if it is still visible. */
+  target(state: WorldState): SenseEntity | null {
+    if (state.senses === undefined) return null;
+    const id = this.#targetId;
+    if (id === null) return null;
+    return state.senses.entities.find((entity) => entity.id === id && this.#eligible(entity)) ?? null;
+  }
+
+  #eligible(entity: SenseEntity): boolean {
+    if (entity.hostile === false) return false;
+    if (this.#targetTypes !== undefined) return this.#targetTypes.has(entity.type);
+    if (entity.hostile === true) return true;
+    return HOSTILE_TYPES.has(entity.type);
+  }
+
+  #selectTarget(state: WorldState, hostiles: SenseEntity[]): SenseEntity | null {
+    if (hostiles.length === 0) return null;
+    const current = hostiles.find((entity) => entity.id === this.#targetId);
+    const inRange = hostiles.filter((entity) => this.#distance(state, entity) <= this.#maxTargetDistance);
+    if (inRange.length === 0) return null;
+    if (current !== undefined && this.#distance(state, current) <= this.#maxTargetDistance) {
+      return current;
+    }
+    for (const type of this.#targetPriority) {
+      const preferred = inRange.filter((entity) => entity.type === type);
+      if (preferred.length > 0) {
+        preferred.sort((a, b) => this.#distance(state, a) - this.#distance(state, b));
+        return preferred[0]!;
+      }
+    }
+    return inRange.reduce((best, entity) =>
+      this.#distance(state, entity) < this.#distance(state, best) ? entity : best, inRange[0]!);
+  }
+
+  #distance(state: WorldState, entity: SenseEntity): number {
+    const player = state.player;
+    if (player === undefined) return Infinity;
+    const dx = entity.x - player.position.x;
+    const dy = (entity.y + this.#aimHeight(entity)) - (player.position.y + player.eye_height);
+    const dz = entity.z - player.position.z;
+    return Math.hypot(dx, dy, dz);
+  }
+
+  #aimHeight(entity: SenseEntity): number {
+    return (entity.height ?? 1.8) * 0.55;
+  }
+
+  #advanceClock(nowMs: number): number {
+    let dtMs: number;
+    if (this.#lastNowMs === undefined) {
+      dtMs = this.#initialDtMs;
+    } else if (Number.isFinite(nowMs)) {
+      dtMs = Math.max(0, nowMs - this.#lastNowMs);
+    } else {
+      dtMs = 0;
+    }
+    if (Number.isFinite(nowMs)) {
+      this.#lastNowMs = nowMs;
+    }
+    return Math.min(dtMs, this.#maxDtMs);
+  }
+
+  /** Produce the next command, or null when no world/player is available. */
+  next(state: WorldState): FollowerInput | null {
+    const player = state.player;
+    if (!state.connected || player === undefined) return null;
+    const dtMs = this.#advanceClock(state.now_ms);
+    const hostiles = (state.senses?.entities ?? []).filter((entity) => this.#eligible(entity));
+    const target = this.#selectTarget(state, hostiles);
+    this.#targetId = target?.id ?? null;
+
+    const keys: Required<InputKeys> = {
+      forward: false, back: false, left: false, right: false, jump: false,
+      sneak: false, sprint: false, attack: false, use: false,
+    };
+    let look = { yaw: player.yaw, pitch: player.pitch };
+
+    if (target !== null) {
+      const aimY = target.y + this.#aimHeight(target);
+      const dx = target.x - player.position.x;
+      const dz = target.z - player.position.z;
+      const eyeY = player.position.y + player.eye_height;
+      const dy = aimY - eyeY;
+      const horizontal = Math.hypot(dx, dz);
+      const targetYaw = horizontal > 1e-9 ? yawToTarget(dx, dz) : player.yaw;
+      const targetPitch = horizontal > 1e-9 ? -Math.atan2(dy, horizontal) * 180 / Math.PI : 0;
+      const maxTurn = this.#turnRateDegPerSec * (dtMs / 1000);
+      const yaw = normalizeYaw(player.yaw + Math.max(-maxTurn, Math.min(maxTurn, shortestYawDelta(targetYaw - player.yaw))));
+      const pitch = Math.max(-90, Math.min(90, player.pitch + Math.max(-maxTurn, Math.min(maxTurn, targetPitch - player.pitch))));
+      look = { yaw, pitch };
+      const yawAligned = Math.abs(shortestYawDelta(targetYaw - yaw)) <= this.#alignmentToleranceDeg + 1e-9;
+      const pitchAligned = Math.abs(targetPitch - pitch) <= this.#pitchToleranceDeg + 1e-9;
+      const distance = Math.hypot(dx, dy, dz);
+
+      if (yawAligned) {
+        if (distance > this.#approachDistance) {
+          keys.forward = true;
+          keys.sprint = distance > this.#sprintDistance;
+        } else if (distance < this.#retreatDistance) {
+          keys.back = true;
+        }
+      }
+
+      if (this.#strafe && distance <= this.#attackRange && (keys.forward || (!keys.back))) {
+        const phase = Math.floor(state.now_ms / this.#strafeIntervalMs) % 2;
+        if (phase === 0) keys.left = true; else keys.right = true;
+      }
+
+      const looking = state.senses?.looking_at as
+        | { kind?: string; id?: string | number }
+        | null
+        | undefined;
+      const crosshairOnTarget = looking?.kind === 'entity' && looking.id === target.id;
+      const strength = player.attack_strength ?? 1;
+      const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned;
+      if (canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold) {
+        keys.attack = true;
+        this.#attackHeld = true;
+      } else {
+        keys.attack = false;
+        this.#attackHeld = false;
+      }
+    }
+
+    this.#seq += 1;
+    return {
+      seq: this.#seq,
+      lease_ms: this.#leaseMs,
+      keys,
+      look,
+    };
+  }
+}

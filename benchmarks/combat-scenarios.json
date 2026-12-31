@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "defaults": {
+    "timeoutMs": 60000,
+    "maxTimeMs": 30000,
+    "follower": {
+      "turnRateDegPerSec": 1080,
+      "alignmentToleranceDeg": 8,
+      "pitchToleranceDeg": 10,
+      "attackRange": 3,
+      "approachDistance": 2.4,
+      "sprintDistance": 4.5,
+      "retreatDistance": 1.25,
+      "leaseMs": 250
+    }
+  },
+  "arena": {
+    "forceload": [
+      -16,
+      -16,
+      47,
+      63
+    ],
+    "playerStart": [
+      10.5,
+      201,
+      -5.5,
+      0,
+      0
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "zombie_1v1",
+      "title": "Zombie 1v1 (iron gear)",
+      "description": "One zombie with normal AI; kill it before the player dies.",
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 20000,
+      "timeoutMs": 30000
+    },
+    {
+      "id": "husk_1v1",
+      "title": "Husk 1v1 (iron gear)",
+      "description": "One husk with normal AI; midnight arena.",
+      "mobs": [
+        {
+          "type": "minecraft:husk",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 20000,
+      "timeoutMs": 30000
+    },
+    {
+      "id": "spider_1v1",
+      "title": "Spider 1v1 (iron gear)",
+      "description": "One spider with normal AI; it jumps and climbs.",
+      "mobs": [
+        {
+          "type": "minecraft:spider",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 20000,
+      "timeoutMs": 30000
+    },
+    {
+      "id": "skeleton_1v1",
+      "title": "Skeleton 1v1 (iron gear)",
+      "description": "One skeleton with its bow; close distance while taking arrows.",
+      "mobs": [
+        {
+          "type": "minecraft:skeleton",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000
+    },
+    {
+      "id": "zombie_spider_2v1",
+      "title": "Zombie + spider 2v1 (iron gear)",
+      "description": "Two hostile mobs approach from separate positions.",
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:spider",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000
+    },
+    {
+      "id": "zombie_skeleton_2v1",
+      "title": "Zombie + skeleton 2v1 (iron gear)",
+      "description": "A zombie pressures while a skeleton shoots; prioritize the ranged target.",
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:skeleton",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 35000,
+      "timeoutMs": 45000,
+      "follower": {
+        "targetPriority": [
+          "minecraft:skeleton"
+        ]
+      }
+    },
+    {
+      "id": "zombie_skeleton_spider_3v1",
+      "title": "Zombie + skeleton + spider 3v1 (iron gear)",
+      "description": "A three-mob horde; prioritize the ranged skeleton, then the fast spider.",
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 7.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:skeleton",
+          "x": 13.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:spider",
+          "x": 10.5,
+          "z": 7.5
+        }
+      ],
+      "maxTimeMs": 40000,
+      "timeoutMs": 50000,
+      "follower": {
+        "targetPriority": [
+          "minecraft:skeleton",
+          "minecraft:spider"
+        ]
+      }
+    }
+  ]
+}

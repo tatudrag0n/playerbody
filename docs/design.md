@@ -74,7 +74,7 @@ On every client tick:
 6. `LocalPlayer` ticks `input`. If a lease is active and no screen is open, `VirtualInput.tick()` sets `keyPresses` to the seven movement booleans and sets the normalized movement vector exactly as `KeyboardInput` does for those keys. Otherwise it calls `KeyboardInput.tick()`, which reads the real keyboard.
 7. The vanilla movement/interaction code and network code do the rest. No movement packet is fabricated and no position is assigned by PlayerBody.
 
-Held-key state is replaced wholesale by each accepted input. Opposite directions cancel. Jump is a held flag; holding it lets vanilla jump again on landing, so controllers generally pulse it. Sprint uses the vanilla sprint input flag. `attack` and `use` are also held flags: a rising edge is a click, holding continues mining/using under vanilla's own timing. For a single placement, send a short lease or a release after the click.
+Held-key state is replaced wholesale by each accepted input. Opposite directions cancel. Jump is a held flag; holding it lets vanilla jump again on landing, so controllers generally pulse it. Sprint uses the vanilla sprint input flag. `attack` and `use` are also held flags: a rising edge is a click, holding continues mining/using under vanilla's own timing. For a single placement, send a short lease or a release after the click. In Minecraft 26.4.1's client path, entity attacks are started from `KeyMapping.consumeClick()` (a rising edge), while block mining continues from the held state; a melee controller therefore pulses `attack` at the weapon cooldown. `CombatFollower` does this.
 
 ### Screen gating
 
@@ -91,6 +91,14 @@ Several details are required for player-like landings and momentum:
 - Intermediate parkour waypoints use a very high `brakeDeceleration` (pass-through) so the agent carries sprint speed across platforms; the final waypoint uses normal braking. Arrival requires the correct height as well as horizontal proximity.
 - The benchmark runner detects a fall (feet more than 1.0 below the start level), marks `reason: fell`, teleports to the safe pad, and fails the scenario instead of letting the player die. It also refreshes the crosshair target each client tick and closes any stale client screen before a timed scenario.
 - The seeded course generator only emits courses whose centre-to-centre jump lines have a visible support gap within the controller limit; platform lengths 5–7 provide run-up after each landing. It is a deterministic generator, not a hand-authored test set.
+
+### Melee combat
+
+`CombatFollower` is a pure SDK policy over the same observation. It selects one eligible hostile entity from `senses.entities` (nearest, with optional `targetPriority` and `targetTypes`; the current target is kept while visible), aims from the player's eye at the entity's client-visible hitbox centre (`y + height * 0.55`), and turns yaw/pitch at a bounded 1080°/s. It approaches while aligned (sprinting beyond 4.5 blocks), stops pressing forward inside 2.4 blocks, steps back inside 1.25 blocks, and uses an attack range of 3.0 blocks. Optional left/right strafing is available but is not used by the v0.4 benchmark.
+
+Entity attacks are **click-gated**: the controller sends a one-tick `attack: true` only when the current `looking_at` is the target entity, the target is within reach, yaw/pitch are aligned, and `attack_strength` is at least 0.95. The next command releases `attack` so the next click can be a fresh rising edge. It never attacks blocks by accident because the crosshair must be on the target entity. This is why the first live version that held `attack` continuously did not kill the zombie; the attack cooldown gate and one-tick click pulse are required.
+
+The observation adds additive entity fields: `width`, `height`, `eye_height`, `hostile` (`instanceof Enemy`) and `velocity` (previous tick displacement ×20, teleport-sized moves zero). No mob health, equipment, target selection or server-side state is exposed. The combat benchmark uses normal-difficulty zombies, husks, spiders and skeletons, two-mob pairs and a three-mob horde in a closed flat arena; the player is equipped through RCON with an iron sword and full iron armor before the timer. The controller never receives RCON information. RCON is used for setup, victory confirmation (`execute if entity @e[tag=pbcombat]`) and the death-score check.
 
 ### Lease state machine
 
@@ -152,17 +160,18 @@ Player-level is not “the movement looks human.” For this project it means:
 - **Robustness:** recover from collisions, turns, gaps, drops, water and server latency without resetting the world.
 - **Generalization:** succeed on held-out terrain, not a memorized benchmark arena.
 
-The movement benchmark v0.2 measures the v0.1 slice (flat sprint, six-gate slalom, one-block step-up, 180° turnaround) plus 1/2/3-block gaps, a mixed floating-platform course, and seeded held-out platform courses. The parkour suite uses a 1080°/s turn-rate policy (the generic `WaypointFollower` default remains 540°/s). It is a regression gate and a foundation for harder tiers, not a full player-level evaluation. v0.2 also added scripted live interaction checks (hotbar, placement, breaking progress, item use, screen gating/close); see [validation.md](validation.md).
+The movement benchmark v0.2 measures the v0.1 slice (flat sprint, six-gate slalom, one-block step-up, 180° turnaround) plus 1/2/3-block gaps, a mixed floating-platform course, and seeded held-out platform courses. The parkour suite uses a 1080°/s turn-rate policy (the generic `WaypointFollower` default remains 540°/s). Combat Benchmark v0.1 measures seven melee scenarios with normal AI and iron gear. These are regression gates and a foundation for harder tiers, not a full player-level evaluation. v0.2 also added scripted live interaction checks (hotbar, placement, breaking progress, item use, screen gating/close); see [validation.md](validation.md).
 
 ## Known limitations and next design questions
 
 - **Parkour scope.** The v0.3 controller handles same-level gaps up to 3 blocks on platform courses with 3- or 5-wide landings and 5–7-long run-ups. It does not yet control sprint speed for 1×1 pillar precision, varying heights, water, ladders, moving platforms, or arbitrary open-world navigation. A fall fails the scenario.
+- **Combat scope.** The v0.4 melee controller handles one target at a time (with priority switching) against normal-AI zombies, husks, spiders and skeletons in a closed flat arena with iron gear. Creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, kiting in open terrain, latency and boss fights are not implemented. The benchmark's RCON win/death check is measurement only; it is not used by the controller.
 - **No general navigation.** Straight-line waypoints, no obstacle map, no path search, no memory, no doors, no water/ladders/portals.
 - **Discrete keys.** No analog movement or mouse deltas. Players are also discrete, so this is fine for parity, but a continuous controller may need to choose its own input smoothing.
 - **FOV and memory.** Current senses are line-of-sight filtered but not FOV-limited and have no memory. A future “perception” layer should add field-of-view/attention, remembered blocks, and uncertainty.
 - **No visual stream.** The body exposes structured senses only. A first-person frame (opt-in, not the sole sense) is a possible optional extension.
 - **Tick alignment.** Commands are applied at the next client tick; latency and scheduling jitter are visible. Leases cover them; future controllers should account for tick boundaries.
-- **Interaction scope.** `attack` and `use` are raw player inputs; there is no combat planner. Block breaking and placement use the vanilla path, but inventory screen widgets, crafting, container transfers, chat, sleeping and trading are not implemented. Opening a container opens a screen; the body can only close it with `close_screen`.
+- **Interaction scope.** `attack` and `use` are raw player inputs with a melee `CombatFollower` policy in the SDK. Block breaking and placement use the vanilla path, but inventory screen widgets, crafting, container transfers, chat, sleeping and trading are not implemented. Opening a container opens a screen; the body can only close it with `close_screen`.
 - **Item-use details.** `using_item` reports the vanilla remaining/used ticks and held item. Item-specific semantics (food effects, shields, bows, projectiles) are vanilla; the body does not model their outcomes beyond what the normal client exposes.
 - **Anti-cheat and servers.** The server sees normal vanilla movement and rotation. Some servers may treat very fast rotation or automated input as suspicious; that is a policy question for the operator.
 - **Version portability.** Only Minecraft 26.4.1 is supported in v0. Minecraft is unobfuscated now, which should make ports less painful, but API changes still require work.
@@ -170,7 +179,7 @@ The movement benchmark v0.2 measures the v0.1 slice (flat sprint, six-gate slalo
 ## Extension points
 
 1. Add the next low-level actions (for example inventory-screen widgets, crafting, container transfers, offhand swap) to `InputCommandParser`, `InteractionController` and `ObservationBuilder`. Keep them player-legal and observable, and respect screen gating.
-2. Add higher-level controllers in the SDK (obstacle-aware waypoint navigation, fall avoidance, water escape). `ParkourFollower` is the first such layer; keep policies outside the body so different controllers can compete on the same benchmark.
+2. Add higher-level controllers in the SDK (obstacle-aware waypoint navigation, fall avoidance, water escape, advanced combat). `ParkourFollower` and `CombatFollower` are the first such layers; keep policies outside the body so different controllers can compete on the same benchmarks.
 3. Add optional perceptual layers (FOV, memory, first-person frame) without granting hidden world access.
 4. Add a protocol adapter later behind BodyLink if headless deployment becomes important; it can be compared against this native client baseline.
 5. Expand the benchmark with human baselines, randomized worlds, dynamic obstacles and latency injection; the seeded held-out course suite is now in place.

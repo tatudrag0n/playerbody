@@ -1,7 +1,7 @@
 # PlayerBody TypeScript SDK
 
-A small TypeScript SDK for PlayerBody protocol v0: an HTTP client, pure waypoint and
-parkour controllers, a `walk-to` CLI, and `node:test` coverage. It runs TypeScript directly on
+A small TypeScript SDK for PlayerBody protocol v0: an HTTP client, pure waypoint,
+parkour and melee-combat controllers, a `walk-to` CLI, and `node:test` coverage. It runs TypeScript directly on
 Node.js 26 (native type stripping) and has no runtime dependencies. TypeScript and
 Node type definitions are dev dependencies only.
 
@@ -333,6 +333,51 @@ Behavior details that matter for landings:
 - If the gap is too wide, no landing is visible, or speed is below `minJumpSpeed`, `action` is `unsafe` and a forward command is replaced with backward braking.
 - For a chain of parkour waypoints, create one follower per waypoint. The benchmark gives intermediate waypoints a high `brakeDeceleration` (pass-through) and uses normal braking on the last one; it requires grounded arrival at the platform height.
 
+## CombatFollower (v0.4.0)
+
+`CombatFollower` is a pure melee policy over the same BodyLink observation. It
+selects a visible hostile entity from `senses.entities` (using the additive
+`hostile`, hitbox and `velocity` fields), aims at the client-visible hitbox centre,
+closes to melee range, keeps spacing and attacks at the vanilla weapon cooldown.
+It never reads mob health, equipment or server state.
+
+```ts
+import { CombatFollower } from './src/index.ts';
+
+const fighter = new CombatFollower({ targetPriority: ['minecraft:skeleton'] });
+const command = fighter.next(state);
+if (command !== null) await client.input(command);
+```
+
+`next(state)` returns a complete input command, or `null` when no connected player is
+available. `targetId` and `target(state)` expose the current hostile. With no visible
+hostile the command is neutral (all keys false, current look).
+
+| Option | Default | Meaning |
+| --- | ---: | --- |
+| `targetTypes` | all hostiles | Restrict targets to these entity type ids. |
+| `targetPriority` | `[]` | Prefer the first matching type among visible hostiles. |
+| `maxTargetDistance` | `24` | Ignore hostiles farther than this many blocks. |
+| `attackRange` | `3.0` | Centre-to-player melee attack distance. |
+| `approachDistance` | `2.4` | Stop pressing forward inside this horizontal distance. |
+| `sprintDistance` | `4.5` | Sprint while approaching beyond this distance. |
+| `retreatDistance` | `1.25` | Step backward inside this distance. |
+| `turnRateDegPerSec` | `1080` | Bounded yaw and pitch turn rate. |
+| `alignmentToleranceDeg` | `8` | Yaw error allowed before aiming/attacking. |
+| `pitchToleranceDeg` | `10` | Pitch error allowed before attacking. |
+| `attackCooldownThreshold` | `0.95` | Minimum observed `attack_strength` for a new click. |
+| `strafe`, `strafeIntervalMs` | `false`, `600` | Optional alternating strafe in melee range. |
+| `leaseMs` | `250` | Input lease sent on every command. |
+| `initialSeq`, `initialDtMs`, `maxDtMs` | `0`, `50`, `1000` | Sequence and time-step controls. |
+
+Combat-specific rules:
+
+- An attack is a **one-tick click**. The controller sets `attack: true` only when the current `looking_at` is the target entity, the target is in range, yaw/pitch are aligned, and `attack_strength >= attackCooldownThreshold`; the next command releases it. In Minecraft 26.4.1 entity attacks consume click edges (`KeyMapping.consumeClick`), so holding attack alone does not keep attacking a mob.
+- Because the crosshair must be on the target entity, the controller never accidentally starts mining a block while trying to attack a mob.
+- Target selection keeps the current target while it remains visible and uses `targetPriority` when selecting a new one. The benchmark uses this to prioritize skeletons in mixed groups.
+- Hostility defaults to the additive `hostile` field; for older observations the controller falls back to a set of common hostile entity type ids.
+- The v0.4 benchmark uses no strafing; it is an available option for future policies.
+
 ## Programmatic walk loop
 
 `walkTo(client, options)` is exported for callers that want the CLI's loop without
@@ -348,6 +393,7 @@ The `node:test` suite uses synthetic `WorldState` observations for controller te
 and a real local HTTP fake server for client, walk-loop, and spawned-CLI tests. It
 covers health/auth behavior, request bodies, 409 `BodyHttpError`, token precedence,
   yaw/turn limits, braking projections, jump gating, airborne momentum, gap scans,
+  combat target selection/priority, aiming, approach/retreat, cooldown-gated attack clicks,
   sequence monotonicity, 20 Hz
 polling, JSON output, timeout handling, stop-on-exit, and interaction field typing
 (`select_slot`, `close_screen`, `screen_open`, `screen_type`, `hotbar`,
@@ -361,6 +407,7 @@ polling, JSON output, timeout handling, stop-on-exit, and interaction field typi
 - `src/token.ts` - token lookup and OS Minecraft paths
 - `src/follower.ts` - `WaypointFollower` and yaw helpers
 - `src/parkour.ts` - `ParkourFollower`, gap analysis and parkour landing rules
+- `src/combat.ts` - `CombatFollower`, hostile targeting and melee click policy
 - `src/walk.ts` - reusable polling loop
 - `src/cli.ts` - `walk-to` argument parsing, output, signals, stop-on-exit
 

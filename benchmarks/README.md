@@ -2,7 +2,7 @@
 
 The benchmark builds a floating arena high above the world, teleports the player to a start position, drives the agent through BodyLink, and records the result. **Use a dedicated test world.** It clears blocks in `y=201..204` over `x=-10..30, z=-10..50` and force-loads chunks; do not point it at a world you care about. v0.2 adds 1/2/3-block gap jumps, a fixed mixed floating-platform course, and deterministic seeded courses (`--random N --seed-start S`).
 
-See [docs/benchmark.md](../docs/benchmark.md) for scenario definitions, metric definitions and the published results.
+See [docs/benchmark.md](../docs/benchmark.md) for movement scenario definitions, metric definitions and the published results, and [docs/combat.md](../docs/combat.md) for the combat benchmark.
 
 ## Requirements
 
@@ -135,6 +135,34 @@ The report contains, per scenario: pass/fail, success/reason, individual checks,
 - The force-loaded chunks remain loaded until `forceload remove -16 -16 47 63` (or world edit).
 - Stop the server after the run; do not leave RCON exposed beyond loopback.
 - The benchmark's sanity checks catch teleport-sized steps and speed beyond plausible vanilla values (the gate is 10.5 m/s to accommodate vanilla sprint-jump; observed sprint-jump speed is about 9.6 m/s). They are sanity checks, not a proof of fair play.
+
+## Combat benchmark (v0.1)
+
+`combat.ts` runs melee mob fights in a closed 17×17 stone arena built at `y=201`, using normal difficulty, midnight, an iron sword and full iron armor. It is a separate runner from the movement benchmark and uses `combat-scenarios.json`.
+
+```sh
+node benchmarks/combat.ts --list
+node benchmarks/combat.ts --scenario zombie_1v1 \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt \
+  --out benchmarks/results/combat.json
+node benchmarks/combat.ts --repeat 3 \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt \
+  --out benchmarks/results/combat-final.json
+```
+
+Options: `--scenario ID[,ID...]`, `--repeat N` (1–20), `--out`, `--url`, `--token-file`, `--rcon-host`, `--rcon-port`, `--rcon-password`, `--rcon-password-file`, `--list`, `--help`. The default scenarios are `zombie_1v1`, `husk_1v1`, `spider_1v1`, `skeleton_1v1`, `zombie_spider_2v1`, `zombie_skeleton_2v1`, and `zombie_skeleton_spider_3v1`.
+
+Before each trial the runner:
+
+- sets 26.4.1 gamerules (`spawn_mobs false`, `spawn_monsters false`, `advance_time false`, `mob_griefing false`, `keep_inventory true`, `immediate_respawn true`), difficulty normal and midnight;
+- rebuilds the closed arena, teleports the player to `(10.5, 201, -5.5)`, clears effects and inventory, heals, and gives the iron loadout;
+- resets the `pbcombat_deaths` death-count scoreboard, kills non-player entities, and summons the scenario's tagged mobs;
+- loops `GET /v0/state` → `CombatFollower.next()` → `POST /v0/input` every 50 ms. RCON is used inside the loop only to confirm that no `pbcombat` mob remains and to read the death count; it is never used to choose or send an agent action;
+- calls `POST /v0/stop` and records time, damage, attack clicks, target switches, path, speed, step size and lease gaps. A trial passes only when the mobs are dead, the player survived, the time target is met, and all safety checks are true.
+
+The combat arena/loadout is fixed (normal difficulty, iron gear, closed flat room). It is not a test of creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons or bosses. See [docs/combat.md](../docs/combat.md) for the full definitions and limitations.
 
 ## Interaction checks
 

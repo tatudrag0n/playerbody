@@ -1,7 +1,7 @@
 {
   "name": "@playerbody/sdk",
-  "version": "0.3.0",
-  "description": "Minimal TypeScript SDK, waypoint controller, and walk-to CLI for the PlayerBody mod API",
+  "version": "0.4.0",
+  "description": "Minimal TypeScript SDK, movement and combat controllers, and walk-to CLI for the PlayerBody mod API",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
     "./follower": "./src/follower.ts",
+    "./combat": "./src/combat.ts",
     "./walk": "./src/walk.ts"
   },
   "bin": {
@@ -18,7 +19,7 @@
   },
   "scripts": {
     "walk-to": "node src/cli.ts walk-to",
-    "test": "node --test test/token.test.ts test/client.test.ts test/follower.test.ts test/interaction-types.test.ts test/parkour.test.ts test/walk.test.ts test/cli.test.ts",
+    "test": "node --test test/token.test.ts test/client.test.ts test/follower.test.ts test/interaction-types.test.ts test/parkour.test.ts test/combat.test.ts test/walk.test.ts test/cli.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

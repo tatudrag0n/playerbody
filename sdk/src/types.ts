@@ -95,6 +95,14 @@ export interface SenseEntity {
   distance: number;
   yaw?: number;
   pitch?: number;
+  /** Entity hitbox dimensions, in blocks. */
+  width?: number;
+  height?: number;
+  eye_height?: number;
+  /** True for entities implementing Minecraft's Enemy interface (client-visible type). */
+  hostile?: boolean;
+  /** Blocks per second, from the previous completed tick's displacement (teleport-sized moves become zero). */
+  velocity?: Vec3;
 }
 
 export interface Senses {

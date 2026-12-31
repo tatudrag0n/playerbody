@@ -48,3 +48,5 @@ jobs:
         run: node sdk/node_modules/typescript/bin/tsc -p benchmarks/tsconfig.json
       - name: Smoke-check benchmark CLI
         run: node benchmarks/run.ts --list
+      - name: Smoke-check combat benchmark CLI
+        run: node benchmarks/combat.ts --list

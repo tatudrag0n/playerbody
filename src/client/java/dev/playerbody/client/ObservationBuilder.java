@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -253,6 +254,13 @@ public final class ObservationBuilder {
             json.addProperty("distance", Math.sqrt(entity.distanceToSqr(player)));
             json.addProperty("yaw", entity.getYRot());
             json.addProperty("pitch", entity.getXRot());
+            json.addProperty("width", entity.getBbWidth());
+            json.addProperty("height", entity.getBbHeight());
+            json.addProperty("eye_height", entity.getEyeHeight());
+            json.addProperty("hostile", entity instanceof Enemy);
+            Vec3 knownSpeed = entity.getKnownSpeed();
+            boolean teleportSized = knownSpeed.horizontalDistance() > 2.0 || Math.abs(knownSpeed.y) > 6.0;
+            json.add("velocity", vec(teleportSized ? Vec3.ZERO : knownSpeed.scale(20.0)));
             result.add(json);
             included++;
         }

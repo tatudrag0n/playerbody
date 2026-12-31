@@ -1,6 +1,6 @@
-# Validation notes — v0.3.0 (2026-12-31)
+# Validation notes — v0.4.0 (2026-12-31)
 
-This page records what was actually executed for the v0.3 developer preview, on which software, and what the evidence does not cover. v0.3 adds gap-aware parkour locomotion and a seeded parkour benchmark on top of the v0.2 interaction body. Earlier v0.2.0 interaction checks are retained below; the interaction code path is unchanged in v0.3.0, but it was not re-run in this cycle. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
+This page records what was actually executed for the v0.4 developer preview, on which software, and what the evidence does not cover. v0.4 adds melee mob combat (`CombatFollower` and Combat Benchmark v0.1) on top of the v0.3 parkour movement and v0.2 interaction body. The v0.3 parkour evidence and earlier v0.2 interaction checks are retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -17,7 +17,7 @@ This page records what was actually executed for the v0.3 developer preview, on 
 | Server | Vanilla 26.4.1 jar, local `127.0.0.1:25565`, offline mode, flat test world, RCON on loopback |
 | Client | Fabric development client via Loom, quick-play to the local server (`-Pplayerbody.quickPlay=127.0.0.1:25565`) |
 
-The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.3.0 client reported `version:"0.3.0"` from `/v0/health` after the final rebuild and restart.
+The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.4.0 client reported `version:"0.4.0"` from `/v0/health` after the final rebuild and restart.
 
 ## Automated checks
 
@@ -27,12 +27,34 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 50/50 passed |
+| `npm --prefix sdk test` | 56/56 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
 
-SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. The Java test counts are unchanged from v0.2 because the body API was not changed.
+SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+
+## Live v0.4.0 combat validation
+
+Final run: **21/21 trials passed** (7 scenarios × 3 repeats) on the v0.4.0 build. Raw report: [`combat-final-v0.4.0.json`](../benchmarks/results/combat-final-v0.4.0.json). Definitions and full table: [combat.md](combat.md).
+
+| Scenario | Trials | Time range | Damage taken | Lowest health |
+| --- | ---: | ---: | ---: | ---: |
+| zombie_1v1 | 3/3 | 3.37–3.43 s | 0.0 | 20.0 |
+| husk_1v1 | 3/3 | 3.36–3.42 s | 0.0 | 20.0 |
+| spider_1v1 | 3/3 | 2.81–3.22 s | 0.0–0.93 | 19.07 |
+| skeleton_1v1 | 3/3 | 3.38–4.55 s | 0.0–2.64 | 17.36 |
+| zombie_spider_2v1 | 3/3 | 5.31–5.61 s | 0.88–2.18 | 17.82 |
+| zombie_skeleton_2v1 | 3/3 | 6.28–6.68 s | 1.38–2.76 | 17.24 |
+| zombie_skeleton_spider_3v1 | 3/3 | 7.92–9.52 s | 4.44–8.16 | 11.84 |
+
+Across all 21 trials: zero deaths, zero lease gaps, all checks true, max speed 9.89 m/s (including knockback), max step 0.469 blocks/tick. The development run for the original six scenarios (18/18) is retained as [`combat-dev-repeat3.json`](../benchmarks/results/combat-dev-repeat3.json).
+
+### Tuning history and the failed first prototype
+
+The first live prototype held `attack: true` while the crosshair was on the zombie and lost the duel. In Minecraft 26.4.1's client path, entity attacks are started from `KeyMapping.consumeClick()` (a rising edge); holding the mapping down only continues block mining. The controller was corrected to emit a one-tick attack click only when `attack_strength >= 0.95`, releasing it on the next command so the next hit is a fresh click. The first corrected zombie duel won in 3.78 s without damage. The three-repeat development run for the original six scenarios passed 18/18, and the final v0.4.0 run passed 21/21. The failed prototype is not an acceptance report; no final-run failures occurred.
+
+The combat arena and loadout are intentionally fixed: normal difficulty, midnight, an enclosed 17×17 room, iron sword and full iron armor, no potions or shields. The runner checks victory with `execute if entity @e[tag=pbcombat]` and deaths with a `deathCount` scoreboard; RCON is never used to drive the controller. The player is healed and re-equipped before each trial.
 
 ## Live v0.3.0 parkour validation
 
@@ -58,7 +80,7 @@ Other development iterations included tuning platform run-up length (platforms a
 
 ## Earlier v0.2.0 interaction evidence (unchanged code path)
 
-These checks were recorded on the v0.2.0 build with scripted BodyLink calls. The interaction source is unchanged in v0.3.0; it was not re-run in this validation cycle. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
+These checks were recorded on the v0.2.0 build with scripted BodyLink calls. The interaction source is unchanged in v0.3.0/v0.4.0; it was not re-run in this validation cycle. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
 
 | Interaction | Observed |
 | --- | --- |
@@ -76,11 +98,11 @@ The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0
 ## What was not validated
 
 - No human baseline or inter-rater comparison.
-- No 1×1-pillar precision, variable-height parkour, step-downs, water, ladders, slabs/stairs, dynamic obstacles, latency, packet-loss or long-horizon movement tests.
+- No 1×1-pillar precision, variable-height parkour, step-downs, water, ladders, slabs/stairs, dynamic obstacles, latency, packet-loss or long-horizon movement tests (v0.3 parkour only).
 - The seeded generator uses 3- or 5-wide landings with 5–7-block run-ups; shorter landings and jump timing under more severe scheduler jitter remain future work.
 - No inventory-screen widgets, crafting, container transfers, chat, sleeping, trading or portals. Opening a container screen and closing it was validated; editing inside the screen was not.
-- No entity combat validation beyond the raw attack path (block breaking and attack-lease release were validated).
+- Combat was validated only for the seven listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI). Creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, open-terrain kiting, latency/packet loss, bosses and PvP were not validated.
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
-- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0.
+- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0 or v0.4.0.

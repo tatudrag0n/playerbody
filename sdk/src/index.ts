@@ -34,6 +34,8 @@ export {
 export type { FollowerInput, WaypointFollowerOptions } from './follower.ts';
 export { ParkourFollower } from './parkour.ts';
 export type { GapAction, GapAnalysis, ParkourFollowerOptions } from './parkour.ts';
+export { CombatFollower } from './combat.ts';
+export type { CombatFollowerOptions } from './combat.ts';
 export {
   DEFAULT_WALK_POLL_INTERVAL_MS,
   DEFAULT_WALK_TIMEOUT_MS,

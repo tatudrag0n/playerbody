@@ -1,0 +1,1042 @@
+{
+  "benchmark": "Playerbody Combat Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2026-12-31T07:29:54.190Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "file_version": 1,
+  "arena": {
+    "forceload": [
+      -16,
+      -16,
+      47,
+      63
+    ],
+    "playerStart": [
+      10.5,
+      201,
+      -5.5,
+      0,
+      0
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 60000,
+    "maxTimeMs": 30000,
+    "follower": {
+      "turnRateDegPerSec": 1080,
+      "alignmentToleranceDeg": 8,
+      "pitchToleranceDeg": 10,
+      "attackRange": 3,
+      "approachDistance": 2.4,
+      "sprintDistance": 4.5,
+      "retreatDistance": 1.25,
+      "leaseMs": 250
+    }
+  },
+  "summary": {
+    "total": 18,
+    "passed": 18
+  },
+  "results": [
+    {
+      "id": "zombie_1v1",
+      "title": "Zombie 1v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3571,
+        "game_ticks": 72,
+        "path_length_m": 11.866362038736156,
+        "max_speed_mps": 5.612323696671532,
+        "max_step_per_tick": 0.28061634279794023,
+        "lease_gap_samples": 0,
+        "state_samples": 58,
+        "input_count": 57,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7062
+      },
+      "end": {
+        "x": 10.548334517248943,
+        "y": 201,
+        "z": 6.366031376969573,
+        "yaw": 0.0037398383,
+        "tick": 7134
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_1v1",
+      "title": "Zombie 1v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3673,
+        "game_ticks": 74,
+        "path_length_m": 12.91654334900548,
+        "max_speed_mps": 8.000173968049552,
+        "max_step_per_tick": 0.30920673654925934,
+        "lease_gap_samples": 0,
+        "state_samples": 60,
+        "input_count": 59,
+        "attack_clicks": 5,
+        "target_switches": 0,
+        "health_lost": 1.379999999999999,
+        "min_health": 18.62,
+        "final_health": 18.62,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7143
+      },
+      "end": {
+        "x": 10.554431439508047,
+        "y": 201.63598564901085,
+        "z": 6.179446754330685,
+        "yaw": 0.3217664,
+        "tick": 7217
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_1v1",
+      "title": "Zombie 1v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3642,
+        "game_ticks": 73,
+        "path_length_m": 12.49063980400271,
+        "max_speed_mps": 5.612147575170522,
+        "max_step_per_tick": 0.2806072630765156,
+        "lease_gap_samples": 0,
+        "state_samples": 59,
+        "input_count": 58,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7226
+      },
+      "end": {
+        "x": 9.070178842686587,
+        "y": 201,
+        "z": 6.87116713821439,
+        "yaw": 21.62956,
+        "tick": 7299
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "husk_1v1",
+      "title": "Husk 1v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3642,
+        "game_ticks": 73,
+        "path_length_m": 11.866365451076895,
+        "max_speed_mps": 5.612323696671532,
+        "max_step_per_tick": 0.28061634279794023,
+        "lease_gap_samples": 0,
+        "state_samples": 59,
+        "input_count": 58,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7308
+      },
+      "end": {
+        "x": 10.550636915385137,
+        "y": 201,
+        "z": 6.36603841855955,
+        "yaw": 0.21533933,
+        "tick": 7381
+      },
+      "mobs": [
+        {
+          "type": "minecraft:husk",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "husk_1v1",
+      "title": "Husk 1v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3576,
+        "game_ticks": 72,
+        "path_length_m": 12.0817579876888,
+        "max_speed_mps": 5.612323696671532,
+        "max_step_per_tick": 0.28061634279794023,
+        "lease_gap_samples": 0,
+        "state_samples": 58,
+        "input_count": 57,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7390
+      },
+      "end": {
+        "x": 10.548561920012329,
+        "y": 201,
+        "z": 6.581427211374384,
+        "yaw": 0.020233901,
+        "tick": 7462
+      },
+      "mobs": [
+        {
+          "type": "minecraft:husk",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "husk_1v1",
+      "title": "Husk 1v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3542,
+        "game_ticks": 70,
+        "path_length_m": 12.082137794760541,
+        "max_speed_mps": 5.612320302107901,
+        "max_step_per_tick": 0.2806159571277905,
+        "lease_gap_samples": 0,
+        "state_samples": 58,
+        "input_count": 57,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7471
+      },
+      "end": {
+        "x": 10.548395169736038,
+        "y": 201,
+        "z": 6.581838437745633,
+        "yaw": 0.03178472,
+        "tick": 7541
+      },
+      "mobs": [
+        {
+          "type": "minecraft:husk",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "spider_1v1",
+      "title": "Spider 1v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3207,
+        "game_ticks": 64,
+        "path_length_m": 11.909663624063793,
+        "max_speed_mps": 6.056228873634747,
+        "max_step_per_tick": 0.2806159571277905,
+        "lease_gap_samples": 0,
+        "state_samples": 52,
+        "input_count": 51,
+        "attack_clicks": 3,
+        "target_switches": 0,
+        "health_lost": 0.879999999999999,
+        "min_health": 19.12,
+        "final_health": 19.12,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7551
+      },
+      "end": {
+        "x": 11.304220694907348,
+        "y": 201,
+        "z": 4.9356561437334925,
+        "yaw": -28.573576,
+        "tick": 7615
+      },
+      "mobs": [
+        {
+          "type": "minecraft:spider",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "spider_1v1",
+      "title": "Spider 1v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 2876,
+        "game_ticks": 58,
+        "path_length_m": 10.480287582707186,
+        "max_speed_mps": 5.61230501544574,
+        "max_step_per_tick": 0.2806155293708175,
+        "lease_gap_samples": 0,
+        "state_samples": 47,
+        "input_count": 46,
+        "attack_clicks": 3,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7624
+      },
+      "end": {
+        "x": 10.944796319126272,
+        "y": 201,
+        "z": 4.377902556439002,
+        "yaw": -16.283665,
+        "tick": 7682
+      },
+      "mobs": [
+        {
+          "type": "minecraft:spider",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "spider_1v1",
+      "title": "Spider 1v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3176,
+        "game_ticks": 63,
+        "path_length_m": 12.002646239622274,
+        "max_speed_mps": 5.612326855958805,
+        "max_step_per_tick": 0.2806161499628654,
+        "lease_gap_samples": 0,
+        "state_samples": 52,
+        "input_count": 51,
+        "attack_clicks": 3,
+        "target_switches": 0,
+        "health_lost": 0.879999999999999,
+        "min_health": 19.12,
+        "final_health": 19.12,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7690
+      },
+      "end": {
+        "x": 11.066623134864487,
+        "y": 201,
+        "z": 4.320030558979449,
+        "yaw": -14.770018,
+        "tick": 7753
+      },
+      "mobs": [
+        {
+          "type": "minecraft:spider",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "skeleton_1v1",
+      "title": "Skeleton 1v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 3511,
+        "game_ticks": 70,
+        "path_length_m": 11.762364868242425,
+        "max_speed_mps": 5.612326855958805,
+        "max_step_per_tick": 0.2806159571277905,
+        "lease_gap_samples": 0,
+        "state_samples": 57,
+        "input_count": 56,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 0,
+        "min_health": 20,
+        "final_health": 20,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7763
+      },
+      "end": {
+        "x": 10.540388201242603,
+        "y": 201,
+        "z": 6.261776298497572,
+        "yaw": 0.1636419,
+        "tick": 7833
+      },
+      "mobs": [
+        {
+          "type": "minecraft:skeleton",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "skeleton_1v1",
+      "title": "Skeleton 1v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4179,
+        "game_ticks": 83,
+        "path_length_m": 16.787745820829628,
+        "max_speed_mps": 7.999943625552454,
+        "max_step_per_tick": 0.4000301529950742,
+        "lease_gap_samples": 0,
+        "state_samples": 68,
+        "input_count": 67,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 1.7599979999999995,
+        "min_health": 18.240002,
+        "final_health": 18.240002,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7842
+      },
+      "end": {
+        "x": 10.475913245204787,
+        "y": 201,
+        "z": 5.964304753765283,
+        "yaw": 2.1886263,
+        "tick": 7925
+      },
+      "mobs": [
+        {
+          "type": "minecraft:skeleton",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "skeleton_1v1",
+      "title": "Skeleton 1v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 4614,
+        "game_ticks": 93,
+        "path_length_m": 19.169936433569042,
+        "max_speed_mps": 7.999975015114431,
+        "max_step_per_tick": 0.39999875075572155,
+        "lease_gap_samples": 0,
+        "state_samples": 75,
+        "input_count": 74,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 2.639997000000001,
+        "min_health": 17.360003,
+        "final_health": 17.360003,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 7934
+      },
+      "end": {
+        "x": 10.48460628708729,
+        "y": 201,
+        "z": 5.686518709867075,
+        "yaw": 1.1093825,
+        "tick": 8027
+      },
+      "mobs": [
+        {
+          "type": "minecraft:skeleton",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_spider_2v1",
+      "title": "Zombie + spider 2v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5578,
+        "game_ticks": 112,
+        "path_length_m": 16.69062391659339,
+        "max_speed_mps": 9.85029949739336,
+        "max_step_per_tick": 0.492514974869668,
+        "lease_gap_samples": 0,
+        "state_samples": 90,
+        "input_count": 89,
+        "attack_clicks": 7,
+        "target_switches": 1,
+        "health_lost": 3.059998,
+        "min_health": 16.940002,
+        "final_health": 16.940002,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8036
+      },
+      "end": {
+        "x": 5.9910483266949,
+        "y": 201,
+        "z": 7.621243119173124,
+        "yaw": -129.72632,
+        "tick": 8148
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:spider",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_spider_2v1",
+      "title": "Zombie + spider 2v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5645,
+        "game_ticks": 113,
+        "path_length_m": 17.58076794388348,
+        "max_speed_mps": 9.764584468290463,
+        "max_step_per_tick": 0.4882292234145232,
+        "lease_gap_samples": 0,
+        "state_samples": 91,
+        "input_count": 90,
+        "attack_clicks": 8,
+        "target_switches": 1,
+        "health_lost": 3.9399970000000017,
+        "min_health": 16.060003,
+        "final_health": 16.060003,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8156
+      },
+      "end": {
+        "x": 6.218691753412487,
+        "y": 201.63598564901085,
+        "z": 8.030919794678772,
+        "yaw": -153.45505,
+        "tick": 8269
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:spider",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_spider_2v1",
+      "title": "Zombie + spider 2v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5943,
+        "game_ticks": 119,
+        "path_length_m": 19.54353770785788,
+        "max_speed_mps": 8.908011403610324,
+        "max_step_per_tick": 0.41618608555458964,
+        "lease_gap_samples": 0,
+        "state_samples": 96,
+        "input_count": 95,
+        "attack_clicks": 7,
+        "target_switches": 1,
+        "health_lost": 4.399997000000001,
+        "min_health": 15.600003,
+        "final_health": 15.600003,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8278
+      },
+      "end": {
+        "x": 10.575765822023172,
+        "y": 201.82726677523812,
+        "z": 7.776987988609665,
+        "yaw": 124.91092,
+        "tick": 8397
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:spider",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ]
+    },
+    {
+      "id": "zombie_skeleton_2v1",
+      "title": "Zombie + skeleton 2v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7384,
+        "game_ticks": 148,
+        "path_length_m": 22.449858697664514,
+        "max_speed_mps": 9.116916228550965,
+        "max_step_per_tick": 0.4558458114275482,
+        "lease_gap_samples": 0,
+        "state_samples": 119,
+        "input_count": 118,
+        "attack_clicks": 9,
+        "target_switches": 1,
+        "health_lost": 5.819998,
+        "min_health": 14.180002,
+        "final_health": 14.180002,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8406
+      },
+      "end": {
+        "x": 14.579142556000459,
+        "y": 201,
+        "z": 2.6042753827211857,
+        "yaw": 146.59106,
+        "tick": 8554
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:skeleton",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ],
+      "follower": {
+        "targetPriority": [
+          "minecraft:skeleton"
+        ]
+      }
+    },
+    {
+      "id": "zombie_skeleton_2v1",
+      "title": "Zombie + skeleton 2v1 (iron gear)",
+      "run": 2,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 7582,
+        "game_ticks": 152,
+        "path_length_m": 27.256593166154857,
+        "max_speed_mps": 9.094491334006966,
+        "max_step_per_tick": 0.45472456670034833,
+        "lease_gap_samples": 0,
+        "state_samples": 123,
+        "input_count": 122,
+        "attack_clicks": 8,
+        "target_switches": 1,
+        "health_lost": 7.199998000000001,
+        "min_health": 12.800002,
+        "final_health": 12.800002,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8563
+      },
+      "end": {
+        "x": 15.328354201730187,
+        "y": 201,
+        "z": 2.758724653296274,
+        "yaw": 177.17078,
+        "tick": 8715
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:skeleton",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ],
+      "follower": {
+        "targetPriority": [
+          "minecraft:skeleton"
+        ]
+      }
+    },
+    {
+      "id": "zombie_skeleton_2v1",
+      "title": "Zombie + skeleton 2v1 (iron gear)",
+      "run": 3,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 6176,
+        "game_ticks": 124,
+        "path_length_m": 18.672197411312588,
+        "max_speed_mps": 7.999608671696617,
+        "max_step_per_tick": 0.40002885373730646,
+        "lease_gap_samples": 0,
+        "state_samples": 100,
+        "input_count": 99,
+        "attack_clicks": 9,
+        "target_switches": 1,
+        "health_lost": 2.7599979999999995,
+        "min_health": 17.240002,
+        "final_health": 17.240002,
+        "deaths": 0,
+        "mobs_total": 2
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8724
+      },
+      "end": {
+        "x": 12.330531817342955,
+        "y": 201,
+        "z": 5.996512130817564,
+        "yaw": 104.90143,
+        "tick": 8848
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 8.5,
+          "z": 5.5
+        },
+        {
+          "type": "minecraft:skeleton",
+          "x": 12.5,
+          "z": 5.5
+        }
+      ],
+      "follower": {
+        "targetPriority": [
+          "minecraft:skeleton"
+        ]
+      }
+    }
+  ]
+}
