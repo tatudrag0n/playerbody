@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-31T03:17:50.401Z",
+  "player": "Player401",
+  "checks": {
+    "health": 200,
+    "unauth": 401,
+    "connected": true,
+    "velocityRest": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "look": {
+      "yaw": 90,
+      "pitch": 15
+    },
+    "jump": {
+      "apexAboveStart": 1.252,
+      "landedY": 201,
+      "onGround": true
+    },
+    "lease": {
+      "at80ms": {
+        "active": true,
+        "remaining": 107
+      },
+      "at380ms": {
+        "active": false,
+        "forward": false
+      },
+      "at730ms": {
+        "active": false,
+        "forward": false,
+        "horizontalSpeed": 0
+      }
+    }
+  }
+}

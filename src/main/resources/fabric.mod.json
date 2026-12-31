@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "playerbody",
+	"version": "${version}",
+	"name": "PlayerBody",
+	"description": "A native, player-legal body API for Minecraft agents.",
+	"authors": [
+		"PlayerBody contributors"
+	],
+	"contact": {
+		"sources": "https://github.com/playerbody/playerbody"
+	},
+	"license": "Apache-2.0",
+	"icon": "assets/playerbody/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.playerbody.client.PlayerBodyClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

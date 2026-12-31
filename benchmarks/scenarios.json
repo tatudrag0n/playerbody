@@ -1,0 +1,178 @@
+{
+  "version": 0,
+  "description": "Playerbody Movement Benchmark v0.1 - provisional local acceptance scenarios",
+  "vanillaReference": {
+    "walkMps": 4.317,
+    "sprintMps": 5.612
+  },
+  "arena": {
+    "forceload": [
+      -16,
+      -16,
+      47,
+      63
+    ],
+    "clearFrom": [
+      -10,
+      201,
+      -10
+    ],
+    "clearTo": [
+      30,
+      204,
+      50
+    ],
+    "floorFrom": [
+      -10,
+      200,
+      -10
+    ],
+    "floorTo": [
+      30,
+      200,
+      50
+    ],
+    "floorBlock": "minecraft:stone"
+  },
+  "defaults": {
+    "stopRadius": 0.6,
+    "timeoutMs": 30000,
+    "follower": {
+      "turnRateDegPerSec": 540,
+      "alignmentToleranceDeg": 15,
+      "leaseMs": 250
+    }
+  },
+  "scenarios": [
+    {
+      "id": "flat_sprint_48",
+      "title": "Flat sprint, 48 blocks",
+      "description": "From rest, reach a waypoint 48 blocks south on an empty 1-block-thick platform. The floor is the vanilla sprint speed reference.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 44.5
+        }
+      ],
+      "stopRadius": 0.5,
+      "timeoutMs": 15000,
+      "setup": [],
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "slalom_6",
+      "title": "Six-gate slalom",
+      "description": "Visit six alternating gates across the platform. Measures turning, acceleration, path length and stopping control without obstacles.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 24.5,
+          "z": 2.5
+        },
+        {
+          "x": 4.5,
+          "z": 8.5
+        },
+        {
+          "x": 24.5,
+          "z": 14.5
+        },
+        {
+          "x": 4.5,
+          "z": 20.5
+        },
+        {
+          "x": 24.5,
+          "z": 26.5
+        },
+        {
+          "x": 10.5,
+          "z": 32.5
+        }
+      ],
+      "stopRadius": 0.75,
+      "timeoutMs": 45000,
+      "setup": [],
+      "targets": {
+        "maxTimeMs": 35000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "step_up_plateau",
+      "title": "Jump onto a one-block plateau",
+      "description": "A stone plateau spans x=2..18, z=5..15 at y=201. The agent must jump from collision feedback and finish on top of it.",
+      "start": [
+        10.5,
+        201,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 13.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 15000,
+      "setup": [
+        "fill 2 201 5 18 201 15 minecraft:stone"
+      ],
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    },
+    {
+      "id": "turn_around_8",
+      "title": "Turn around and return",
+      "description": "Start facing away from a waypoint 9 blocks behind. Measures yaw control and acceleration after a 180-degree turn.",
+      "start": [
+        10.5,
+        201,
+        0.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": -8.5
+        }
+      ],
+      "stopRadius": 0.5,
+      "timeoutMs": 10000,
+      "setup": [],
+      "targets": {
+        "maxTimeMs": 8000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
+    }
+  ]
+}

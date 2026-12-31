@@ -1,0 +1,23 @@
+# Example local-only benchmark server settings for Minecraft 26.4.1.
+# Copy to server.properties in a DEDICATED test directory and set a long random RCON password.
+# Read the Minecraft EULA and set eula=true yourself only if you agree.
+online-mode=false
+server-ip=127.0.0.1
+server-port=25565
+max-players=4
+gamemode=survival
+difficulty=peaceful
+level-name=world
+level-type=minecraft:flat
+generate-structures=false
+spawn-protection=0
+view-distance=6
+simulation-distance=4
+enable-rcon=true
+rcon.port=25575
+rcon.password=replace-with-a-long-random-secret
+broadcast-rcon-to-ops=false
+white-list=false
+enforce-secure-profile=false
+pause-when-empty-seconds=0
+motd=PlayerBody local benchmark server

@@ -1,0 +1,50 @@
+name: ci
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  mod:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Build and test mod
+        run: ./gradlew build --no-daemon --console=plain
+      - name: Upload mod artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: playerbody-mod
+          path: build/libs/
+          if-no-files-found: error
+
+  sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - name: Install SDK dependencies
+        run: npm ci --prefix sdk
+      - name: Test SDK
+        run: npm test --prefix sdk
+      - name: Type-check SDK
+        run: npm run typecheck --prefix sdk
+      - name: Type-check benchmark runner
+        run: node sdk/node_modules/typescript/bin/tsc -p benchmarks/tsconfig.json
+      - name: Smoke-check benchmark CLI
+        run: node benchmarks/run.ts --list

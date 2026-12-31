@@ -1,0 +1,28 @@
+{
+  "name": "@playerbody/sdk",
+  "version": "0.1.0",
+  "description": "Minimal TypeScript SDK, waypoint controller, and walk-to CLI for the PlayerBody mod API",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./follower": "./src/follower.ts",
+    "./walk": "./src/walk.ts"
+  },
+  "bin": {
+    "playerbody-walk-to": "./src/cli.ts"
+  },
+  "scripts": {
+    "walk-to": "node src/cli.ts walk-to",
+    "test": "node --test test/token.test.ts test/client.test.ts test/follower.test.ts test/walk.test.ts test/cli.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

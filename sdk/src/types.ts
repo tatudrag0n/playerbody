@@ -1,0 +1,129 @@
+/** Shared protocol types for PlayerBody protocol version 0. */
+
+export interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface PlayerState {
+  name: string;
+  position: Vec3;
+  /** Blocks per second, from the previous completed tick's displacement (teleport-sized moves become zero). */
+  velocity: Vec3;
+  yaw: number;
+  pitch: number;
+  on_ground: boolean;
+  sprinting: boolean;
+  sneaking: boolean;
+  in_water: boolean;
+  health: number;
+  food: number;
+  fall_distance: number;
+  tick: number;
+  half_width: number;
+  height: number;
+  eye_height: number;
+  horizontal_collision: boolean;
+  vertical_collision: boolean;
+  /** Additive fields emitted by the current mod; not required by protocol v0. */
+  underwater?: boolean;
+  riding?: boolean;
+  spectator?: boolean;
+  selected_slot?: number;
+  main_hand?: { item: string; count: number };
+}
+
+export interface InputKeys {
+  forward?: boolean;
+  back?: boolean;
+  left?: boolean;
+  right?: boolean;
+  jump?: boolean;
+  sneak?: boolean;
+  sprint?: boolean;
+}
+
+export interface Look {
+  yaw: number;
+  pitch: number;
+}
+
+export interface InputState {
+  active: boolean;
+  seq: number;
+  lease_ms: number;
+  remaining_ms: number;
+  keys: Required<InputKeys>;
+}
+
+export interface SenseBlock {
+  x: number;
+  y: number;
+  z: number;
+  id: string | number;
+  solid: boolean;
+  liquid?: boolean;
+}
+
+export interface SenseEntity {
+  id: string | number;
+  type: string;
+  x: number;
+  y: number;
+  z: number;
+  distance: number;
+  yaw?: number;
+  pitch?: number;
+}
+
+export interface Senses {
+  dimension: string;
+  game_time: number;
+  origin: Vec3;
+  blocks: SenseBlock[];
+  entities: SenseEntity[];
+  looking_at: unknown;
+}
+
+export interface WorldState {
+  protocol: 0;
+  ok: true;
+  now_ms: number;
+  connected: boolean;
+  player?: PlayerState;
+  input?: InputState;
+  senses?: Senses;
+}
+
+export interface HealthResponse {
+  ok: boolean;
+  protocol?: number;
+  [key: string]: unknown;
+}
+
+export interface InputRequest {
+  seq: number;
+  lease_ms?: number;
+  keys?: InputKeys;
+  look?: Look;
+}
+
+export interface InputAccepted {
+  ok: true;
+  accepted_seq: number;
+  lease_remaining_ms: number;
+}
+
+export interface StopResponse {
+  ok: boolean;
+  [key: string]: unknown;
+}
+
+export interface ErrorResponse {
+  ok: false;
+  error: {
+    code: string;
+    message: string;
+  };
+}

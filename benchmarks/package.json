@@ -1,0 +1,6 @@
+{
+  "name": "@playerbody/benchmark",
+  "private": true,
+  "type": "module",
+  "description": "Playerbody Movement Benchmark v0.1 runner"
+}
