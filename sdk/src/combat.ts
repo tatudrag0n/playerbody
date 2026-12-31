@@ -70,6 +70,16 @@ export interface CombatFollowerOptions {
   creeperRetreatSwelling?: number;
   /** Horizontal distance to reach before approaching a creeper again. Default 6.5. */
   creeperSafeDistance?: number;
+  /** Start eating a healing item when health is at or below this value. 0 disables. Default 0. */
+  healBelow?: number;
+  /** Hotbar slot containing the healing item; omit to find healItem automatically. */
+  healSlot?: number;
+  /** Item id used for healing. Default minecraft:golden_apple. */
+  healItem?: string;
+  /** How long to hold use for a healing item. Default 1800 ms. */
+  healDurationMs?: number;
+  /** Back away while healing. Default true. */
+  healRetreat?: boolean;
 }
 
 const DEFAULTS = {
@@ -90,6 +100,10 @@ const DEFAULTS = {
   creeperEvasion: true,
   creeperRetreatSwelling: 0.25,
   creeperSafeDistance: 6.5,
+  healBelow: 0,
+  healItem: 'minecraft:golden_apple',
+  healDurationMs: 1800,
+  healRetreat: true,
 } as const;
 
 function finite(name: string, value: number): number {
@@ -141,6 +155,11 @@ export class CombatFollower {
   readonly #creeperEvasion: boolean;
   readonly #creeperRetreatSwelling: number;
   readonly #creeperSafeDistance: number;
+  readonly #healBelow: number;
+  readonly #healSlot: number | undefined;
+  readonly #healItem: string;
+  readonly #healDurationMs: number;
+  readonly #healRetreat: boolean;
   #seq: number;
   #lastNowMs: number | undefined;
   #targetId: string | number | null = null;
@@ -148,6 +167,8 @@ export class CombatFollower {
   #retreatingFromCreeper = false;
   #strafeFlip = false;
   #shieldLowered = false;
+  #healingUntil: number | undefined;
+  #healReturnSlot: number | undefined;
 
   constructor(options: CombatFollowerOptions = {}) {
     this.#targetTypes = options.targetTypes === undefined ? undefined : new Set(options.targetTypes);
@@ -198,6 +219,14 @@ export class CombatFollower {
     }
     this.#creeperRetreatSwelling = creeperSwelling;
     this.#creeperSafeDistance = nonNegative('creeperSafeDistance', options.creeperSafeDistance ?? DEFAULTS.creeperSafeDistance);
+    this.#healBelow = nonNegative('healBelow', options.healBelow ?? DEFAULTS.healBelow);
+    if (options.healSlot !== undefined && (!Number.isInteger(options.healSlot) || options.healSlot < 0 || options.healSlot > 8)) {
+      throw new RangeError('healSlot must be an integer between 0 and 8');
+    }
+    this.#healSlot = options.healSlot;
+    this.#healItem = options.healItem ?? DEFAULTS.healItem;
+    this.#healDurationMs = positive('healDurationMs', options.healDurationMs ?? DEFAULTS.healDurationMs);
+    this.#healRetreat = options.healRetreat ?? DEFAULTS.healRetreat;
   }
 
   /** Sequence number of the last command produced. */
@@ -212,6 +241,16 @@ export class CombatFollower {
     const id = this.#targetId;
     if (id === null) return null;
     return state.senses.entities.find((entity) => entity.id === id && this.#eligible(entity)) ?? null;
+  }
+
+  #findHealSlot(player: NonNullable<WorldState['player']>): number | undefined {
+    const hotbar = player.hotbar;
+    if (hotbar === undefined) return undefined;
+    if (this.#healSlot !== undefined) {
+      const entry = hotbar.find((slot) => slot.slot === this.#healSlot);
+      return entry !== undefined && entry.count > 0 && entry.item === this.#healItem ? this.#healSlot : undefined;
+    }
+    return hotbar.find((slot) => slot.item === this.#healItem && slot.count > 0)?.slot;
   }
 
   #eligible(entity: SenseEntity): boolean {
@@ -306,6 +345,39 @@ export class CombatFollower {
       sneak: false, sprint: false, attack: false, use: false,
     };
     let look = { yaw: player.yaw, pitch: player.pitch };
+
+    if (this.#healBelow > 0) {
+      const now = Number.isFinite(state.now_ms) ? state.now_ms : 0;
+      if (this.#healingUntil !== undefined) {
+        if (now >= this.#healingUntil) {
+          const returnSlot = this.#healReturnSlot;
+          this.#healingUntil = undefined;
+          this.#healReturnSlot = undefined;
+          this.#attackHeld = false;
+          this.#shieldLowered = false;
+          this.#seq += 1;
+          return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look, ...(returnSlot === undefined ? {} : { select_slot: returnSlot }) };
+        }
+        keys.use = true;
+        if (this.#healRetreat) keys.back = true;
+        this.#seq += 1;
+        return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look };
+      }
+      if (player.health <= this.#healBelow) {
+        const slot = this.#findHealSlot(player);
+        if (slot !== undefined) {
+          this.#healReturnSlot = player.selected_slot ?? 0;
+          if (this.#healReturnSlot === slot) this.#healReturnSlot = 0;
+          this.#healingUntil = now + this.#healDurationMs;
+          this.#attackHeld = false;
+          this.#shieldLowered = false;
+          keys.use = true;
+          if (this.#healRetreat) keys.back = true;
+          this.#seq += 1;
+          return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look, select_slot: slot };
+        }
+      }
+    }
 
     if (target !== null) {
       const creeperDx = target.x - player.position.x;

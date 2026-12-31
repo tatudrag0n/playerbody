@@ -1,6 +1,6 @@
 {
   "name": "@playerbody/sdk",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Minimal TypeScript SDK, movement and combat controllers, and walk-to CLI for the PlayerBody mod API",
   "type": "module",
   "license": "Apache-2.0",

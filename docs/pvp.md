@@ -1,4 +1,4 @@
-# PlayerBody PvP duels (v0.6.0)
+# PlayerBody PvP duels (v0.6.1)
 
 `v0.6.0` adds a player-vs-player path: two real Minecraft clients, each with BodyLink, can fight each other while an SDK controller drives the agent. The same runner can leave the second client to a human (`--human-opponent`).
 
@@ -8,6 +8,7 @@
 - `senses.entities` now reports `blocking` and `using_item` for living entities, so the controller can see an opponent's raised shield or item use. This was checked live: the agent saw the opponent with `blocking: true, using_item: true` while the opponent held a shield.
 - `shieldBetweenAttacks: true` keeps an off-hand shield raised between attacks. The controller lowers it for one full tick before clicking: vanilla ignores entity attacks while a shield is still in use. Without that one-tick release the shield prevents the agent's own damage.
 - Strafing flips direction when the player reports `horizontal_collision`, which helps in the arena corners.
+- **Golden apple healing (v0.6.1):** `healBelow`, `healSlot`/auto-find, `healItem`, `healDurationMs` and `healRetreat` let `CombatFollower` select a golden apple, back away and hold `use`, then return to the previous weapon slot. The PvP loadout can put apples in a hotbar slot.
 - `benchmarks/pvp.ts` runs a two-client duel, sets up the arena and loadout through RCON, drives both clients for scripted sparring, or only the agent for `--human-opponent`.
 
 ## Match rules used for validation
@@ -28,10 +29,11 @@ Final v0.6.0 validation used two clients (`Player53` on port 8734 and `PvPOppone
 | `duel_basic` | iron sword + shield, strafes, shield between attacks | iron sword, approaches and attacks only | **5/5 agent wins** |
 | `duel_shield` | iron sword + shield, both shield/strafe | iron sword + shield, both shield/strafe | 1/3 agent wins |
 | `duel_axe_mirror` | iron axe + shield | iron axe + shield | 2/3 agent wins |
+| `duel_axe_heal` | axe + shield, 3 golden apples, heal below 8 | same | 1/3 final (3/6 incl. dev) |
 | `duel_axe_crit` | axe profile + critical jumps | axe mirror profile | 0/3 agent wins |
 | `duel_axe_no_strafe` | axe profile without strafing | axe mirror profile | 2/3 agent wins |
 
-Final reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe-v0.6.0.json) and [`pvp-final-basic-v0.6.0.json`](../benchmarks/results/pvp-final-basic-v0.6.0.json).
+Final reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe-v0.6.0.json) and [`pvp-final-basic-v0.6.0.json`](../benchmarks/results/pvp-final-basic-v0.6.0.json). Healing reports: final [`pvp-final-axe-heal-v0.6.1.json`](../benchmarks/results/pvp-final-axe-heal-v0.6.1.json) (1/3, 13.56–46.72 s) and earlier [`pvp-dev-axe-heal-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-heal-v0.6.0.json) (2/3, 52.39–54.59 s). Combined across both runs: 3/6 — no measured advantage over the no-heal axe mirror.
 
 | Final run | Rounds | Agent wins | Agent deaths | Time | Agent health left |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -39,6 +41,10 @@ Final reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe
 | `duel_basic` | 5 | **5** | 0 | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
 
 Across the two final suites the agent won **10/10** rounds and never died. The recommended axe profile is not unbeatable: in the axe mirror it won 2/3, the sword shield mirror 1/3, and adding critical jumps made it worse (0/3). The actual human match has not been played yet; `--human-opponent` was smoke-tested only with an idle second client ([report](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)).
+
+## Golden apple healing
+
+The controller can now heal with a golden apple when health is at or below `healBelow`. It auto-finds `healItem` (default `minecraft:golden_apple`) in the observed `hotbar`, sends `select_slot`, backs away with `use` held for `healDurationMs` (default 1800 ms), then sends `select_slot` for the previous slot and resumes combat. `healSlot` can pin the slot; `healRetreat` controls backing away. The scenario `duel_axe_heal` gives both players three golden apples and uses the same axe/shield profile on both sides. The v0.6.1 final was 1/3 and the earlier v0.6.0 development run was 2/3 (3/6 combined), the same rough rate as the no-heal axe mirror; healing is an available capability, not a measured advantage over an equally equipped opponent. This needs hotbar observation and does not work if the apple is missing.
 
 ## Reproduce
 

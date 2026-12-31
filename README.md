@@ -4,7 +4,7 @@
 
 PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak, attack, use, and hotbar selection. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
 
-> **Status: v0.6.0 developer preview (Minecraft Java 26.4.1).** The body now includes **player-vs-player duels**: a two-client PvP benchmark, player targeting, opponent shield/item-use observation, and shield-between-attacks timing. The recommended iron axe profile beat scripted shield-strafing opponents 5/5; a real human duel is the next validation step. Broader mob combat, FOV, parkour and the interaction layer remain included. See [PvP rules](docs/pvp.md), [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
+> **Status: v0.6.1 developer preview (Minecraft Java 26.4.1).** The body now includes **player-vs-player duels**: a two-client PvP benchmark, player targeting, opponent shield/item-use observation, shield-between-attacks timing, and optional golden-apple healing. The recommended iron axe profile beat scripted shield-strafing opponents 5/5; a real human duel is the next validation step. Broader mob combat, FOV, parkour and the interaction layer remain included. See [PvP rules](docs/pvp.md), [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
 
 ![PlayerBody icon](src/main/resources/assets/playerbody/icon.png)
 
@@ -32,7 +32,7 @@ On 2026-12-31 the v0.6.0 build, using two real Minecraft clients, passed **10/10
 | Iron axe + shield vs iron sword + shield, both shield/strafe (`duel_axe`) | 5 | **5** | 12.47–16.84 s | 4.4–17.9 (avg 10.2) |
 | Iron sword + shield vs baseline opponent (`duel_basic`) | 5 | **5** | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
 
-Raw reports: [final axe 5/5](benchmarks/results/pvp-final-axe-v0.6.0.json), [final basic 5/5](benchmarks/results/pvp-final-basic-v0.6.0.json), [axe mirror 2/3](benchmarks/results/pvp-dev-axe-mirror-v0.6.0.json), [sword shield mirror 1/3](benchmarks/results/pvp-dev-shield-v0.6.0.json). Rules, two-client setup and human-opponent instructions: [docs/pvp.md](docs/pvp.md).
+Raw reports: [final axe 5/5](benchmarks/results/pvp-final-axe-v0.6.0.json), [final basic 5/5](benchmarks/results/pvp-final-basic-v0.6.0.json), [axe mirror 2/3](benchmarks/results/pvp-dev-axe-mirror-v0.6.0.json), [sword shield mirror 1/3](benchmarks/results/pvp-dev-shield-v0.6.0.json). v0.6.1 adds optional golden-apple healing; the [healing axe mirror](benchmarks/results/pvp-final-axe-heal-v0.6.1.json) was 1/3 final (2/3 in an earlier dev run, 3/6 combined), so it is a capability, not a measured advantage. Rules, two-client setup and human-opponent instructions: [docs/pvp.md](docs/pvp.md).
 
 On 2026-12-31 the v0.5.0 build (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed the fixed movement suite **9/9** (including the new one-block step-down), the combat suite **36/36** (12 scenarios × 3 repeats), and a 100 ms latency zombie trial. Every run had zero lease gaps and all safety checks true; movement had zero health lost and combat had zero deaths. Combat's lowest health was 11.32, max speed 11.28 m/s (vanilla knockback) and max step 0.564 blocks/tick. The v0.3 held-out parkour set remains 20/20.
 
@@ -81,7 +81,7 @@ Requirements: Minecraft **Java Edition 26.4.1**, Fabric Loader **0.20.1 or newer
 
    ```sh
    curl http://127.0.0.1:8734/v0/health
-   # {"ok":true,"name":"playerbody","version":"0.6.0","protocol":0}
+   # {"ok":true,"name":"playerbody","version":"0.6.1","protocol":0}
    curl -H "Authorization: Bearer $(cat ~/.minecraft/config/playerbody.token)" \
         http://127.0.0.1:8734/v0/state
    ```
@@ -184,10 +184,10 @@ See [docs/design.md](docs/design.md) for the principles, threading model, securi
 
 ## Scope and honest limitations
 
-v0.6 is a movement + interaction + melee/PvP body, not a complete Minecraft agent.
+v0.6.1 is a movement + interaction + melee/PvP body, not a complete Minecraft agent.
 
-- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities (including hitbox, Enemy status, velocity, creeper swelling, opponent shield/item use), optional FOV cone, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, `CombatFollower` (creeper evasion, shield, critical hits, target priority, player targeting), seeded parkour courses, one-block step-down scenario, combat benchmark, two-client PvP benchmark and movement benchmark runner.
-- **Not yet implemented:** potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, a validated human PvP baseline, 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
+- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities (including hitbox, Enemy status, velocity, creeper swelling, opponent shield/item use), optional FOV cone, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, `CombatFollower` (creeper evasion, shield, critical hits, target priority, player targeting, golden-apple healing), seeded parkour courses, one-block step-down scenario, combat benchmark, two-client PvP benchmark and movement benchmark runner.
+- **Not yet implemented:** potions and other consumables beyond golden apples, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, a validated human PvP baseline, 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
 - The controllers are a **flat-ground / one-block-step** `WaypointFollower`, a **same-level gap** `ParkourFollower`, and a **single-target melee** `CombatFollower`. None is a general navigator; the parkour generator uses 3/5-wide landings and 5–7-block run-ups, and the combat suite uses iron gear on normal difficulty in a closed flat arena.
 - Nearby terrain is filtered by client raycast and an optional configurable FOV cone (`sense_fov`, default 360° = off). There is no persistent memory model; an agent sees only the current observation.
 - Velocity is the previous completed tick's displacement ×20 (blocks/s). Teleport-sized displacement is reported as zero.
@@ -199,7 +199,7 @@ v0.6 is a movement + interaction + melee/PvP body, not a complete Minecraft agen
 ```sh
 ./gradlew test            # Java unit tests (lease state, strict input parser, interaction state/parser)
 ./gradlew build           # compile, test, package the Fabric mod
-npm --prefix sdk test     # SDK / follower / parkour / combat / PvP / CLI tests (61 tests)
+npm --prefix sdk test     # SDK / follower / parkour / combat / PvP / CLI tests (63 tests)
 npm --prefix sdk run typecheck
 ```
 

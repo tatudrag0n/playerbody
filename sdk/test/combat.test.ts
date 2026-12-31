@@ -8,9 +8,9 @@ function hostile(id: number, x: number, z: number, overrides: Partial<SenseEntit
   return { id, type: 'minecraft:zombie', x, y: 64, z, distance: Math.hypot(x, z), hostile: true, height: 1.95, eye_height: 1.74, ...overrides };
 }
 
-function stateWith(entities: SenseEntity[], options: { now_ms?: number; yaw?: number; pitch?: number; looking_at?: unknown; attack_strength?: number } = {}): WorldState {
+function stateWith(entities: SenseEntity[], options: { now_ms?: number; yaw?: number; pitch?: number; looking_at?: unknown; attack_strength?: number; health?: number; hotbar?: { slot: number; item: string; count: number }[]; selected_slot?: number } = {}): WorldState {
   return makeState(
-    { yaw: options.yaw ?? 0, pitch: options.pitch ?? 0, ...(options.attack_strength === undefined ? {} : { attack_strength: options.attack_strength }) },
+    { yaw: options.yaw ?? 0, pitch: options.pitch ?? 0, ...(options.attack_strength === undefined ? {} : { attack_strength: options.attack_strength }), ...(options.health === undefined ? {} : { health: options.health }), ...(options.hotbar === undefined ? {} : { hotbar: options.hotbar }), ...(options.selected_slot === undefined ? {} : { selected_slot: options.selected_slot }) },
     {
       now_ms: options.now_ms ?? 1000,
       senses: {
@@ -170,4 +170,34 @@ test('keeps the shield raised between attack clicks when enabled', () => {
   assert.ok(click);
   assert.equal(click.keys.attack, true);
   assert.equal(click.keys.use, false, 'shield is lowered for the attack click');
+});
+
+test('eats a golden apple below healBelow and returns to the weapon slot', () => {
+  const f = new CombatFollower({ healBelow: 8, healDurationMs: 1800, targetPlayers: true });
+  const target = hostile(7, 0, 5);
+  const hotbar = [{ slot: 0, item: 'minecraft:iron_sword', count: 1 }, { slot: 2, item: 'minecraft:golden_apple', count: 3 }];
+  const start = f.next(stateWith([target], { now_ms: 1000, health: 7, selected_slot: 0, hotbar }));
+  assert.ok(start);
+  assert.equal(start.select_slot, 2);
+  assert.equal(start.keys.use, true);
+  assert.equal(start.keys.back, true);
+  assert.equal(start.keys.attack, false);
+  const mid = f.next(stateWith([target], { now_ms: 1500, health: 7, selected_slot: 2, hotbar }));
+  assert.ok(mid);
+  assert.equal(mid.select_slot, undefined);
+  assert.equal(mid.keys.use, true);
+  const done = f.next(stateWith([target], { now_ms: 2800, health: 14, selected_slot: 2, hotbar }));
+  assert.ok(done);
+  assert.equal(done.select_slot, 0);
+  assert.equal(done.keys.use, false);
+});
+
+test('does not heal without the configured item', () => {
+  const f = new CombatFollower({ healBelow: 8, healDurationMs: 1800 });
+  const target = hostile(7, 0, 5);
+  const command = f.next(stateWith([target], { now_ms: 1000, health: 7, selected_slot: 0, hotbar: [{ slot: 0, item: 'minecraft:iron_sword', count: 1 }] }));
+  assert.ok(command);
+  assert.equal(command.select_slot, undefined);
+  assert.equal(command.keys.use, false);
+  assert.equal(command.keys.forward, true);
 });

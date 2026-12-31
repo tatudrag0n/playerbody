@@ -1,6 +1,6 @@
-# Validation notes — v0.6.0 (2026-12-31)
+# Validation notes — v0.6.1 (2026-12-31)
 
-This page records what was actually executed for the v0.6 developer preview, on which software, and what the evidence does not cover. v0.6 adds player-target PvP, a two-client PvP benchmark, `blocking`/`using_item` entity observation, and shield-between-attacks timing, on top of v0.5 combat breadth, FOV, v0.4 melee combat, v0.3 parkour and v0.2 interaction. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
+This page records what was actually executed for the v0.6.1 developer preview, on which software, and what the evidence does not cover. v0.6 adds player-target PvP, a two-client PvP benchmark, `blocking`/`using_item` entity observation, and shield-between-attacks timing; v0.6.1 adds optional golden-apple healing. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -17,7 +17,7 @@ This page records what was actually executed for the v0.6 developer preview, on 
 | Server | Vanilla 26.4.1 jar, local `127.0.0.1:25565`, offline mode, flat test world, RCON on loopback |
 | Client | Fabric development client via Loom, quick-play to the local server (`-Pplayerbody.quickPlay=127.0.0.1:25565`) |
 
-The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.6.0 clients reported `version:"0.6.0"` from `/v0/health` after the final rebuild and restart.
+The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.6.0/v0.6.1 clients reported `version:"0.6.0"`/`version:"0.6.1"` from `/v0/health` after the final rebuild and restart.
 
 ## Automated checks
 
@@ -27,12 +27,12 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 61/61 passed |
+| `npm --prefix sdk test` | 63/63 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
 
-SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. In v0.5 they add creeper swelling retreat, shield raise/release, critical-hit jump gating, and related option tests. In v0.6 they add player targeting (`targetPlayers`) and the one-tick shield-lower-before-attack sequence. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. In v0.5 they add creeper swelling retreat, shield raise/release, critical-hit jump gating, and related option tests. In v0.6 they add player targeting (`targetPlayers`) and the one-tick shield-lower-before-attack sequence. In v0.6.1 they add golden-apple selection/healing and its slot-return sequence. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
 
 ## Live v0.6.0 PvP validation
 
@@ -46,6 +46,10 @@ Two Minecraft 26.4.1 clients (`Player53` on BodyLink port 8734 and `PvPOpponent`
 Across the two final suites: **10/10 agent wins**, zero agent deaths, all rounds ended by opponent death. The recommended axe profile is not unbeatable: `duel_axe_mirror` (both use axes) was 2/3, `duel_shield` (both sword + shield) was 1/3, `duel_axe_crit` (critical jumps) was 0/3, and `duel_axe_no_strafe` was 2/3. The lower-profile reports are in [`pvp-dev-axe-mirror-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-mirror-v0.6.0.json), [`pvp-dev-shield-v0.6.0.json`](../benchmarks/results/pvp-dev-shield-v0.6.0.json), [`pvp-dev-axe-crit-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-crit-v0.6.0.json), and [`pvp-dev-axe-nostrafe-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-nostrafe-v0.6.0.json).
 
 Blocking observation was checked live: after the opponent held a shield, the agent's state reported the `minecraft:player` entity with `blocking: true` and `using_item: true`. The first shield-between-attacks attempt lost because the raised shield suppressed the agent's own clicks; lowering it for one tick before clicking fixed the sequence, after which the axe and basic suites passed 5/5 each.
+
+### v0.6.1 golden apple healing
+
+`CombatFollower` now has an opt-in `healBelow` threshold. It auto-finds a golden apple in the observed hotbar, selects it, backs away with `use` held for `healDurationMs`, then returns to the previous slot and resumes combat. The new scenario `duel_axe_heal` gives both players three golden apples and healing below 8 health in addition to the axe/shield mirror profile. Final v0.6.1 result: **1/3 agent wins**, 13.56–46.72 s, report [`pvp-final-axe-heal-v0.6.1.json`](../benchmarks/results/pvp-final-axe-heal-v0.6.1.json); the earlier v0.6.0 development run was 2/3, [`pvp-dev-axe-heal-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-heal-v0.6.0.json). Combined 3/6, the same rough rate as the no-heal axe mirror: healing is a capability, not a measured advantage against an equally equipped opponent. A sprint-pressure experiment was worse (1/3) and was discarded. A v0.6.1 recommended-axe regression smoke still passed 1/1.
 
 `--human-opponent` was smoke-tested with an idle second client (agent won; [`pvp-human-mode-smoke-v0.6.0.json`](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)). **A real human duel has not been played yet.** The scripted-opponent results above are not a human baseline.
 
@@ -138,4 +142,4 @@ The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
-- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0, v0.4.0, v0.5.0 or v0.6.0.
+- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0, v0.4.0, v0.5.0, v0.6.0 or v0.6.1.

@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.6 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and a first two-client PvP layer and benchmark. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
+PlayerBody v0.6.1 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and a first two-client PvP layer and benchmark. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -63,12 +63,12 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 - Latency injection and tick-boundary tests; measure control under 50–200 ms delay.
 - Observation compression and rate limits for 20 Hz use.
 
-## M3.5 — Player-vs-player (v0.6.0)
+## M3.5 — Player-vs-player (v0.6.0; healing in v0.6.1)
 
 - Done: `targetPlayers`, living-entity `blocking`/`using_item`, `shieldBetweenAttacks` with a one-tick shield release before attacking, strafing collision flips.
 - Done: `benchmarks/pvp.ts` with two real clients, RCON arena/loadout setup, scripted sparring and `--human-opponent`.
 - Results: final `duel_axe` 5/5 and `duel_basic` 5/5 vs scripted opponents; axe mirror 2/3, sword shield mirror 1/3. The recommended profile is not unbeatable and a real human match has not been played.
-- Next: first human match, golden apples/healing, potions, bows, sprint-reset combos, weapon switching and team fights. See [pvp.md](pvp.md).
+- Done in v0.6.1: optional golden-apple healing (1/3 final, 2/3 dev; 3/6 combined, not a measured advantage). Next: first human match, potions, bows, sprint-reset combos, weapon switching and team fights. See [pvp.md](pvp.md).
 
 ## M4 — Long-horizon play
 
@@ -96,5 +96,6 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 - [x] Creeper/enderman handling, shields and critical-hit jumping (v0.5).
 - [x] Player targeting, shield-between-attacks timing and two-client PvP benchmark (v0.6; 10/10 vs scripted, human match pending).
 - [ ] First human PvP match and human baseline.
-- [ ] Potions/healing, bow/ranged weapons, open-terrain kiting, packet loss and boss fights.
+- [x] Optional golden-apple healing for PvP (v0.6.1; 3/6 across final+dev healing axe mirrors).
+- [ ] Potions, bow/ranged weapons, open-terrain kiting, packet loss and boss fights.
 - [ ] Portability notes for Minecraft versions after 26.4.1.

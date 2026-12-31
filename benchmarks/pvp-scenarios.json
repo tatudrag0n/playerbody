@@ -9,7 +9,8 @@
       "helmet": "minecraft:iron_helmet",
       "chest": "minecraft:iron_chestplate",
       "legs": "minecraft:iron_leggings",
-      "feet": "minecraft:iron_boots"
+      "feet": "minecraft:iron_boots",
+      "goldenApples": 0
     }
   },
   "scenarios": [
@@ -142,6 +143,39 @@
       },
       "opponentLoadout": {
         "mainhand": "minecraft:iron_axe"
+      }
+    },
+    {
+      "id": "duel_axe_heal",
+      "title": "Iron axe duel — both use golden apples",
+      "description": "Both players have three golden apples and heal below 8 health in addition to strafing, shields and axes.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "healBelow": 8,
+        "healDurationMs": 1800,
+        "healRetreat": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "healBelow": 8,
+        "healDurationMs": 1800,
+        "healRetreat": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe",
+        "goldenApples": 3
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe",
+        "goldenApples": 3
       }
     }
   ]

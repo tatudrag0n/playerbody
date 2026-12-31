@@ -13,7 +13,7 @@ const PVP_BENCHMARK_VERSION = '0.1.0';
 const POLL_INTERVAL_MS = 50;
 const RCON_ERROR = /^(Unknown or incomplete command|Incorrect argument|Expected |Invalid |Could not )/i;
 
-interface PvpLoadout { mainhand: string; offhand: string; armor: string; helmet: string; chest: string; legs: string; feet: string }
+interface PvpLoadout { mainhand: string; offhand: string; armor: string; helmet: string; chest: string; legs: string; feet: string; goldenApples: number }
 interface PvpScenario { id: string; title: string; description?: string; agent: Partial<CombatFollowerOptions>; opponent: Partial<CombatFollowerOptions>; agentLoadout?: Partial<PvpLoadout>; opponentLoadout?: Partial<PvpLoadout> }
 interface PvpScenarioFile { version: number; defaults: { timeoutMs: number; loadout: PvpLoadout }; scenarios: PvpScenario[] }
 interface CliOptions {
@@ -133,6 +133,7 @@ async function setupRound(rcon: RconClient, agentName: string, opponentName: str
       `item replace entity ${p.name} armor.chest with ${loadout.chest}`,
       `item replace entity ${p.name} armor.legs with ${loadout.legs}`,
       `item replace entity ${p.name} armor.feet with ${loadout.feet}`,
+      ...(loadout.goldenApples > 0 ? [`item replace entity ${p.name} hotbar.2 with minecraft:golden_apple ${loadout.goldenApples}`] : []),
       `scoreboard players set ${p.name} pbpvp_deaths 0`,
     ]) await rconCommand(rcon, c);
   }
