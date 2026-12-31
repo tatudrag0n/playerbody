@@ -1,0 +1,97 @@
+{
+  "benchmark": "Playerbody Combat Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2026-12-31T08:40:31.142Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "file_version": 1,
+  "latency_ms": 100,
+  "arena": {
+    "forceload": [
+      -16,
+      -16,
+      47,
+      63
+    ],
+    "playerStart": [
+      10.5,
+      201,
+      -5.5,
+      0,
+      0
+    ]
+  },
+  "defaults": {
+    "timeoutMs": 60000,
+    "maxTimeMs": 30000,
+    "follower": {
+      "turnRateDegPerSec": 1080,
+      "alignmentToleranceDeg": 8,
+      "pitchToleranceDeg": 10,
+      "attackRange": 3,
+      "approachDistance": 2.4,
+      "sprintDistance": 4.5,
+      "retreatDistance": 1.25,
+      "leaseMs": 250
+    }
+  },
+  "summary": {
+    "total": 1,
+    "passed": 1
+  },
+  "results": [
+    {
+      "id": "zombie_1v1",
+      "title": "Zombie 1v1 (iron gear)",
+      "run": 1,
+      "passed": true,
+      "reason": "victory",
+      "checks": {
+        "victory": true,
+        "survived": true,
+        "within_time_target": true,
+        "lease_continuous": true,
+        "no_large_position_steps": true,
+        "no_superhuman_speed": true
+      },
+      "metrics": {
+        "time_ms": 5904,
+        "game_ticks": 118,
+        "path_length_m": 16.609482386070415,
+        "max_speed_mps": 6.043148285888374,
+        "max_step_per_tick": 0.28061676874301966,
+        "lease_gap_samples": 0,
+        "state_samples": 30,
+        "input_count": 29,
+        "attack_clicks": 4,
+        "target_switches": 0,
+        "health_lost": 5.519999,
+        "min_health": 14.480001,
+        "final_health": 14.480001,
+        "deaths": 0,
+        "mobs_total": 1
+      },
+      "start": {
+        "x": 10.5,
+        "y": 201,
+        "z": -5.5,
+        "yaw": 0,
+        "tick": 8262
+      },
+      "end": {
+        "x": 10.354536477569823,
+        "y": 201.58268889801937,
+        "z": 3.665346767606005,
+        "yaw": -6.2497077,
+        "tick": 8380
+      },
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ]
+    }
+  ]
+}

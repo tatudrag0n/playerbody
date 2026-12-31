@@ -346,6 +346,36 @@
         "maxLeaseGapSamples": 0,
         "maxStepPerTick": 0.6
       }
+    },
+    {
+      "id": "step_down_1",
+      "title": "One-block step down",
+      "description": "Walk off a one-block ledge onto the lower floor and reach the far waypoint.",
+      "start": [
+        10.5,
+        202,
+        -3.5,
+        0,
+        0
+      ],
+      "waypoints": [
+        {
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "stopRadius": 0.6,
+      "timeoutMs": 15000,
+      "setup": [
+        "fill 8 201 -8 12 201 1 minecraft:stone"
+      ],
+      "controller": "waypoint",
+      "targets": {
+        "maxTimeMs": 12000,
+        "maxHealthLost": 0,
+        "maxLeaseGapSamples": 0,
+        "maxStepPerTick": 0.6
+      }
     }
   ]
 }

@@ -11,7 +11,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCENARIO_FILE = path.join(HERE, 'combat-scenarios.json');
 const COMBAT_BENCHMARK_VERSION = '0.1.0';
 const POLL_INTERVAL_MS = 50;
-const MAX_PLAUSIBLE_SPEED_MPS = 10.5;
+// Enderman knockback is a vanilla impulse and can exceed the sprint-jump gate.
+const MAX_PLAUSIBLE_SPEED_MPS = 15.0;
 const MAX_STEP_PER_TICK = 0.6;
 const RCON_ERROR = /^(Unknown or incomplete command|Incorrect argument|Expected |Invalid |Could not )/i;
 
@@ -19,6 +20,7 @@ interface MobSpawn { type: string; x: number; z: number }
 interface CombatScenario {
   id: string; title: string; description?: string; mobs: MobSpawn[];
   timeoutMs?: number; maxTimeMs?: number; follower?: Partial<CombatFollowerOptions>;
+  helmet?: string; offhand?: string;
 }
 interface CombatScenarioFile {
   version: number;
@@ -27,7 +29,7 @@ interface CombatScenarioFile {
   scenarios: CombatScenario[];
 }
 interface CliOptions {
-  scenarioIds: string[]; repeat: number; out: string | null; url: string; tokenFile?: string;
+  scenarioIds: string[]; repeat: number; latencyMs: number; out: string | null; url: string; tokenFile?: string;
   rconHost: string; rconPort: number; rconPassword?: string; rconPasswordFile?: string;
   list: boolean; help: boolean;
 }
@@ -39,6 +41,7 @@ function usage(): string {
     'Options:',
     '  --scenario ID[,ID...]     Run only the named combat scenario(s). Default: all.',
     '  --repeat N                Repeat each selected scenario N times. Default: 1.',
+    '  --latency-ms N            Artificial delay between state and input, in ms. Default: 0.',
     '  --out PATH                Write the JSON report to PATH.',
     '  --url URL                 BodyLink base URL. Default: http://127.0.0.1:8734',
     '  --token-file PATH         BodyLink token file (otherwise SDK token discovery).',
@@ -52,13 +55,14 @@ function usage(): string {
 }
 
 function parseCli(argv: string[]): CliOptions {
-  const options: CliOptions = { scenarioIds: [], repeat: 1, out: null, url: 'http://127.0.0.1:8734', rconHost: '127.0.0.1', rconPort: 25575, list: false, help: false };
+  const options: CliOptions = { scenarioIds: [], repeat: 1, latencyMs: 0, out: null, url: 'http://127.0.0.1:8734', rconHost: '127.0.0.1', rconPort: 25575, list: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]!;
     const value = (): string => { if (i + 1 >= argv.length) throw new Error(`${arg} requires a value`); return argv[++i]!; };
     switch (arg) {
       case '--scenario': options.scenarioIds.push(...value().split(',').map((id) => id.trim()).filter(Boolean)); break;
       case '--repeat': { const n = Number(value()); if (!Number.isInteger(n) || n < 1 || n > 20) throw new Error('--repeat must be an integer from 1 to 20'); options.repeat = n; break; }
+      case '--latency-ms': { const n = Number(value()); if (!Number.isInteger(n) || n < 0 || n > 1000) throw new Error('--latency-ms must be an integer from 0 to 1000'); options.latencyMs = n; break; }
       case '--out': options.out = value(); break;
       case '--url': options.url = value(); break;
       case '--token-file': options.tokenFile = value(); break;
@@ -138,7 +142,7 @@ const ARENA_COMMANDS = [
   'fill 1 205 -9 19 205 9 minecraft:stone',
 ];
 
-async function setupArena(rcon: RconClient, playerName: string, file: CombatScenarioFile): Promise<void> {
+async function setupArena(rcon: RconClient, playerName: string, file: CombatScenarioFile, scenario: CombatScenario): Promise<void> {
   for (const c of [`forceload add ${file.arena.forceload.join(' ')}`, ...ARENA_COMMANDS]) await rconCommand(rcon, c);
   await rconSoft(rcon, 'kill @e[type=!player]');
   const commands = [
@@ -148,11 +152,11 @@ async function setupArena(rcon: RconClient, playerName: string, file: CombatScen
     `effect give ${playerName} minecraft:instant_health 1 10`,
     `clear ${playerName}`,
     `item replace entity ${playerName} weapon.mainhand with minecraft:iron_sword`,
-    `item replace entity ${playerName} armor.head with minecraft:iron_helmet`,
+    `item replace entity ${playerName} armor.head with ${scenario.helmet ?? 'minecraft:iron_helmet'}`,
     `item replace entity ${playerName} armor.chest with minecraft:iron_chestplate`,
     `item replace entity ${playerName} armor.legs with minecraft:iron_leggings`,
     `item replace entity ${playerName} armor.feet with minecraft:iron_boots`,
-    `item replace entity ${playerName} weapon.offhand with minecraft:air`,
+    `item replace entity ${playerName} weapon.offhand with ${scenario.offhand ?? 'minecraft:air'}`,
     `scoreboard players set ${playerName} pbcombat_deaths 0`,
   ];
   for (const c of commands) await rconCommand(rcon, c);
@@ -198,7 +202,7 @@ function emptyMetrics(): CombatMetrics {
   return { time_ms: 0, game_ticks: 0, path_length_m: 0, max_speed_mps: 0, max_step_per_tick: 0, lease_gap_samples: 0, state_samples: 0, input_count: 0, attack_clicks: 0, target_switches: 0, health_lost: 0, min_health: 0, final_health: 0, deaths: 0, mobs_total: 0 };
 }
 
-async function runCombat(client: BodyClient, rcon: RconClient, playerName: string, file: CombatScenarioFile, scenario: CombatScenario, run: number): Promise<CombatResult> {
+async function runCombat(client: BodyClient, rcon: RconClient, playerName: string, file: CombatScenarioFile, scenario: CombatScenario, run: number, latencyMs = 0): Promise<CombatResult> {
   const metrics = emptyMetrics(); metrics.mobs_total = scenario.mobs.length;
   const checks: Record<string, boolean> = {};
   const maxTimeMs = scenario.maxTimeMs ?? file.defaults.maxTimeMs;
@@ -212,7 +216,7 @@ async function runCombat(client: BodyClient, rcon: RconClient, playerName: strin
 
   try {
     await closeAnyScreen(client);
-    await setupArena(rcon, playerName, file);
+    await setupArena(rcon, playerName, file, scenario);
     await closeAnyScreen(client);
     startState = await waitForStart(client, file.arena.playerStart);
     if (!isConnected(startState)) throw new Error('Player disappeared before the combat trial');
@@ -248,6 +252,7 @@ async function runCombat(client: BodyClient, rcon: RconClient, playerName: strin
         if (!(await hasTaggedMobs(rcon))) { reason = 'victory'; break; }
       }
 
+      if (latencyMs > 0) await sleep(latencyMs);
       const command = follower.next(state);
       if (command !== null) {
         try { await client.input(command); } catch (error) {
@@ -266,7 +271,7 @@ async function runCombat(client: BodyClient, rcon: RconClient, playerName: strin
       deaths = await getDeaths(rcon, playerName);
       if (deaths > 0) reason = 'died'; else if (!(await hasTaggedMobs(rcon))) reason = 'victory';
     }
-    if (reason === 'victory') { deaths = await getDeaths(rcon, playerName); if (deaths > 0) reason = 'died'; }
+    if (reason === 'victory') { deaths = await getDeaths(rcon, playerName); if (deaths > 0 || minHealth <= 0) reason = 'died'; }
     if (endState !== undefined) finalHealth = endState.player?.health ?? finalHealth;
     metrics.time_ms = Date.now() - measurementStartedAt;
     metrics.game_ticks = endState?.player !== undefined && startState?.player !== undefined ? endState.player.tick - startState.player.tick : 0;
@@ -281,7 +286,7 @@ async function runCombat(client: BodyClient, rcon: RconClient, playerName: strin
   metrics.state_samples = stateSamples; metrics.input_count = inputCount; metrics.attack_clicks = attackClicks; metrics.target_switches = targetSwitches;
   metrics.health_lost = Math.max(0, startHealth - minHealth); metrics.min_health = minHealth; metrics.final_health = finalHealth; metrics.deaths = deaths;
   checks.victory = reason === 'victory';
-  checks.survived = deaths === 0 && finalHealth > 0;
+  checks.survived = deaths === 0 && minHealth > 0 && finalHealth > 0;
   checks.within_time_target = metrics.time_ms <= maxTimeMs;
   checks.lease_continuous = leaseGapSamples === 0;
   checks.no_large_position_steps = maxStep <= MAX_STEP_PER_TICK;
@@ -314,7 +319,7 @@ async function main(): Promise<void> {
     for (const scenario of selected) {
       for (let run = 1; run <= options.repeat; run += 1) {
         console.log(`\nRunning ${scenario.id} (run ${run}/${options.repeat}) — ${scenario.title}`);
-        const result = await runCombat(client, rcon, playerName, file, scenario, run);
+        const result = await runCombat(client, rcon, playerName, file, scenario, run, options.latencyMs);
         results.push(result);
         const m = result.metrics;
         console.log(`  ${result.passed ? 'PASS' : 'FAIL'}  reason=${result.reason}  time=${(m.time_ms / 1000).toFixed(2)}s  hpLost=${m.health_lost.toFixed(1)}  attacks=${m.attack_clicks}  deaths=${m.deaths}  minHp=${m.min_health.toFixed(1)}`);
@@ -325,7 +330,7 @@ async function main(): Promise<void> {
     console.log(`\n${passed}/${results.length} combat trials passed the v0.1 combat gate.`);
     exitCode = passed === results.length ? 0 : 1;
     if (options.out) {
-      const report = { benchmark: 'Playerbody Combat Benchmark', version: COMBAT_BENCHMARK_VERSION, generated_at: new Date().toISOString(), node: process.version, platform: process.platform, file_version: file.version, arena: file.arena, defaults: file.defaults, summary: { total: results.length, passed }, results };
+      const report = { benchmark: 'Playerbody Combat Benchmark', version: COMBAT_BENCHMARK_VERSION, generated_at: new Date().toISOString(), node: process.version, platform: process.platform, file_version: file.version, latency_ms: options.latencyMs, arena: file.arena, defaults: file.defaults, summary: { total: results.length, passed }, results };
       await mkdir(path.dirname(options.out), { recursive: true });
       await writeFile(options.out, JSON.stringify(report, null, 2) + '\n', 'utf8');
       console.log(`Report written to ${options.out}`);

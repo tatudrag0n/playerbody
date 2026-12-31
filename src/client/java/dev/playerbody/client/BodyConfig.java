@@ -11,7 +11,7 @@ import java.util.HexFormat;
 import java.util.Properties;
 
 /** User-editable settings loaded from config/playerbody.properties. */
-public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVertical,
+public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVertical, int senseFov,
                          int entityRadius, int maxEntities, String token) {
     private static final String DEFAULTS = String.join("\n",
             "# PlayerBody BodyLink v0. Restart Minecraft after editing.",
@@ -21,6 +21,8 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
             "# Nearby-block scan box, in blocks.",
             "sense_radius=5",
             "sense_vertical=4",
+            "# Horizontal+vertical view cone in degrees. 360 disables FOV filtering.",
+            "sense_fov=360",
             "# Nearby entities and a cap on how many are reported.",
             "entity_radius=16",
             "max_entities=24",
@@ -42,10 +44,11 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
         int port = readInt(properties, "port", 8734, 1024, 65535);
         int senseRadius = readInt(properties, "sense_radius", 5, 1, 8);
         int senseVertical = readInt(properties, "sense_vertical", 4, 1, 8);
+        int senseFov = readInt(properties, "sense_fov", 360, 30, 360);
         int entityRadius = readInt(properties, "entity_radius", 16, 0, 32);
         int maxEntities = readInt(properties, "max_entities", 24, 0, 64);
         String token = loadOrCreateToken(configDir.resolve("playerbody.token"));
-        return new BodyConfig(enabled, port, senseRadius, senseVertical, entityRadius, maxEntities, token);
+        return new BodyConfig(enabled, port, senseRadius, senseVertical, senseFov, entityRadius, maxEntities, token);
     }
 
     private static boolean readBoolean(Properties properties, String key, boolean fallback) throws IOException {

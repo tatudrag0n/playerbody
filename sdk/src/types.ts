@@ -103,6 +103,9 @@ export interface SenseEntity {
   hostile?: boolean;
   /** Blocks per second, from the previous completed tick's displacement (teleport-sized moves become zero). */
   velocity?: Vec3;
+  /** Creeper-only: 0..1 fuse swelling progress and whether it was ignited by a flint and steel. */
+  swelling?: number;
+  ignited?: boolean;
 }
 
 export interface Senses {

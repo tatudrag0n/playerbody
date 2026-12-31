@@ -158,6 +158,84 @@
           "minecraft:spider"
         ]
       }
+    },
+    {
+      "id": "creeper_1v1",
+      "title": "Creeper 1v1 (iron gear)",
+      "description": "One creeper; avoid the blast.",
+      "mobs": [
+        {
+          "type": "minecraft:creeper",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000
+    },
+    {
+      "id": "witch_1v1",
+      "title": "Witch 1v1 (iron gear)",
+      "description": "One witch; it throws potions and heals itself.",
+      "mobs": [
+        {
+          "type": "minecraft:witch",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000
+    },
+    {
+      "id": "skeleton_shield_1v1",
+      "title": "Skeleton 1v1 with shield (iron gear)",
+      "description": "Use an off-hand shield while closing on the skeleton.",
+      "mobs": [
+        {
+          "type": "minecraft:skeleton",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000,
+      "offhand": "minecraft:shield",
+      "follower": {
+        "shield": true
+      }
+    },
+    {
+      "id": "enderman_pumpkin_1v1",
+      "title": "Enderman 1v1 with carved pumpkin",
+      "description": "A carved pumpkin prevents eye-contact anger; test melee against an enderman.",
+      "mobs": [
+        {
+          "type": "minecraft:enderman",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 30000,
+      "timeoutMs": 40000,
+      "helmet": "minecraft:carved_pumpkin"
+    },
+    {
+      "id": "zombie_critical_1v1",
+      "title": "Zombie 1v1 with critical jumps",
+      "description": "Jump before attacking to land critical hits while falling.",
+      "mobs": [
+        {
+          "type": "minecraft:zombie",
+          "x": 10.5,
+          "z": 5.5
+        }
+      ],
+      "maxTimeMs": 20000,
+      "timeoutMs": 30000,
+      "follower": {
+        "criticalHits": true
+      }
     }
   ]
 }

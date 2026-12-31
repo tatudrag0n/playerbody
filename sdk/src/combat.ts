@@ -56,6 +56,16 @@ export interface CombatFollowerOptions {
   strafe?: boolean;
   /** How long to hold each strafe direction. Default 600. */
   strafeIntervalMs?: number;
+  /** Jump before attacking so melee hits are critical while falling. Default false. */
+  criticalHits?: boolean;
+  /** Hold use to raise an off-hand shield while closing distance. Default false. */
+  shield?: boolean;
+  /** Retreat from a swelling creeper before its fuse completes. Default true. */
+  creeperEvasion?: boolean;
+  /** Creeper swelling value at which to start retreating. Default 0.25. */
+  creeperRetreatSwelling?: number;
+  /** Horizontal distance to reach before approaching a creeper again. Default 6.5. */
+  creeperSafeDistance?: number;
 }
 
 const DEFAULTS = {
@@ -70,6 +80,11 @@ const DEFAULTS = {
   attackCooldownThreshold: 0.95,
   strafe: false,
   strafeIntervalMs: 600,
+  criticalHits: false,
+  shield: false,
+  creeperEvasion: true,
+  creeperRetreatSwelling: 0.25,
+  creeperSafeDistance: 6.5,
 } as const;
 
 function finite(name: string, value: number): number {
@@ -92,9 +107,10 @@ function positive(name: string, value: number): number {
 /**
  * A pure melee combat policy driven only by the player-centric observation.
  * It selects one visible hostile, turns toward its hitbox, closes to melee range,
- * and holds attack while the crosshair hit result is on that entity. It never
- * uses hidden entity data: hostility and hitbox dimensions are client-visible
- * fields of the same senses.entities list.
+ * and clicks attack only when the crosshair hit result is on that entity and the
+ * vanilla cooldown is ready. It never uses hidden entity data: hostility, hitbox
+ * dimensions, observed velocity and creeper swelling are client-visible fields of
+ * the same senses.entities list.
  */
 export class CombatFollower {
   readonly #targetTypes: ReadonlySet<string> | undefined;
@@ -113,10 +129,16 @@ export class CombatFollower {
   readonly #maxDtMs: number;
   readonly #strafe: boolean;
   readonly #strafeIntervalMs: number;
+  readonly #criticalHits: boolean;
+  readonly #shield: boolean;
+  readonly #creeperEvasion: boolean;
+  readonly #creeperRetreatSwelling: number;
+  readonly #creeperSafeDistance: number;
   #seq: number;
   #lastNowMs: number | undefined;
   #targetId: string | number | null = null;
   #attackHeld = false;
+  #retreatingFromCreeper = false;
 
   constructor(options: CombatFollowerOptions = {}) {
     this.#targetTypes = options.targetTypes === undefined ? undefined : new Set(options.targetTypes);
@@ -156,6 +178,15 @@ export class CombatFollower {
     this.#maxDtMs = positive('maxDtMs', options.maxDtMs ?? DEFAULT_MAX_DT_MS);
     this.#strafe = options.strafe ?? DEFAULTS.strafe;
     this.#strafeIntervalMs = positive('strafeIntervalMs', options.strafeIntervalMs ?? DEFAULTS.strafeIntervalMs);
+    this.#criticalHits = options.criticalHits ?? DEFAULTS.criticalHits;
+    this.#shield = options.shield ?? DEFAULTS.shield;
+    this.#creeperEvasion = options.creeperEvasion ?? DEFAULTS.creeperEvasion;
+    const creeperSwelling = options.creeperRetreatSwelling ?? DEFAULTS.creeperRetreatSwelling;
+    if (!Number.isFinite(creeperSwelling) || creeperSwelling < 0 || creeperSwelling > 1) {
+      throw new RangeError('creeperRetreatSwelling must be between 0 and 1');
+    }
+    this.#creeperRetreatSwelling = creeperSwelling;
+    this.#creeperSafeDistance = nonNegative('creeperSafeDistance', options.creeperSafeDistance ?? DEFAULTS.creeperSafeDistance);
   }
 
   /** Sequence number of the last command produced. */
@@ -211,6 +242,26 @@ export class CombatFollower {
     return (entity.height ?? 1.8) * 0.55;
   }
 
+  #shouldRetreatFromCreeper(target: SenseEntity, horizontalDistance: number): boolean {
+    if (!this.#creeperEvasion) return false;
+    const isCreeper = target.type === 'minecraft:creeper' || target.swelling !== undefined;
+    if (!isCreeper) {
+      this.#retreatingFromCreeper = false;
+      return false;
+    }
+    if (!this.#retreatingFromCreeper && (target.swelling ?? 0) >= this.#creeperRetreatSwelling) {
+      this.#retreatingFromCreeper = true;
+    }
+    if (this.#retreatingFromCreeper) {
+      if ((target.swelling ?? 0) <= 0.01 && horizontalDistance >= this.#creeperSafeDistance) {
+        this.#retreatingFromCreeper = false;
+        return false;
+      }
+      return true;
+    }
+    return false;
+  }
+
   #advanceClock(nowMs: number): number {
     let dtMs: number;
     if (this.#lastNowMs === undefined) {
@@ -242,6 +293,19 @@ export class CombatFollower {
     let look = { yaw: player.yaw, pitch: player.pitch };
 
     if (target !== null) {
+      const creeperDx = target.x - player.position.x;
+      const creeperDz = target.z - player.position.z;
+      const creeperHorizontal = Math.hypot(creeperDx, creeperDz);
+      if (this.#shouldRetreatFromCreeper(target, creeperHorizontal)) {
+        const awayYaw = creeperHorizontal > 1e-9 ? yawToTarget(-creeperDx, -creeperDz) : player.yaw;
+        const maxTurn = this.#turnRateDegPerSec * (dtMs / 1000);
+        const yaw = normalizeYaw(player.yaw + Math.max(-maxTurn, Math.min(maxTurn, shortestYawDelta(awayYaw - player.yaw))));
+        look = { yaw, pitch: player.pitch };
+        keys.forward = true;
+        keys.sprint = true;
+        if (player.horizontal_collision) keys.left = true;
+        this.#attackHeld = false;
+      } else {
       const aimY = target.y + this.#aimHeight(target);
       const dx = target.x - player.position.x;
       const dz = target.z - player.position.z;
@@ -267,6 +331,8 @@ export class CombatFollower {
         }
       }
 
+      if (this.#shield && distance > this.#attackRange) keys.use = true;
+
       if (this.#strafe && distance <= this.#attackRange && (keys.forward || (!keys.back))) {
         const phase = Math.floor(state.now_ms / this.#strafeIntervalMs) % 2;
         if (phase === 0) keys.left = true; else keys.right = true;
@@ -278,13 +344,18 @@ export class CombatFollower {
         | undefined;
       const crosshairOnTarget = looking?.kind === 'entity' && looking.id === target.id;
       const strength = player.attack_strength ?? 1;
-      const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned;
+      if (this.#criticalHits && player.on_ground && crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned && strength >= this.#attackCooldownThreshold) {
+        keys.jump = true;
+      }
+      const criticalReady = !this.#criticalHits || (!player.on_ground && player.velocity.y < 0);
+      const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned && criticalReady;
       if (canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold) {
         keys.attack = true;
         this.#attackHeld = true;
       } else {
         keys.attack = false;
         this.#attackHeld = false;
+      }
       }
     }
 

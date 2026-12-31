@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.4 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a melee mob combat controller, and movement/combat benchmarks. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
+PlayerBody v0.5 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and movement/combat benchmarks. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -43,14 +43,16 @@ Goal: let an agent act on the world through the same key/mouse-level surface as 
 - Benchmarks: target acquisition, breaking time vs vanilla, placing a short bridge, eating under pressure, simple crafting via the player UI.
 - Keep each action player-legal and bounded; no server-side `/give` shortcuts. RCON in tests is setup only.
 
-## M2.5 — Melee mob combat (done for v0.4)
+## M2.5 — Melee mob combat (v0.4 core; breadth added in v0.5)
 
 **v0.4 status (2026-12-31):** Added client-visible entity hitbox dimensions, Enemy status and observed velocity to `senses.entities`. Added `CombatFollower`, which selects a hostile target, aims at the hitbox, closes to melee range, keeps spacing, and pulses one-tick attack clicks only at full vanilla cooldown. Added Combat Benchmark v0.1 with seven scenarios: zombie, husk, spider and skeleton 1v1, zombie+spider and zombie+skeleton 2v1, and a zombie+skeleton+spider 3v1, using normal AI, normal difficulty, iron sword and full iron armor in a closed arena.
 
-The final v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats) with zero deaths, zero lease gaps and all safety checks true. The three-mob horde took 7.92–9.52 s, dealt 4.44–8.16 damage and left 11.84 health. The first prototype held attack instead of clicking at cooldown and lost its zombie duel; the fix is documented in [validation.md](validation.md).
+The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototype held attack instead of clicking at cooldown and lost its zombie duel; the fix is documented in [validation.md](validation.md).
+
+**v0.5.0 breadth:** added creeper swelling-based hit-and-run, carved-pumpkin enderman handling (plain enderman teleports out of the floating arena), off-hand shield use, witch fights, critical-hit jumping, a 100 ms latency option, configurable FOV cone filtering, and a one-block step-down movement scenario. The final v0.5.0 combat suite covers 12 scenarios × 3 repeats; see [combat.md](combat.md) and [validation.md](validation.md) for the final report.
 
 - Done: target selection and priority, bounded yaw/pitch aim, approach/sprint/retreat, click-gated attacks at full cooldown, closed-arena combat benchmark, victory/death measurement, entity hitbox senses.
-- Next: creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, open-terrain kiting, latency/packet loss, boss fights and PvP.
+- Done in v0.5: creeper blast evasion, carved-pumpkin enderman fights, shields, critical-hit jumping, witch fights, a 100 ms latency option. Next: potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet loss, boss fights and PvP.
 - Not validated: human combat baseline, multiple difficulties, enchanted gear, dynamic terrain, or combat against players.
 
 ## M3 — Perception, memory and latency
@@ -78,11 +80,12 @@ The final v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats) with zero de
 
 - [x] Gap-jump controller and L4/L5 scenarios (v0.3; fixed gaps, mixed course, seeded held-out).
 - [ ] 1×1-pillar and variable-height parkour, plus shorter-run-up speed control.
-- [ ] FOV filtering for senses.
+- [x] Optional FOV cone filtering for senses (v0.5; `sense_fov`, default 360°).
 - [ ] Real keyboard takeover test after lease expiry.
 - [ ] Human baseline protocol and first recordings.
 - [ ] Inventory-screen/GUI action API and crafting/container benchmarks.
 - [ ] Automated interaction benchmark and human baselines for breaking/placement times.
 - [x] Melee combat controller and Combat Benchmark v0.1 (v0.4; 21/21 final trials).
-- [ ] Creeper/enderman handling, shields, ranged weapons, boss fights and PvP.
+- [x] Creeper/enderman handling, shields and critical-hit jumping (v0.5).
+- [ ] Potions/healing, bow/ranged weapons, open-terrain kiting, packet loss, boss fights and PvP.
 - [ ] Portability notes for Minecraft versions after 26.4.1.

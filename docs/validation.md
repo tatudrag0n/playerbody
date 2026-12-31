@@ -1,6 +1,6 @@
-# Validation notes — v0.4.0 (2026-12-31)
+# Validation notes — v0.5.0 (2026-12-31)
 
-This page records what was actually executed for the v0.4 developer preview, on which software, and what the evidence does not cover. v0.4 adds melee mob combat (`CombatFollower` and Combat Benchmark v0.1) on top of the v0.3 parkour movement and v0.2 interaction body. The v0.3 parkour evidence and earlier v0.2 interaction checks are retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
+This page records what was actually executed for the v0.5 developer preview, on which software, and what the evidence does not cover. v0.5 adds combat breadth (creeper evasion, carved-pumpkin enderman, shield, witch, critical hits), an artificial latency option, optional FOV filtering and a one-block step-down scenario, on top of v0.4 melee combat, v0.3 parkour and v0.2 interaction. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -17,7 +17,7 @@ This page records what was actually executed for the v0.4 developer preview, on 
 | Server | Vanilla 26.4.1 jar, local `127.0.0.1:25565`, offline mode, flat test world, RCON on loopback |
 | Client | Fabric development client via Loom, quick-play to the local server (`-Pplayerbody.quickPlay=127.0.0.1:25565`) |
 
-The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.4.0 client reported `version:"0.4.0"` from `/v0/health` after the final rebuild and restart.
+The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.5.0 client reported `version:"0.5.0"` from `/v0/health` after the final rebuild and restart.
 
 ## Automated checks
 
@@ -27,12 +27,30 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 56/56 passed |
+| `npm --prefix sdk test` | 59/59 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
 
-SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. In v0.5 they add creeper swelling retreat, shield raise/release, critical-hit jump gating, and related option tests. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+
+## Live v0.5.0 combat, perception and traversal validation
+
+Final v0.5.0 reports:
+
+| Suite | Result | Report |
+| --- | ---: | --- |
+| Combat (12 scenarios × 3 repeats) | **36/36** | [`combat-final-v0.5.0.json`](../benchmarks/results/combat-final-v0.5.0.json) |
+| Fixed movement (8 prior scenarios + step-down) | **9/9** | [`m1-fixed-all-v0.5.0-final.json`](../benchmarks/results/m1-fixed-all-v0.5.0-final.json) |
+| 100 ms latency zombie trial | 1/1 | [`combat-dev-latency100.json`](../benchmarks/results/combat-dev-latency100.json) |
+
+Across the 36 combat trials: zero deaths, zero lease gaps, all safety checks true, max speed 11.28 m/s (vanilla knockback), max step 0.564 blocks/tick, lowest observed health 11.32. Creeper hit-and-run won 3/3 in 10.73–11.26 s with no damage; carved-pumpkin enderman won 3/3 with 4.34–8.68 damage; shield skeleton, witch and critical-hit zombie also won 3/3. The combat speed gate is 15.0 m/s (the previous 10.5 gate falsely rejected an Enderman knockback sample of 11.13 m/s); the per-tick displacement gate remains 0.6.
+
+Live FOV check: with `sense_fov=180`, horizontal view in the arena returned 30 blocks and the maximum 3D angle from the look vector was 90°; with the default 360° the same view returned the full block set. The config was restored to 360° before the final runs. The initial FOV90 trial returned zero blocks because the 90° 3D cone excluded the nearby floor blocks and farther floor blocks were occluded; this is expected geometry, not a sensor failure.
+
+The artificial latency check slept 100 ms between state and input for `zombie_1v1`: victory in 5.90 s, 5.5 damage, 4 attack clicks. This is a single scenario, not a packet-loss study. A plain enderman (without a carved pumpkin) teleported out of the floating arena and timed out; `enderman_pumpkin_1v1` is the validated enderman case.
+
+The v0.5 fixed movement run adds `step_down_1`: start at `y=202` on a raised platform, walk off the one-block ledge, reach the lower-floor waypoint at `y=201` in 2.88 s with no damage, zero lease gaps and all checks true. The v0.3 held-out parkour evidence below remains the latest held-out set.
 
 ## Live v0.4.0 combat validation
 
@@ -80,7 +98,7 @@ Other development iterations included tuning platform run-up length (platforms a
 
 ## Earlier v0.2.0 interaction evidence (unchanged code path)
 
-These checks were recorded on the v0.2.0 build with scripted BodyLink calls. The interaction source is unchanged in v0.3.0/v0.4.0; it was not re-run in this validation cycle. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
+These checks were recorded on the v0.2.0 build with scripted BodyLink calls. The interaction source is unchanged in v0.3.0/v0.4.0/v0.5.0; it was not re-run in this validation cycle. Raw summary: [`benchmarks/results/interaction-live-checks-2026-12-31.json`](../benchmarks/results/interaction-live-checks-2026-12-31.json).
 
 | Interaction | Observed |
 | --- | --- |
@@ -101,8 +119,8 @@ The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0
 - No 1×1-pillar precision, variable-height parkour, step-downs, water, ladders, slabs/stairs, dynamic obstacles, latency, packet-loss or long-horizon movement tests (v0.3 parkour only).
 - The seeded generator uses 3- or 5-wide landings with 5–7-block run-ups; shorter landings and jump timing under more severe scheduler jitter remain future work.
 - No inventory-screen widgets, crafting, container transfers, chat, sleeping, trading or portals. Opening a container screen and closing it was validated; editing inside the screen was not.
-- Combat was validated only for the seven listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI). Creeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, open-terrain kiting, latency/packet loss, bosses and PvP were not validated.
+- Combat was validated for the 12 listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI), including creeper hit-and-run, carved-pumpkin enderman, shield, witch and critical-hit mode. Potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, bosses, PvP and human baselines were not validated.
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
-- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0 or v0.4.0.
+- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0, v0.4.0 or v0.5.0.

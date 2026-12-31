@@ -28,6 +28,7 @@ Parkour scenarios use `ParkourFollower`, which wraps `WaypointFollower` and scan
 | `gap_jump_2` | Cross a 2-block hole in the floor. | Reach `(10.5, 14.5)` grounded at `y=201`. |
 | `gap_jump_3` | Cross a 3-block hole in the floor. | Reach `(10.5, 14.5)` grounded at `y=201`. |
 | `parkour_mixed_1` | Five floating platforms with alternating diagonal and straight gaps (2.0–2.6 blocks along the path); four waypoints. | Reach all four waypoints grounded at `y=201`, ending on the last platform. |
+| `step_down_1` | Start on a one-block-high platform and walk off its edge onto the lower floor. | Reach the far waypoint on the lower floor; `min_y` may drop by at most 1.0. |
 | `heldout_<seed>` | Seeded floating-platform course (3–4 gaps; see above). | Reach every waypoint grounded at `y=201`. |
 
 ### Metrics
@@ -64,6 +65,24 @@ A scenario passes only if all of the following hold:
 - no other check in the scenario fails.
 
 The time targets are **provisional engineering gates**, not human baselines: 12 s flat sprint, 35 s slalom, 12 s step-up, 8 s turnaround, 12 s for each fixed gap, 20 s for the mixed course, and 30 s for seeded courses. They should be tightened or replaced after human and multi-seed data exist.
+
+## Results — v0.5.0 (2026-12-31)
+
+Final v0.5.0 fixed run: **9/9 scenarios passed** (the eight v0.3 scenarios plus `step_down_1`). Raw report: [`benchmarks/results/m1-fixed-all-v0.5.0-final.json`](../benchmarks/results/m1-fixed-all-v0.5.0-final.json). The v0.3 held-out results below remain the latest held-out parkour evidence; v0.5 changed only additive entity/FOV observations and added a step-down scenario.
+
+| Scenario | Result | Time | Avg speed | Max speed | Path | Path efficiency | Settled |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `flat_sprint_48` | PASS | 9.22 s | 5.22 m/s (0.930×) | 5.61 m/s | 48.11 m | 0.998 | 0.13 m |
+| `slalom_6` | PASS | 28.77 s | 4.19 m/s (0.747×) | 5.61 m/s | 120.56 m | 0.946 | 0.15 m |
+| `step_up_plateau` | PASS | 4.91 s | 3.73 m/s (0.665×) | 5.61 m/s | 18.32 m | 0.928 | 0.20 m |
+| `turn_around_8` | PASS | 3.54 s | 2.97 m/s (0.530×) | 5.61 m/s | 10.53 m | 0.854 | 0.33 m |
+| `gap_jump_1` | PASS | 4.25 s | 4.37 m/s (0.779×) | 9.61 m/s | 18.55 m | 0.970 | 0.39 m |
+| `gap_jump_2` | PASS | 4.35 s | 4.37 m/s (0.779×) | 9.61 m/s | 19.01 m | 0.947 | 0.33 m |
+| `gap_jump_3` | PASS | 4.01 s | 4.59 m/s (0.818×) | 9.61 m/s | 18.41 m | 0.978 | 0.02 m |
+| `parkour_mixed_1` | PASS | 5.41 s | 5.38 m/s (0.958×) | 9.61 m/s | 29.08 m | 1.018 | 0.64 m |
+| `step_down_1` | PASS | 2.88 s | 3.45 m/s (0.614×) | 5.61 m/s | 9.91 m | 0.908 | 0.10 m |
+
+Across all nine: zero lease gaps, zero health lost, `stayed_on_course=true`, max step 0.481 blocks/tick, max speed 9.612 m/s. `step_down_1` used the waypoint controller: it walked off the one-block ledge, landed on the lower floor (`min_y` 201 from a start at `y=202`), and reached the waypoint in 2.88 s with no damage.
 
 ## Results — v0.3.0 (2026-12-31)
 

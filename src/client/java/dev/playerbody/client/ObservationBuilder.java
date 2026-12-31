@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -202,6 +203,9 @@ public final class ObservationBuilder {
                         continue;
                     }
                     Vec3 target = new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                    if (!withinFov(player, target)) {
+                        continue;
+                    }
                     BlockHitResult hit = level.clip(new ClipContext(eye, target,
                             ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
                     if (hit.getType() != HitResult.Type.MISS && !hit.getBlockPos().equals(pos)) {
@@ -239,6 +243,9 @@ public final class ObservationBuilder {
             if (included >= config.maxEntities()) {
                 break;
             }
+            if (!withinFov(player, entity.getEyePosition())) {
+                continue;
+            }
             BlockHitResult hit = level.clip(new ClipContext(eye, entity.getEyePosition(),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             if (hit.getType() != HitResult.Type.MISS) {
@@ -261,10 +268,28 @@ public final class ObservationBuilder {
             Vec3 knownSpeed = entity.getKnownSpeed();
             boolean teleportSized = knownSpeed.horizontalDistance() > 2.0 || Math.abs(knownSpeed.y) > 6.0;
             json.add("velocity", vec(teleportSized ? Vec3.ZERO : knownSpeed.scale(20.0)));
+            if (entity instanceof Creeper creeper) {
+                json.addProperty("swelling", creeper.getSwelling(1.0F));
+                json.addProperty("ignited", creeper.isIgnited());
+            }
             result.add(json);
             included++;
         }
         return result;
+    }
+
+    /** Client-visible view cone. 360 degrees keeps the original full-sphere senses. */
+    private boolean withinFov(LocalPlayer player, Vec3 target) {
+        int fov = config.senseFov();
+        if (fov >= 360) {
+            return true;
+        }
+        Vec3 direction = target.subtract(player.getEyePosition());
+        if (direction.lengthSqr() < 1e-8) {
+            return true;
+        }
+        double cosine = player.getLookAngle().dot(direction) / direction.length();
+        return cosine >= Math.cos(Math.toRadians(fov / 2.0)) - 1e-9;
     }
 
     private JsonElement lookingAt() {

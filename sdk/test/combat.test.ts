@@ -100,3 +100,47 @@ test('sends one attack click only when cooldown is full, then releases it', () =
   assert.ok(second);
   assert.equal(second.keys.attack, true, 'a new click is allowed after the cooldown reset');
 });
+
+test('retreats away from a swelling creeper before its fuse completes', () => {
+  const f = new CombatFollower({ alignmentToleranceDeg: 20, pitchToleranceDeg: 30 });
+  const creeper = hostile(9, 0, 3, { type: 'minecraft:creeper', height: 1.7, swelling: 0.5 });
+  const state = makeState({ yaw: 180 }, { now_ms: 1000, senses: { dimension: 'minecraft:overworld', game_time: 0, origin: { x: 0, y: 64, z: 0 }, blocks: [], entities: [creeper], looking_at: { kind: 'entity', id: 9 } } });
+  const command = f.next(state);
+  assert.ok(command);
+  assert.equal(command.keys.forward, true);
+  assert.equal(command.keys.sprint, true);
+  assert.equal(command.keys.attack, false, 'do not hit a swelling creeper');
+  assert.ok(Math.abs(command.look.yaw) > 90, 'facing away from the creeper');
+});
+
+test('raises an off-hand shield while closing distance and releases it in melee range', () => {
+  const f = new CombatFollower({ shield: true, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  const far = hostile(8, 0, 5, { type: 'minecraft:skeleton' });
+  const approaching = f.next(stateWith([far], { now_ms: 1000, pitch: 10 }));
+  assert.ok(approaching);
+  assert.equal(approaching.keys.use, true);
+  assert.equal(approaching.keys.forward, true);
+  const near = hostile(8, 0, 2.5, { type: 'minecraft:skeleton' });
+  const melee = f.next(stateWith([near], { now_ms: 1050, pitch: 14, looking_at: { kind: 'entity', id: 8 } }));
+  assert.ok(melee);
+  assert.equal(melee.keys.use, false);
+  assert.equal(melee.keys.attack, true);
+});
+
+test('jumps before attacking in critical-hit mode and only attacks while falling', () => {
+  const f = new CombatFollower({ criticalHits: true, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  const target = hostile(7, 0, 2.5);
+  const looking = { kind: 'entity', id: 7 };
+  const ground = f.next(stateWith([target], { now_ms: 1000, looking_at: looking, pitch: 14, attack_strength: 0.96 }));
+  assert.ok(ground);
+  assert.equal(ground.keys.jump, true);
+  assert.equal(ground.keys.attack, false, 'do not attack before leaving the ground');
+  const rising = makeState({ on_ground: false, velocity: { x: 0, y: 0.2, z: 0 }, pitch: 14 }, { now_ms: 1050, senses: { dimension: 'minecraft:overworld', game_time: 0, origin: { x: 0, y: 64, z: 0 }, blocks: [], entities: [target], looking_at: looking } });
+  const risingCommand = f.next(rising);
+  assert.ok(risingCommand);
+  assert.equal(risingCommand.keys.attack, false, 'rising is not a critical hit');
+  const falling = makeState({ on_ground: false, velocity: { x: 0, y: -0.2, z: 0 }, pitch: 14 }, { now_ms: 1100, senses: { dimension: 'minecraft:overworld', game_time: 0, origin: { x: 0, y: 64, z: 0 }, blocks: [], entities: [target], looking_at: looking } });
+  const fallingCommand = f.next(falling);
+  assert.ok(fallingCommand);
+  assert.equal(fallingCommand.keys.attack, true);
+});
