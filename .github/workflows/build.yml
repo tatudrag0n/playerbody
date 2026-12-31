@@ -50,3 +50,5 @@ jobs:
         run: node benchmarks/run.ts --list
       - name: Smoke-check combat benchmark CLI
         run: node benchmarks/combat.ts --list
+      - name: Smoke-check PvP benchmark CLI
+        run: node benchmarks/pvp.ts --list
