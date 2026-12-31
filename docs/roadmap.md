@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.5 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and movement/combat benchmarks. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
+PlayerBody v0.6 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and a first two-client PvP layer and benchmark. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 
@@ -52,7 +52,7 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 **v0.5.0 breadth:** added creeper swelling-based hit-and-run, carved-pumpkin enderman handling (plain enderman teleports out of the floating arena), off-hand shield use, witch fights, critical-hit jumping, a 100 ms latency option, configurable FOV cone filtering, and a one-block step-down movement scenario. The final v0.5.0 combat suite covers 12 scenarios × 3 repeats; see [combat.md](combat.md) and [validation.md](validation.md) for the final report.
 
 - Done: target selection and priority, bounded yaw/pitch aim, approach/sprint/retreat, click-gated attacks at full cooldown, closed-arena combat benchmark, victory/death measurement, entity hitbox senses.
-- Done in v0.5: creeper blast evasion, carved-pumpkin enderman fights, shields, critical-hit jumping, witch fights, a 100 ms latency option. Next: potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet loss, boss fights and PvP.
+- Done in v0.5: creeper blast evasion, carved-pumpkin enderman fights, shields, critical-hit jumping, witch fights, a 100 ms latency option. Next: potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet loss and boss fights.
 - Not validated: human combat baseline, multiple difficulties, enchanted gear, dynamic terrain, or combat against players.
 
 ## M3 — Perception, memory and latency
@@ -62,6 +62,13 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 - Optional first-person image stream for vision models; structured senses remain available.
 - Latency injection and tick-boundary tests; measure control under 50–200 ms delay.
 - Observation compression and rate limits for 20 Hz use.
+
+## M3.5 — Player-vs-player (v0.6.0)
+
+- Done: `targetPlayers`, living-entity `blocking`/`using_item`, `shieldBetweenAttacks` with a one-tick shield release before attacking, strafing collision flips.
+- Done: `benchmarks/pvp.ts` with two real clients, RCON arena/loadout setup, scripted sparring and `--human-opponent`.
+- Results: final `duel_axe` 5/5 and `duel_basic` 5/5 vs scripted opponents; axe mirror 2/3, sword shield mirror 1/3. The recommended profile is not unbeatable and a real human match has not been played.
+- Next: first human match, golden apples/healing, potions, bows, sprint-reset combos, weapon switching and team fights. See [pvp.md](pvp.md).
 
 ## M4 — Long-horizon play
 
@@ -87,5 +94,7 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 - [ ] Automated interaction benchmark and human baselines for breaking/placement times.
 - [x] Melee combat controller and Combat Benchmark v0.1 (v0.4; 21/21 final trials).
 - [x] Creeper/enderman handling, shields and critical-hit jumping (v0.5).
-- [ ] Potions/healing, bow/ranged weapons, open-terrain kiting, packet loss, boss fights and PvP.
+- [x] Player targeting, shield-between-attacks timing and two-client PvP benchmark (v0.6; 10/10 vs scripted, human match pending).
+- [ ] First human PvP match and human baseline.
+- [ ] Potions/healing, bow/ranged weapons, open-terrain kiting, packet loss and boss fights.
 - [ ] Portability notes for Minecraft versions after 26.4.1.

@@ -1,6 +1,6 @@
 # BodyLink v0 protocol
 
-BodyLink v0 is the local wire contract between a PlayerBody Fabric client mod and an agent-side client. It is an HTTP/1.1 JSON API bound to **127.0.0.1** only. The current implementation reports `protocol: 0` and mod version `0.5.0`. The v0.2.0 release added additive interaction fields; v0.3.0 added parkour controllers and benchmark tooling in the SDK; v0.4.0 added entity hitbox/hostility/velocity fields; v0.5.0 adds creeper fuse swelling/ignited fields and the optional `sense_fov` cone. The endpoints and existing field meanings are unchanged.
+BodyLink v0 is the local wire contract between a PlayerBody Fabric client mod and an agent-side client. It is an HTTP/1.1 JSON API bound to **127.0.0.1** only. The current implementation reports `protocol: 0` and mod version `0.6.0`. The v0.2.0 release added additive interaction fields; v0.3.0 added parkour controllers and benchmark tooling in the SDK; v0.4.0 added entity hitbox/hostility/velocity fields; v0.5.0 added creeper fuse swelling/ignited fields and the optional `sense_fov` cone; v0.6.0 adds living-entity `blocking`/`using_item` fields for PvP. The endpoints and existing field meanings are unchanged.
 
 ## Endpoints
 
@@ -28,7 +28,7 @@ A missing or wrong token returns `401` with `WWW-Authenticate: Bearer` and error
 ## GET /v0/health
 
 ```json
-{ "ok": true, "name": "playerbody", "version": "0.5.0", "protocol": 0 }
+{ "ok": true, "name": "playerbody", "version": "0.6.0", "protocol": 0 }
 ```
 
 ## GET /v0/state
@@ -150,8 +150,8 @@ While `screen_open` is true, agent movement, look, hotbar selection, attack and 
 - `dimension` — resource id of the client level's dimension.
 - `game_time` — client level clock value (`getOverworldClockTime()`), not necessarily world age.
 - `origin` — the player's block position.
-- `blocks` — non-air blocks inside the configured scan box (`sense_radius` horizontally, `sense_vertical` vertically; defaults 5 and 4, both 1–8; `sense_fov` is an optional 30–360° view cone, default 360 = off). Each entry is `{x,y,z,id,solid,liquid}`. `solid` means a non-empty collision shape. A block is included only if a ray from the player's eye to the block centre either misses or first hits that same block; a wall therefore hides blocks behind it. The scan is not FOV-limited. Unloaded/air positions are omitted.
-- `entities` — alive, non-invisible entities other than the player, within `entity_radius` blocks, with an unobstructed client raycast from eye to eye. Sorted by distance and capped at `max_entities`. Each entry is `{id, type, x, y, z, distance, yaw, pitch, width, height, eye_height, hostile, velocity}`. `width`/`height`/`eye_height` are the client-visible hitbox dimensions, `hostile` is true for Minecraft's Enemy category, and `velocity` is the previous completed tick's displacement ×20 (teleport-sized displacement is reported as zero). No health, equipment, or inventory is included.
+- `blocks` — non-air blocks inside the configured scan box (`sense_radius` horizontally, `sense_vertical` vertically; defaults 5 and 4, both 1–8; `sense_fov` is an optional 30–360° view cone, default 360 = off). Each entry is `{x,y,z,id,solid,liquid}`. `solid` means a non-empty collision shape. A block is included only if a ray from the player's eye to the block centre either misses or first hits that same block; a wall therefore hides blocks behind it. The optional `sense_fov` cone filters both blocks and entities; default 360° is off. Unloaded/air positions are omitted.
+- `entities` — alive, non-invisible entities other than the player, within `entity_radius` blocks, with an unobstructed client raycast from eye to eye. Sorted by distance and capped at `max_entities`. Each entry is `{id, type, x, y, z, distance, yaw, pitch, width, height, eye_height, hostile, velocity}`. `width`/`height`/`eye_height` are the client-visible hitbox dimensions, `hostile` is true for Minecraft's Enemy category, and `velocity` is the previous completed tick's displacement ×20 (teleport-sized displacement is reported as zero). Optional fields: `swelling` and `ignited` for creepers; `blocking` and `using_item` for living entities (v0.6.0; other players included). No health, equipment, or inventory is included.
 - `looking_at` — the client's current hit result: `null`, `{kind:"block", x, y, z, face}` or `{kind:"entity", id}`. The crosshair target is refreshed on the client tick, including when the window is not rendering at full rate.
 
 The observation is built on the Minecraft client thread; the HTTP handler waits for it (2 s timeout). No server query is issued. The scan is short-range and intentionally bounded, but the client is still authoritative for its own view of the world.
@@ -222,7 +222,7 @@ Validation is strict: unknown keys in the root, `keys`, or `look` objects are re
 
 ## Versioning and compatibility
 
-The `/v0/` prefix and numeric `protocol` field are the compatibility boundary. Additive JSON fields are allowed within v0; clients should ignore fields they do not know. Removing or changing the meaning of a field requires a new protocol version. v0.2.0 adds `attack`, `use`, `select_slot`, `close_screen`, `screen_open`, `screen_type`, `hotbar`, `off_hand`, `attack_strength`, `using_item`, and `breaking`; an older client that sends only the seven movement keys still works (missing `attack`/`use` mean false). v0.3.0 adds no BodyLink fields; it changes the default sense box to `sense_radius=5`, `sense_vertical=4` and adds `ParkourFollower` and seeded courses. v0.4.0 adds `width`, `height`, `eye_height`, `hostile`, and `velocity` to each `senses.entities` entry and adds `CombatFollower` in the SDK. v0.5.0 adds optional creeper-only `swelling` and `ignited` entity fields and a `sense_fov` config cone (30–360°, default 360 = off). The current Java mod targets Minecraft 26.4.1 specifically; the wire protocol is independent of the Minecraft version.
+The `/v0/` prefix and numeric `protocol` field are the compatibility boundary. Additive JSON fields are allowed within v0; clients should ignore fields they do not know. Removing or changing the meaning of a field requires a new protocol version. v0.2.0 adds `attack`, `use`, `select_slot`, `close_screen`, `screen_open`, `screen_type`, `hotbar`, `off_hand`, `attack_strength`, `using_item`, and `breaking`; an older client that sends only the seven movement keys still works (missing `attack`/`use` mean false). v0.3.0 adds no BodyLink fields; it changes the default sense box to `sense_radius=5`, `sense_vertical=4` and adds `ParkourFollower` and seeded courses. v0.4.0 adds `width`, `height`, `eye_height`, `hostile`, and `velocity` to each `senses.entities` entry and adds `CombatFollower` in the SDK. v0.5.0 adds optional creeper-only `swelling` and `ignited` entity fields and a `sense_fov` config cone (30–360°, default 360 = off). v0.6.0 adds optional `blocking` and `using_item` fields for living entities. The current Java mod targets Minecraft 26.4.1 specifically; the wire protocol is independent of the Minecraft version.
 
 ## Transport examples
 

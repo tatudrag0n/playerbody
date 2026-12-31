@@ -50,3 +50,7 @@ testserver/
 benchmarks/results/smoke-*.json
 *.secret
 rcon-password*.txt
+
+# second PvP dev client game directory
+run-pvp2/
+logs/

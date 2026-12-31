@@ -2,7 +2,7 @@
 
 This benchmark asks a narrow question: **can the body and a simple controller move through basic spaces using only player-legal actions, and how close is the result to vanilla movement limits?** It is a regression gate, not a claim that PlayerBody already moves like a person. v0.2 adds gap awareness, sprint-jump landings, a fixed mixed platform course and deterministic seeded held-out courses on top of the v0.1 flat/turn/step suite.
 
-Definitions and fixed scenario parameters are machine-readable in [`benchmarks/scenarios.json`](../benchmarks/scenarios.json); the seeded course generator is [`benchmarks/parkour-courses.ts`](../benchmarks/parkour-courses.ts). Raw results are in [`benchmarks/results/`](../benchmarks/results/). The separate melee-mob suite is documented in [combat.md](combat.md).
+Definitions and fixed scenario parameters are machine-readable in [`benchmarks/scenarios.json`](../benchmarks/scenarios.json); the seeded course generator is [`benchmarks/parkour-courses.ts`](../benchmarks/parkour-courses.ts). Raw results are in [`benchmarks/results/`](../benchmarks/results/). The separate melee-mob suite is documented in [combat.md](combat.md); the two-client player-vs-player suite is in [pvp.md](pvp.md).
 
 ## What is measured
 

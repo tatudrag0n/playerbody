@@ -1,0 +1,188 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2026-12-31T09:25:10.075Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_axe",
+  "human_opponent": false,
+  "agentName": "Player53",
+  "opponentName": "PvPOpponent",
+  "summary": {
+    "total": 5,
+    "agentWins": 5,
+    "opponentWins": 0
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 12469,
+      "agent": {
+        "health": 17.880001,
+        "minHealth": 16.880001,
+        "healthLost": 3.119999,
+        "deaths": 0,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 13.001046015050285,
+        "maxSpeed": 4.124258303842604,
+        "maxStep": 0.19518264001769622,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 2.453332,
+        "minHealth": 2.453332,
+        "healthLost": 17.546668,
+        "deaths": 1,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 16.25051691127331,
+        "maxSpeed": 8.04618964048507,
+        "maxStep": 0.3827097447036497,
+        "leaseGaps": 0
+      },
+      "agentName": "Player53",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": false
+    },
+    {
+      "round": 2,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 16840,
+      "agent": {
+        "health": 4.4000015,
+        "minHealth": 4.4000015,
+        "healthLost": 15.5999985,
+        "deaths": 0,
+        "attacks": 6,
+        "targetSwitches": 0,
+        "pathLength": 20.094026240162567,
+        "maxSpeed": 7.632560132342761,
+        "maxStep": 0.380234609633536,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 6,
+        "targetSwitches": 0,
+        "pathLength": 20.396688248893312,
+        "maxSpeed": 8.04965152259251,
+        "maxStep": 0.4024825761296255,
+        "leaseGaps": 0
+      },
+      "agentName": "Player53",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": false
+    },
+    {
+      "round": 3,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 14476,
+      "agent": {
+        "health": 10.640001,
+        "minHealth": 10.640001,
+        "healthLost": 9.359999,
+        "deaths": 0,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 16.73909453748392,
+        "maxSpeed": 8.051568270738594,
+        "maxStep": 0.38038676096977125,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 6,
+        "targetSwitches": 0,
+        "pathLength": 17.316355293434622,
+        "maxSpeed": 7.607136003914684,
+        "maxStep": 0.38110352971918665,
+        "leaseGaps": 0
+      },
+      "agentName": "Player53",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": false
+    },
+    {
+      "round": 4,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 13601,
+      "agent": {
+        "health": 13.760001,
+        "minHealth": 13.760001,
+        "healthLost": 6.239998999999999,
+        "deaths": 0,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 14.780735788272143,
+        "maxSpeed": 7.684773014621028,
+        "maxStep": 0.3802434177109065,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 16.701395837965748,
+        "maxSpeed": 8.039537041922665,
+        "maxStep": 0.40197685209613326,
+        "leaseGaps": 0
+      },
+      "agentName": "Player53",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": false
+    },
+    {
+      "round": 5,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 16707,
+      "agent": {
+        "health": 4.4000015,
+        "minHealth": 4.4000015,
+        "healthLost": 15.5999985,
+        "deaths": 0,
+        "attacks": 7,
+        "targetSwitches": 0,
+        "pathLength": 19.604764911460894,
+        "maxSpeed": 7.631557832875302,
+        "maxStep": 0.3815778916437651,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 6,
+        "targetSwitches": 0,
+        "pathLength": 19.73067117487478,
+        "maxSpeed": 8.023846958373426,
+        "maxStep": 0.3816366650033664,
+        "leaseGaps": 0
+      },
+      "agentName": "Player53",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": false
+    }
+  ]
+}

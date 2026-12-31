@@ -1,6 +1,6 @@
-# Validation notes — v0.5.0 (2026-12-31)
+# Validation notes — v0.6.0 (2026-12-31)
 
-This page records what was actually executed for the v0.5 developer preview, on which software, and what the evidence does not cover. v0.5 adds combat breadth (creeper evasion, carved-pumpkin enderman, shield, witch, critical hits), an artificial latency option, optional FOV filtering and a one-block step-down scenario, on top of v0.4 melee combat, v0.3 parkour and v0.2 interaction. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
+This page records what was actually executed for the v0.6 developer preview, on which software, and what the evidence does not cover. v0.6 adds player-target PvP, a two-client PvP benchmark, `blocking`/`using_item` entity observation, and shield-between-attacks timing, on top of v0.5 combat breadth, FOV, v0.4 melee combat, v0.3 parkour and v0.2 interaction. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -17,7 +17,7 @@ This page records what was actually executed for the v0.5 developer preview, on 
 | Server | Vanilla 26.4.1 jar, local `127.0.0.1:25565`, offline mode, flat test world, RCON on loopback |
 | Client | Fabric development client via Loom, quick-play to the local server (`-Pplayerbody.quickPlay=127.0.0.1:25565`) |
 
-The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.5.0 client reported `version:"0.5.0"` from `/v0/health` after the final rebuild and restart.
+The test server and its RCON password are local test artifacts and are not committed. A server-side world/arena setup is not part of the distributed mod. The v0.6.0 clients reported `version:"0.6.0"` from `/v0/health` after the final rebuild and restart.
 
 ## Automated checks
 
@@ -27,12 +27,27 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 59/59 passed |
+| `npm --prefix sdk test` | 61/61 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
 
-SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. In v0.5 they add creeper swelling retreat, shield raise/release, critical-hit jump gating, and related option tests. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+SDK tests use synthetic observations and a local fake HTTP server. In v0.3 they additionally cover `ParkourFollower` gap scans (1/2/3-block gaps, missing landing, speed threshold, measurement tolerance), grounded target-height arrival, airborne momentum preservation, jump precedence over final-target braking, and the midair no-braking rule. In v0.4 they add `CombatFollower` target selection/priority, bounded aiming, approach/retreat movement, click-only attacks gated by the crosshair and `attack_strength`, and neutral behaviour without hostiles. In v0.5 they add creeper swelling retreat, shield raise/release, critical-hit jump gating, and related option tests. In v0.6 they add player targeting (`targetPlayers`) and the one-tick shield-lower-before-attack sequence. The Java test counts are unchanged from v0.2 because the Java interaction API was not changed; entity observation fields were added additively.
+
+## Live v0.6.0 PvP validation
+
+Two Minecraft 26.4.1 clients (`Player53` on BodyLink port 8734 and `PvPOpponent` on port 8735) joined the same local server. Both reported `version:"0.6.0"`. The PvP runner built a 27×27 arena, gave both players full iron armor, a shield and the scenario weapon, and ran scripted duels at 20 Hz. Reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe-v0.6.0.json), [`pvp-final-basic-v0.6.0.json`](../benchmarks/results/pvp-final-basic-v0.6.0.json).
+
+| Final v0.6.0 PvP suite | Rounds | Agent wins | Agent deaths | Time | Agent health left |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `duel_axe` — agent iron axe + shield vs iron sword + shield, both strafe and shield between attacks | 5 | **5** | 0 | 12.47–16.84 s | 4.4–17.9 (avg 10.2) |
+| `duel_basic` — agent sword + shield vs baseline opponent | 5 | **5** | 0 | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
+
+Across the two final suites: **10/10 agent wins**, zero agent deaths, all rounds ended by opponent death. The recommended axe profile is not unbeatable: `duel_axe_mirror` (both use axes) was 2/3, `duel_shield` (both sword + shield) was 1/3, `duel_axe_crit` (critical jumps) was 0/3, and `duel_axe_no_strafe` was 2/3. The lower-profile reports are in [`pvp-dev-axe-mirror-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-mirror-v0.6.0.json), [`pvp-dev-shield-v0.6.0.json`](../benchmarks/results/pvp-dev-shield-v0.6.0.json), [`pvp-dev-axe-crit-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-crit-v0.6.0.json), and [`pvp-dev-axe-nostrafe-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-nostrafe-v0.6.0.json).
+
+Blocking observation was checked live: after the opponent held a shield, the agent's state reported the `minecraft:player` entity with `blocking: true` and `using_item: true`. The first shield-between-attacks attempt lost because the raised shield suppressed the agent's own clicks; lowering it for one tick before clicking fixed the sequence, after which the axe and basic suites passed 5/5 each.
+
+`--human-opponent` was smoke-tested with an idle second client (agent won; [`pvp-human-mode-smoke-v0.6.0.json`](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)). **A real human duel has not been played yet.** The scripted-opponent results above are not a human baseline.
 
 ## Live v0.5.0 combat, perception and traversal validation
 
@@ -116,11 +131,11 @@ The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0
 ## What was not validated
 
 - No human baseline or inter-rater comparison.
-- No 1×1-pillar precision, variable-height parkour, step-downs, water, ladders, slabs/stairs, dynamic obstacles, latency, packet-loss or long-horizon movement tests (v0.3 parkour only).
+- No 1×1-pillar precision, variable-height parkour, water, ladders, slabs/stairs, dynamic obstacles, packet-loss or long-horizon movement tests (v0.3 parkour plus the v0.5 step-down only).
 - The seeded generator uses 3- or 5-wide landings with 5–7-block run-ups; shorter landings and jump timing under more severe scheduler jitter remain future work.
 - No inventory-screen widgets, crafting, container transfers, chat, sleeping, trading or portals. Opening a container screen and closing it was validated; editing inside the screen was not.
-- Combat was validated for the 12 listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI), including creeper hit-and-run, carved-pumpkin enderman, shield, witch and critical-hit mode. Potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, bosses, PvP and human baselines were not validated.
+- Combat was validated for the 12 listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI), including creeper hit-and-run, carved-pumpkin enderman, shield, witch and critical-hit mode. PvP was validated against scripted opponents only (v0.6); a human duel and human baseline remain untested. Potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing and bosses were not validated.
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
-- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0, v0.4.0 or v0.5.0.
+- The interaction checks were scripted HTTP calls, not a committed automated interaction benchmark; the raw summary is recorded above. They were not re-run on v0.3.0, v0.4.0, v0.5.0 or v0.6.0.

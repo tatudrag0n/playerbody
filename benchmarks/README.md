@@ -164,6 +164,34 @@ Before each trial the runner:
 
 The combat arena/loadout is fixed (normal difficulty, iron gear, closed flat room) with scenario-specific pumpkin or shield options. Creeper fuse evasion, carved-pumpkin enderman, shield, witch and critical-hit scenarios are included; potions, bow/ranged weapons, open-terrain kiting, packet loss, bosses and PvP are not tested. See [docs/combat.md](../docs/combat.md) for the full definitions and limitations.
 
+## PvP benchmark (v0.1, v0.6.0)
+
+`pvp.ts` runs a duel between two real Minecraft clients. The agent uses BodyLink on `127.0.0.1:8734`; the opponent uses a second BodyLink on `127.0.0.1:8735` with a different username. Both clients need the same mod build. The runner builds a 27×27 arena, teleports both players, equips both through RCON, and then drives one or both clients at 20 Hz. It never uses RCON to choose an action. Death is confirmed by player health and the `pbpvp_deaths` death-count scoreboard.
+
+```sh
+node benchmarks/pvp.ts --list
+node benchmarks/pvp.ts --scenario duel_axe --rounds 5 \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt \
+  --out benchmarks/results/pvp-final-axe.json
+
+# the second client is played by a person; only the agent is driven
+node benchmarks/pvp.ts --scenario duel_axe --rounds 1 --human-opponent \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt
+```
+
+Options: `--agent-url`, `--opponent-url`, `--token-file`, `--opponent-token-file`, `--scenario`, `--rounds` (1–20), `--human-opponent`, `--out`, the RCON options, `--list`, `--help`. Scenarios live in `pvp-scenarios.json`; `duel_axe` is the recommended profile (agent iron axe + shield vs iron sword + shield, both strafe and shield between attacks). `duel_basic` is the baseline-opponent check, and `duel_shield`, `duel_axe_mirror`, `duel_axe_crit` and `duel_axe_no_strafe` are comparison profiles.
+
+### Two-client setup used for validation
+
+1. Start the local test server and the first dev client on BodyLink port 8734 as usual.
+2. Make a second game directory, `run-pvp2/`, with `config/playerbody.properties` containing `enabled=true`, `port=8735`, the same sense settings as the first client, and a copy of the same token in `config/playerbody.token`. Copy `run/options.txt` (in particular `pauseOnLostFocus:false`) into it.
+3. Start a second Fabric dev client with the same build, `--gameDir run-pvp2`, `--username PvPOpponent` and a distinct UUID. During validation the second client was launched directly with the Loom client argfile and `net.fabricmc.devlaunchinjector.Main`, overriding `--gameDir`, `--username`, `--uuid` and keeping `--quickPlayMultiplayer 127.0.0.1:25565`; the first client was the normal `gradlew runClient -Pplayerbody.quickPlay=127.0.0.1:25565`. Both reported `version:"0.6.0"` from `/v0/health`.
+4. The runner closes both pause screens, builds the arena, and gives both players gear. The second client is then either driven by the same SDK or left to the human with `--human-opponent`.
+
+Final v0.6.0 reports: [`pvp-final-axe-v0.6.0.json`](results/pvp-final-axe-v0.6.0.json) (5/5) and [`pvp-final-basic-v0.6.0.json`](results/pvp-final-basic-v0.6.0.json) (5/5). The recommended axe profile is not unbeatable: the axe mirror was 2/3 and the sword shield mirror 1/3. See [docs/pvp.md](../docs/pvp.md) for rules and limits.
+
 ## Interaction checks
 
 The v0.2.0 interaction checks (hotbar selection, placement, breaking progress, item use, screen gating/close, lease expiry releasing attack) are recorded in [docs/validation.md](../docs/validation.md) with the summary in [`results/interaction-live-checks-2026-12-31.json`](results/interaction-live-checks-2026-12-31.json). They were scripted HTTP calls and are not yet a committed automated runner.

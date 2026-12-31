@@ -1,0 +1,66 @@
+# PlayerBody PvP duels (v0.6.0)
+
+`v0.6.0` adds a player-vs-player path: two real Minecraft clients, each with BodyLink, can fight each other while an SDK controller drives the agent. The same runner can leave the second client to a human (`--human-opponent`).
+
+## What is new
+
+- `CombatFollower({ targetPlayers: true })` treats other players as targets. Players are `minecraft:player` entities with `hostile: false`; without this option they remain ignored.
+- `senses.entities` now reports `blocking` and `using_item` for living entities, so the controller can see an opponent's raised shield or item use. This was checked live: the agent saw the opponent with `blocking: true, using_item: true` while the opponent held a shield.
+- `shieldBetweenAttacks: true` keeps an off-hand shield raised between attacks. The controller lowers it for one full tick before clicking: vanilla ignores entity attacks while a shield is still in use. Without that one-tick release the shield prevents the agent's own damage.
+- Strafing flips direction when the player reports `horizontal_collision`, which helps in the arena corners.
+- `benchmarks/pvp.ts` runs a two-client duel, sets up the arena and loadout through RCON, drives both clients for scripted sparring, or only the agent for `--human-opponent`.
+
+## Match rules used for validation
+
+- **Arena:** 27×27 stone floor at `y=200` (25×25 interior), walls through `y=204`, roof at `y=205`; built around `x=-3..23, z=-13..13`.
+- **Start:** agent `(10.5, 201, -6.5)` facing +Z; opponent `(10.5, 201, 6.5)` facing −Z. Distance 13 blocks.
+- **Settings:** normal difficulty, midnight, `pvp true`, no natural mob spawns, `keepInventory true`, `immediateRespawn true`.
+- **Default loadout:** full iron armor, shield in the off-hand. Main hand is an iron sword, except `duel_axe` where the agent gets an iron axe to break the opponent's shield. No golden apples, potions or bows.
+- **Round:** first player to die loses; the server `pbpvp_deaths` death-count scoreboard and player health confirm the result. The runner resets both players and gear for each round.
+
+## Scenarios and results
+
+Final v0.6.0 validation used two clients (`Player53` on port 8734 and `PvPOpponent` on port 8735), both reporting `version: "0.6.0"`. Reports are in [`benchmarks/results/`](../benchmarks/results/).
+
+| Scenario | Agent | Opponent | Result |
+| --- | --- | --- | ---: |
+| `duel_axe` **(recommended)** | iron axe + shield, strafes, shield between attacks | iron sword + shield, strafes, shield between attacks | **5/5 agent wins** |
+| `duel_basic` | iron sword + shield, strafes, shield between attacks | iron sword, approaches and attacks only | **5/5 agent wins** |
+| `duel_shield` | iron sword + shield, both shield/strafe | iron sword + shield, both shield/strafe | 1/3 agent wins |
+| `duel_axe_mirror` | iron axe + shield | iron axe + shield | 2/3 agent wins |
+| `duel_axe_crit` | axe profile + critical jumps | axe mirror profile | 0/3 agent wins |
+| `duel_axe_no_strafe` | axe profile without strafing | axe mirror profile | 2/3 agent wins |
+
+Final reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe-v0.6.0.json) and [`pvp-final-basic-v0.6.0.json`](../benchmarks/results/pvp-final-basic-v0.6.0.json).
+
+| Final run | Rounds | Agent wins | Agent deaths | Time | Agent health left |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `duel_axe` | 5 | **5** | 0 | 12.47–16.84 s | 4.4–17.9 (avg 10.2) |
+| `duel_basic` | 5 | **5** | 0 | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
+
+Across the two final suites the agent won **10/10** rounds and never died. The recommended axe profile is not unbeatable: in the axe mirror it won 2/3, the sword shield mirror 1/3, and adding critical jumps made it worse (0/3). The actual human match has not been played yet; `--human-opponent` was smoke-tested only with an idle second client ([report](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)).
+
+## Reproduce
+
+Start the Minecraft server and two dev clients. The first client uses BodyLink on `127.0.0.1:8734`; the second uses a separate game directory (`run-pvp2`) with `port=8735`, the same token, and a different username (`PvPOpponent`). Both need `pauseOnLostFocus:false`. See [benchmarks/README.md](../benchmarks/README.md) for the two-client launch details.
+
+```sh
+# scripted sparring: agent (8734) vs second client (8735)
+node benchmarks/pvp.ts --scenario duel_axe --rounds 5 \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt \
+  --out benchmarks/results/pvp-final-axe.json
+
+# human opponent: the agent is driven, PvPOpponent is left to a person
+node benchmarks/pvp.ts --scenario duel_axe --rounds 1 --human-opponent \
+  --token-file run/config/playerbody.token \
+  --rcon-password-file ./rcon-password.txt
+
+node benchmarks/pvp.ts --list
+```
+
+`--human-opponent` closes any screen, equips both clients, waits 2.5 s for the person to focus the `PvPOpponent` window, then starts the round. It does not send any input to the opponent client. Use the same keyboard/mouse controls as normal Minecraft. The runner stops both clients and reports the winner when a player dies or the timeout expires.
+
+## Limits
+
+PvP is a first developer-preview pass: the validated opponents are scripted, not a human baseline. Healing/golden apples, potions, bows and projectiles, sprint-reset combos, axe/sword weapon switching, elytra, tridents and team fights are not modeled. The arena is flat and enclosed and both sides use a fixed iron loadout. A real player can use any legal Minecraft tactic unless the match rules above are agreed beforehand.

@@ -4,7 +4,7 @@
 
 PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak, attack, use, and hotbar selection. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
 
-> **Status: v0.5.0 developer preview (Minecraft Java 26.4.1).** The body now includes **broader melee mob combat** — creeper fuse-evasion, carved-pumpkin enderman fights, off-hand shield use, critical-hit jumps, witch fights and a 100 ms latency option — plus optional FOV filtering and a one-block step-down scenario. Gap-aware parkour and the interaction layer remain included. It still is a foundation for player-level play, not a claim that the agent already plays like a person. See [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
+> **Status: v0.6.0 developer preview (Minecraft Java 26.4.1).** The body now includes **player-vs-player duels**: a two-client PvP benchmark, player targeting, opponent shield/item-use observation, and shield-between-attacks timing. The recommended iron axe profile beat scripted shield-strafing opponents 5/5; a real human duel is the next validation step. Broader mob combat, FOV, parkour and the interaction layer remain included. See [PvP rules](docs/pvp.md), [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
 
 ![PlayerBody icon](src/main/resources/assets/playerbody/icon.png)
 
@@ -15,14 +15,24 @@ PlayerBody is deliberately narrow and measurable.
 - **Native, not screen-scraping.** The Fabric client installs a `VirtualInput` into the local player. Vanilla `LocalPlayer` physics, collisions and the normal client→server packets do the rest. The server sees an ordinary player.
 - **Player-legal, not privileged.** The body never sets position, velocity, block state, game mode, or server-side state. `look` sets the player's yaw/pitch (the same result as moving the mouse); movement comes from the keyboard inputs.
 - **Interaction is vanilla interaction.** `attack` and `use` feed the same `KeyMapping` state and click events as a human mouse, so cooldowns, block breaking, placement, item use and release semantics stay vanilla. Hotbar selection uses the vanilla inventory slot; a screen is closed through the client UI.
-- **Senses are local and bounded.** Nearby blocks and entities are collected in the client and filtered by the client's own line-of-sight raycast (and an optional configurable FOV cone, default 360° = off). Entity entries include only client-visible hitbox dimensions, Enemy status and observed velocity — no health, equipment, or hidden entity list. No server query, ore map, or chest contents is exposed.
+- **Senses are local and bounded.** Nearby blocks and entities are collected in the client and filtered by the client's own line-of-sight raycast (and an optional configurable FOV cone, default 360° = off). Entity entries include only client-visible hitbox dimensions, Enemy status, observed velocity and (for living entities) shield/item-use flags — no health, equipment, or hidden entity list. No server query, ore map, or chest contents is exposed.
 - **Leased control.** Every input command expires. If an agent stalls or crashes, vanilla keyboard control returns automatically. There is also an explicit stop endpoint.
 - **A movement yardstick.** The included benchmark measures flat speed, slalom turning, a one-block step-up and step-down, a 180° turnaround, 1/2/3-block gap jumps, a mixed floating-platform course, and seeded held-out parkour layouts, with explicit anti-cheat-style sanity checks (speed and step size).
 - **A combat yardstick.** Combat Benchmark v0.1 fights normal-AI zombies, husks, spiders, skeletons, a creeper, a witch, a shield skeleton, a carved-pumpkin enderman, a critical-hit zombie, two-mob pairs and a three-mob horde in a closed arena with iron gear, measuring kills, damage taken, attack clicks and deaths.
+- **A PvP yardstick.** PvP Benchmark v0.1 connects two real Minecraft clients, equips them through RCON, and runs scripted or human duels in a closed iron arena, measuring wins, time, attacks and deaths. `--human-opponent` leaves the second client to a person.
 
 See [Prior art](docs/prior-art.md) for how this relates to Mineflayer, Baritone, MineBot, Minecraft Agent Body and other work. The combination of a small player-legal movement-and-interaction body, short leases, and reproducible movement and combat benchmarks is the intended contribution.
 
 ## Current evidence
+
+On 2026-12-31 the v0.6.0 build, using two real Minecraft clients, passed **10/10** scripted PvP rounds: 5/5 against a baseline opponent and 5/5 against a shield-strafing iron-sword opponent with the recommended iron-axe profile. The agent never died; the axe suite took 12.47–16.84 s with 4.4–17.9 health left. A same-weapon axe mirror was 2/3 and a sword-and-shield mirror 1/3, so the profile is not unbeatable. The real human match has not been played yet.
+
+| PvP final suite (v0.6.0) | Rounds | Agent wins | Time | Agent health left |
+| --- | ---: | ---: | ---: | ---: |
+| Iron axe + shield vs iron sword + shield, both shield/strafe (`duel_axe`) | 5 | **5** | 12.47–16.84 s | 4.4–17.9 (avg 10.2) |
+| Iron sword + shield vs baseline opponent (`duel_basic`) | 5 | **5** | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
+
+Raw reports: [final axe 5/5](benchmarks/results/pvp-final-axe-v0.6.0.json), [final basic 5/5](benchmarks/results/pvp-final-basic-v0.6.0.json), [axe mirror 2/3](benchmarks/results/pvp-dev-axe-mirror-v0.6.0.json), [sword shield mirror 1/3](benchmarks/results/pvp-dev-shield-v0.6.0.json). Rules, two-client setup and human-opponent instructions: [docs/pvp.md](docs/pvp.md).
 
 On 2026-12-31 the v0.5.0 build (Minecraft 26.4.1, vanilla 26.4.1 server, Fabric Loader 0.20.1) passed the fixed movement suite **9/9** (including the new one-block step-down), the combat suite **36/36** (12 scenarios × 3 repeats), and a 100 ms latency zombie trial. Every run had zero lease gaps and all safety checks true; movement had zero health lost and combat had zero deaths. Combat's lowest health was 11.32, max speed 11.28 m/s (vanilla knockback) and max step 0.564 blocks/tick. The v0.3 held-out parkour set remains 20/20.
 
@@ -71,7 +81,7 @@ Requirements: Minecraft **Java Edition 26.4.1**, Fabric Loader **0.20.1 or newer
 
    ```sh
    curl http://127.0.0.1:8734/v0/health
-   # {"ok":true,"name":"playerbody","version":"0.5.0","protocol":0}
+   # {"ok":true,"name":"playerbody","version":"0.6.0","protocol":0}
    curl -H "Authorization: Bearer $(cat ~/.minecraft/config/playerbody.token)" \
         http://127.0.0.1:8734/v0/state
    ```
@@ -174,10 +184,10 @@ See [docs/design.md](docs/design.md) for the principles, threading model, securi
 
 ## Scope and honest limitations
 
-v0.5 is a movement + interaction + melee-combat body, not a complete Minecraft agent.
+v0.6 is a movement + interaction + melee/PvP body, not a complete Minecraft agent.
 
-- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities (including hitbox, Enemy status, velocity and creeper swelling), optional FOV cone, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, `CombatFollower` (creeper evasion, shield, critical hits, target priority), seeded parkour courses, one-block step-down scenario, combat benchmark and movement benchmark runner.
-- **Not yet implemented:** potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, PvP, 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
+- Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities (including hitbox, Enemy status, velocity, creeper swelling, opponent shield/item use), optional FOV cone, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, `CombatFollower` (creeper evasion, shield, critical hits, target priority, player targeting), seeded parkour courses, one-block step-down scenario, combat benchmark, two-client PvP benchmark and movement benchmark runner.
+- **Not yet implemented:** potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, a validated human PvP baseline, 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
 - The controllers are a **flat-ground / one-block-step** `WaypointFollower`, a **same-level gap** `ParkourFollower`, and a **single-target melee** `CombatFollower`. None is a general navigator; the parkour generator uses 3/5-wide landings and 5–7-block run-ups, and the combat suite uses iron gear on normal difficulty in a closed flat arena.
 - Nearby terrain is filtered by client raycast and an optional configurable FOV cone (`sense_fov`, default 360° = off). There is no persistent memory model; an agent sees only the current observation.
 - Velocity is the previous completed tick's displacement ×20 (blocks/s). Teleport-sized displacement is reported as zero.
@@ -189,7 +199,7 @@ v0.5 is a movement + interaction + melee-combat body, not a complete Minecraft a
 ```sh
 ./gradlew test            # Java unit tests (lease state, strict input parser, interaction state/parser)
 ./gradlew build           # compile, test, package the Fabric mod
-npm --prefix sdk test     # SDK / follower / parkour / combat / CLI tests (59 tests)
+npm --prefix sdk test     # SDK / follower / parkour / combat / PvP / CLI tests (61 tests)
 npm --prefix sdk run typecheck
 ```
 
@@ -203,8 +213,8 @@ The local acceptance path used a vanilla 26.4.1 server with RCON on loopback and
 | `src/client/java/dev/playerbody/client/` | Fabric client mod: config, VirtualInput, InteractionController, observation builder, HTTP server |
 | `src/test/java/` | Java unit tests |
 | `sdk/` | TypeScript client, `WaypointFollower`, `ParkourFollower`, `CombatFollower`, `walk-to` CLI, tests |
-| `benchmarks/` | Movement Benchmark v0.2 and Combat Benchmark v0.1: scenarios, generators, RCON setup, runners, raw results |
-| `docs/` | design, protocol, benchmark, combat, validation, roadmap, prior art |
+| `benchmarks/` | Movement Benchmark v0.2, Combat Benchmark v0.1 and PvP Benchmark v0.1: scenarios, generators, RCON setup, runners, raw results |
+| `docs/` | design, protocol, benchmark, combat, PvP, validation, roadmap, prior art |
 
 ## Contributing, security, license
 

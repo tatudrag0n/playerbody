@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "defaults": {
+    "timeoutMs": 60000,
+    "loadout": {
+      "mainhand": "minecraft:iron_sword",
+      "offhand": "minecraft:shield",
+      "armor": "minecraft:iron",
+      "helmet": "minecraft:iron_helmet",
+      "chest": "minecraft:iron_chestplate",
+      "legs": "minecraft:iron_leggings",
+      "feet": "minecraft:iron_boots"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "duel_axe",
+      "title": "Iron shield duel — agent axe vs strafing opponent",
+      "description": "Agent uses an iron axe to break the opponent shield; opponent strafes and shields between attacks.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    },
+    {
+      "id": "duel_basic",
+      "title": "Iron duel — baseline opponent",
+      "description": "Agent strafes and uses its shield between attacks; opponent only approaches and attacks.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true
+      }
+    },
+    {
+      "id": "duel_shield",
+      "title": "Iron shield duel — strafing opponent",
+      "description": "Both players strafe and use shields between attack clicks.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      }
+    },
+    {
+      "id": "duel_axe_mirror",
+      "title": "Iron shield duel — both use axes",
+      "description": "Mirror of the strongest profile: both players strafe, shield between attacks, and use iron axes.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    },
+    {
+      "id": "duel_axe_crit",
+      "title": "Iron shield duel — agent axes with critical jumps",
+      "description": "Agent adds critical-hit jumps to the axe shield-breaker profile; opponent uses the axe mirror profile.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "criticalHits": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    },
+    {
+      "id": "duel_axe_no_strafe",
+      "title": "Iron shield duel — agent axe without strafing",
+      "description": "Agent uses axe and shield but does not strafe; opponent uses the axe mirror profile.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": false,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ]
+}

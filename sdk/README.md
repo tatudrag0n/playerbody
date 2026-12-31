@@ -333,7 +333,7 @@ Behavior details that matter for landings:
 - If the gap is too wide, no landing is visible, or speed is below `minJumpSpeed`, `action` is `unsafe` and a forward command is replaced with backward braking.
 - For a chain of parkour waypoints, create one follower per waypoint. The benchmark gives intermediate waypoints a high `brakeDeceleration` (pass-through) and uses normal braking on the last one; it requires grounded arrival at the platform height.
 
-## CombatFollower (v0.4.0; v0.5.0 adds creeper, shield and critical-hit policies)
+## CombatFollower (v0.4.0; v0.5.0 adds creeper/shield/critical, v0.6.0 adds player targeting and PvP shield timing)
 
 `CombatFollower` is a pure melee policy over the same BodyLink observation. It
 selects a visible hostile entity from `senses.entities` (using the additive
@@ -366,8 +366,10 @@ hostile the command is neutral (all keys false, current look).
 | `alignmentToleranceDeg` | `8` | Yaw error allowed before aiming/attacking. |
 | `pitchToleranceDeg` | `10` | Pitch error allowed before attacking. |
 | `attackCooldownThreshold` | `0.95` | Minimum observed `attack_strength` for a new click. |
-| `strafe`, `strafeIntervalMs` | `false`, `600` | Optional alternating strafe in melee range. |
+| `strafe`, `strafeIntervalMs` | `false`, `600` | Optional alternating strafe in melee range; flips on `horizontal_collision`. |
+| `targetPlayers` | `false` | Include other `minecraft:player` entities as targets (PvP). |
 | `shield` | `false` | Hold `use` while closing to raise an off-hand shield; release for melee attacks. |
+| `shieldBetweenAttacks` | `false` | Keep the shield raised between clicks. The controller lowers it for one full tick before attacking, because vanilla ignores attacks while a shield is in use. Requires `shield`. |
 | `criticalHits` | `false` | Jump in melee range and attack only while falling for critical hits. |
 | `creeperEvasion`, `creeperRetreatSwelling`, `creeperSafeDistance` | `true`, `0.25`, `6.5` | Retreat from a swelling creeper and return only after it is safe. |
 | `leaseMs` | `250` | Input lease sent on every command. |
@@ -379,10 +381,11 @@ Combat-specific rules:
 - Because the crosshair must be on the target entity, the controller never accidentally starts mining a block while trying to attack a mob.
 - Target selection keeps the current target while it remains visible and uses `targetPriority` when selecting a new one. The benchmark uses this to prioritize skeletons in mixed groups.
 - Hostility defaults to the additive `hostile` field; for older observations the controller falls back to a set of common hostile entity type ids.
-- The v0.5 benchmark uses no strafing; it is an available option for future policies.
+- The v0.5 mob benchmark uses no strafing; v0.6 PvP profiles use strafing and shields.
 - For creeper targets the controller uses the creeper-only `swelling` field to retreat (turning away and sprinting) once swelling reaches `creeperRetreatSwelling`; it does not attack while retreating and returns after swelling is at most 0.01 and distance is at least `creeperSafeDistance`.
 - `shield: true` raises an off-hand shield while closing distance and releases it for melee attacks. `criticalHits: true` jumps while in melee range and attacks only while falling. Both are opt-in and validated by dedicated benchmark scenarios.
-- Creeper `swelling` and `ignited` fields and the optional `sense_fov` config cone (default 360°) are additive protocol additions.
+- Creeper `swelling` and `ignited` fields, living-entity `blocking`/`using_item` fields, and the optional `sense_fov` config cone (default 360°) are additive protocol additions. `blocking`/`using_item` let a PvP controller see an opponent shield or item use.
+- PvP: set `targetPlayers: true` and give the opponent a visible `minecraft:player` entity. `shield: true, shieldBetweenAttacks: true` is the tested PvP shield policy; the recommended benchmark profile also gives the agent an iron axe to break shields.
 
 ## Programmatic walk loop
 

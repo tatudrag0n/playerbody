@@ -144,3 +144,30 @@ test('jumps before attacking in critical-hit mode and only attacks while falling
   assert.ok(fallingCommand);
   assert.equal(fallingCommand.keys.attack, true);
 });
+
+test('includes other players only when targetPlayers is enabled', () => {
+  const player: SenseEntity = { id: 42, type: 'minecraft:player', x: 0, y: 64, z: 3, distance: 3, hostile: false, height: 1.8, eye_height: 1.62 };
+  const monsterOnly = new CombatFollower();
+  monsterOnly.next(stateWith([player]));
+  assert.equal(monsterOnly.targetId, null);
+  const pvp = new CombatFollower({ targetPlayers: true, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  pvp.next(stateWith([player]));
+  assert.equal(pvp.targetId, 42);
+});
+
+test('keeps the shield raised between attack clicks when enabled', () => {
+  const f = new CombatFollower({ shield: true, shieldBetweenAttacks: true, alignmentToleranceDeg: 30, pitchToleranceDeg: 40, attackCooldownThreshold: 0.95 });
+  const target = hostile(7, 0, 2.5);
+  const looking = { kind: 'entity', id: 7 };
+  const cooling = f.next(stateWith([target], { now_ms: 1000, looking_at: looking, pitch: 14, attack_strength: 0.4 }));
+  assert.ok(cooling);
+  assert.equal(cooling.keys.use, true);
+  const lower = f.next(stateWith([target], { now_ms: 1050, looking_at: looking, pitch: 14, attack_strength: 0.96 }));
+  assert.ok(lower);
+  assert.equal(lower.keys.attack, false, 'lower the shield first');
+  assert.equal(lower.keys.use, false);
+  const click = f.next(stateWith([target], { now_ms: 1100, looking_at: looking, pitch: 14, attack_strength: 0.96 }));
+  assert.ok(click);
+  assert.equal(click.keys.attack, true);
+  assert.equal(click.keys.use, false, 'shield is lowered for the attack click');
+});

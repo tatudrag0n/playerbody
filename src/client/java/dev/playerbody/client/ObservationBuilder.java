@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
@@ -271,6 +272,10 @@ public final class ObservationBuilder {
             if (entity instanceof Creeper creeper) {
                 json.addProperty("swelling", creeper.getSwelling(1.0F));
                 json.addProperty("ignited", creeper.isIgnited());
+            }
+            if (entity instanceof LivingEntity living) {
+                json.addProperty("blocking", living.isBlocking());
+                json.addProperty("using_item", living.isUsingItem());
             }
             result.add(json);
             included++;

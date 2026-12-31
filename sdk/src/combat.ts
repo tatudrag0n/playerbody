@@ -24,6 +24,8 @@ const HOSTILE_TYPES = new Set([
 export interface CombatFollowerOptions {
   /** Restrict targets to these entity type ids. Default: all hostile entities. */
   targetTypes?: readonly string[];
+  /** Include other players as targets (PvP). Default false. */
+  targetPlayers?: boolean;
   /** Prefer a target of this type when several hostiles are visible. */
   targetPriority?: readonly string[];
   /** Ignore hostiles farther than this many blocks. Default 24. */
@@ -60,6 +62,8 @@ export interface CombatFollowerOptions {
   criticalHits?: boolean;
   /** Hold use to raise an off-hand shield while closing distance. Default false. */
   shield?: boolean;
+  /** Keep the off-hand shield raised between attack clicks. Default false. */
+  shieldBetweenAttacks?: boolean;
   /** Retreat from a swelling creeper before its fuse completes. Default true. */
   creeperEvasion?: boolean;
   /** Creeper swelling value at which to start retreating. Default 0.25. */
@@ -82,6 +86,7 @@ const DEFAULTS = {
   strafeIntervalMs: 600,
   criticalHits: false,
   shield: false,
+  shieldBetweenAttacks: false,
   creeperEvasion: true,
   creeperRetreatSwelling: 0.25,
   creeperSafeDistance: 6.5,
@@ -114,6 +119,7 @@ function positive(name: string, value: number): number {
  */
 export class CombatFollower {
   readonly #targetTypes: ReadonlySet<string> | undefined;
+  readonly #targetPlayers: boolean;
   readonly #targetPriority: readonly string[];
   readonly #maxTargetDistance: number;
   readonly #attackRange: number;
@@ -131,6 +137,7 @@ export class CombatFollower {
   readonly #strafeIntervalMs: number;
   readonly #criticalHits: boolean;
   readonly #shield: boolean;
+  readonly #shieldBetweenAttacks: boolean;
   readonly #creeperEvasion: boolean;
   readonly #creeperRetreatSwelling: number;
   readonly #creeperSafeDistance: number;
@@ -139,9 +146,12 @@ export class CombatFollower {
   #targetId: string | number | null = null;
   #attackHeld = false;
   #retreatingFromCreeper = false;
+  #strafeFlip = false;
+  #shieldLowered = false;
 
   constructor(options: CombatFollowerOptions = {}) {
     this.#targetTypes = options.targetTypes === undefined ? undefined : new Set(options.targetTypes);
+    this.#targetPlayers = options.targetPlayers ?? false;
     this.#targetPriority = options.targetPriority ?? [];
     this.#maxTargetDistance = positive('maxTargetDistance', options.maxTargetDistance ?? DEFAULTS.maxTargetDistance);
     this.#attackRange = positive('attackRange', options.attackRange ?? DEFAULTS.attackRange);
@@ -180,6 +190,7 @@ export class CombatFollower {
     this.#strafeIntervalMs = positive('strafeIntervalMs', options.strafeIntervalMs ?? DEFAULTS.strafeIntervalMs);
     this.#criticalHits = options.criticalHits ?? DEFAULTS.criticalHits;
     this.#shield = options.shield ?? DEFAULTS.shield;
+    this.#shieldBetweenAttacks = options.shieldBetweenAttacks ?? DEFAULTS.shieldBetweenAttacks;
     this.#creeperEvasion = options.creeperEvasion ?? DEFAULTS.creeperEvasion;
     const creeperSwelling = options.creeperRetreatSwelling ?? DEFAULTS.creeperRetreatSwelling;
     if (!Number.isFinite(creeperSwelling) || creeperSwelling < 0 || creeperSwelling > 1) {
@@ -204,6 +215,10 @@ export class CombatFollower {
   }
 
   #eligible(entity: SenseEntity): boolean {
+    if (entity.type === 'minecraft:player') {
+      if (!this.#targetPlayers) return false;
+      return this.#targetTypes === undefined || this.#targetTypes.has('minecraft:player');
+    }
     if (entity.hostile === false) return false;
     if (this.#targetTypes !== undefined) return this.#targetTypes.has(entity.type);
     if (entity.hostile === true) return true;
@@ -305,6 +320,7 @@ export class CombatFollower {
         keys.sprint = true;
         if (player.horizontal_collision) keys.left = true;
         this.#attackHeld = false;
+        this.#shieldLowered = false;
       } else {
       const aimY = target.y + this.#aimHeight(target);
       const dx = target.x - player.position.x;
@@ -334,7 +350,8 @@ export class CombatFollower {
       if (this.#shield && distance > this.#attackRange) keys.use = true;
 
       if (this.#strafe && distance <= this.#attackRange && (keys.forward || (!keys.back))) {
-        const phase = Math.floor(state.now_ms / this.#strafeIntervalMs) % 2;
+        if (player.horizontal_collision) this.#strafeFlip = !this.#strafeFlip;
+        const phase = (Math.floor(state.now_ms / this.#strafeIntervalMs) + (this.#strafeFlip ? 1 : 0)) % 2;
         if (phase === 0) keys.left = true; else keys.right = true;
       }
 
@@ -349,7 +366,33 @@ export class CombatFollower {
       }
       const criticalReady = !this.#criticalHits || (!player.on_ground && player.velocity.y < 0);
       const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned && criticalReady;
-      if (canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold) {
+      const shieldMode = this.#shield && this.#shieldBetweenAttacks;
+      if (shieldMode) {
+        const readyToClick = canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold;
+        if (this.#attackHeld) {
+          keys.attack = false;
+          this.#attackHeld = false;
+          this.#shieldLowered = false;
+          keys.use = true;
+        } else if (readyToClick) {
+          if (!this.#shieldLowered) {
+            // Lower the shield for one full tick before clicking: vanilla ignores
+            // entity attacks while a shield is still being used.
+            keys.attack = false;
+            keys.use = false;
+            this.#shieldLowered = true;
+          } else {
+            keys.attack = true;
+            keys.use = false;
+            this.#attackHeld = true;
+            this.#shieldLowered = false;
+          }
+        } else {
+          keys.attack = false;
+          keys.use = true;
+          this.#shieldLowered = false;
+        }
+      } else if (canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold) {
         keys.attack = true;
         this.#attackHeld = true;
       } else {

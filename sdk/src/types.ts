@@ -106,6 +106,9 @@ export interface SenseEntity {
   /** Creeper-only: 0..1 fuse swelling progress and whether it was ignited by a flint and steel. */
   swelling?: number;
   ignited?: boolean;
+  /** Living entities: whether a shield is raised or an item is being used. */
+  blocking?: boolean;
+  using_item?: boolean;
 }
 
 export interface Senses {
