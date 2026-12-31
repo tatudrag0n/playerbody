@@ -132,4 +132,6 @@ npm --prefix sdk run typecheck
 
 Apache-2.0（[LICENSE](LICENSE)、[NOTICE](NOTICE)）。コントリビューションは [CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性は [SECURITY.md](SECURITY.md) を参照してください。
 
+リポジトリ: <https://github.com/tatudrag0n/playerbody>
+
 English README: [README.md](README.md)

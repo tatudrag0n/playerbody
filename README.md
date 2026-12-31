@@ -171,4 +171,6 @@ The local acceptance path used a vanilla 26.4.1 server with RCON on loopback and
 
 Contributions are welcome — start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). The project is licensed under Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
+Repository: <https://github.com/tatudrag0n/playerbody>
+
 日本語の概要は [README.ja.md](README.ja.md) にあります。
