@@ -9,7 +9,7 @@
 - `shieldBetweenAttacks: true` keeps an off-hand shield raised between attacks. The controller lowers it for one full tick before clicking: vanilla ignores entity attacks while a shield is still in use. Without that one-tick release the shield prevents the agent's own damage.
 - Strafing flips direction when the player reports `horizontal_collision`, which helps in the arena corners.
 - **Golden apple healing (v0.6.1):** `healBelow`, `healSlot`/auto-find, `healItem`, `healDurationMs` and `healRetreat` let `CombatFollower` select a golden apple, back away and hold `use`, then return to the previous weapon slot. The PvP loadout can put apples in a hotbar slot.
-- `benchmarks/pvp.ts` runs a two-client duel, sets up the arena and loadout through RCON, drives both clients for scripted sparring, or only the agent for `--human-opponent`.
+- `benchmarks/pvp.ts` runs a two-client duel, sets up the arena and loadout through RCON, drives both clients for scripted sparring, or only the agent for `--human-opponent`. `--wait-for-human` arms the human match: it waits until the opponent moves or looks before starting the 2.5 s countdown.
 
 ## Match rules used for validation
 
@@ -59,13 +59,14 @@ node benchmarks/pvp.ts --scenario duel_axe --rounds 5 \
 
 # human opponent: the agent is driven, PvPOpponent is left to a person
 node benchmarks/pvp.ts --scenario duel_axe --rounds 1 --human-opponent \
+  --wait-for-human --ready-timeout-ms 1800000 \
   --token-file run/config/playerbody.token \
   --rcon-password-file ./rcon-password.txt
 
 node benchmarks/pvp.ts --list
 ```
 
-`--human-opponent` closes any screen, equips both clients, waits 2.5 s for the person to focus the `PvPOpponent` window, then starts the round. It does not send any input to the opponent client. Use the same keyboard/mouse controls as normal Minecraft. The runner stops both clients and reports the winner when a player dies or the timeout expires.
+`--human-opponent` closes any screen and equips both clients. By default it waits 2.5 s for the person to focus the `PvPOpponent` window, then starts. With `--wait-for-human` it instead waits until the opponent client changes position, yaw or pitch (or the `--ready-timeout-ms` limit, default 300000, expires), then prints that activity was detected and starts the 2.5 s countdown. A smoke test confirmed that a BodyLink look change releases the gate; the runner then completed a duel. It does not send any input to the opponent client. Use the same keyboard/mouse controls as normal Minecraft. The runner stops both clients and reports the winner when a player dies or the timeout expires.
 
 ## Limits
 

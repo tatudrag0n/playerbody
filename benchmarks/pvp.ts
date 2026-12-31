@@ -18,7 +18,7 @@ interface PvpScenario { id: string; title: string; description?: string; agent: 
 interface PvpScenarioFile { version: number; defaults: { timeoutMs: number; loadout: PvpLoadout }; scenarios: PvpScenario[] }
 interface CliOptions {
   agentUrl: string; opponentUrl: string; tokenFile?: string; opponentTokenFile?: string;
-  rounds: number; scenarioId: string | null; humanOpponent: boolean; out: string | null;
+  rounds: number; scenarioId: string | null; humanOpponent: boolean; waitForHuman: boolean; readyTimeoutMs: number; out: string | null;
   rconHost: string; rconPort: number; rconPassword?: string; rconPasswordFile?: string; list: boolean; help: boolean;
 }
 
@@ -34,6 +34,8 @@ function usage(): string {
     '  --scenario ID             PvP scenario. Default: first scenario.',
     '  --rounds N                Number of duels. Default 1.',
     '  --human-opponent          Do not control the opponent client; a human plays it.',
+    '  --wait-for-human          In human mode, wait until the opponent moves or looks before starting.',
+    '  --ready-timeout-ms N      Max wait for --wait-for-human. Default 300000.',
     '  --out PATH                Write JSON report.',
     '  --rcon-host HOST          RCON host. Default 127.0.0.1',
     '  --rcon-port PORT          RCON port. Default 25575',
@@ -45,7 +47,7 @@ function usage(): string {
 }
 
 function parseCli(argv: string[]): CliOptions {
-  const options: CliOptions = { agentUrl: 'http://127.0.0.1:8734', opponentUrl: 'http://127.0.0.1:8735', rounds: 1, scenarioId: null, humanOpponent: false, out: null, rconHost: '127.0.0.1', rconPort: 25575, list: false, help: false };
+  const options: CliOptions = { agentUrl: 'http://127.0.0.1:8734', opponentUrl: 'http://127.0.0.1:8735', rounds: 1, scenarioId: null, humanOpponent: false, waitForHuman: false, readyTimeoutMs: 300000, out: null, rconHost: '127.0.0.1', rconPort: 25575, list: false, help: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i]!;
     const value = (): string => { if (i + 1 >= argv.length) throw new Error(`${arg} requires a value`); return argv[++i]!; };
@@ -57,6 +59,8 @@ function parseCli(argv: string[]): CliOptions {
       case '--scenario': options.scenarioId = value(); break;
       case '--rounds': { const n = Number(value()); if (!Number.isInteger(n) || n < 1 || n > 20) throw new Error('--rounds must be an integer from 1 to 20'); options.rounds = n; break; }
       case '--human-opponent': options.humanOpponent = true; break;
+      case '--wait-for-human': options.waitForHuman = true; break;
+      case '--ready-timeout-ms': { const n = Number(value()); if (!Number.isInteger(n) || n < 1000 || n > 3600000) throw new Error('--ready-timeout-ms must be an integer from 1000 to 3600000'); options.readyTimeoutMs = n; break; }
       case '--out': options.out = value(); break;
       case '--rcon-host': options.rconHost = value(); break;
       case '--rcon-port': { const n = Number(value()); if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error('--rcon-port must be an integer from 1 to 65535'); options.rconPort = n; break; }
@@ -168,7 +172,7 @@ interface PvpResult { round: number; scenario: string; winner: string; passed: b
 
 function emptySide(): SideMetrics { return { health: 0, minHealth: 20, healthLost: 0, deaths: 0, attacks: 0, targetSwitches: 0, pathLength: 0, maxSpeed: 0, maxStep: 0, leaseGaps: 0 }; }
 
-async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClient, agentName: string, opponentName: string, scenario: PvpScenario, file: PvpScenarioFile, round: number, humanOpponent: boolean): Promise<PvpResult> {
+async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClient, agentName: string, opponentName: string, scenario: PvpScenario, file: PvpScenarioFile, round: number, humanOpponent: boolean, waitForHuman: boolean, readyTimeoutMs: number): Promise<PvpResult> {
   const a = emptySide(); const o = emptySide();
   if (humanOpponent) { o.attacks = null; o.targetSwitches = null; }
   let agentDeaths = 0; let opponentDeaths = 0; let reason = 'timeout'; let errorMessage: string | undefined;
@@ -189,7 +193,26 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
     ]);
     agentPrev = agentStart; opponentPrev = opponentStart;
     a.minHealth = agentStart.player!.health; o.minHealth = opponentStart.player!.health;
-    if (humanOpponent) await sleep(2500);
+    if (humanOpponent) {
+      if (waitForHuman) {
+        console.log('  Waiting for PvPOpponent to move or look...');
+        const readyDeadline = Date.now() + readyTimeoutMs;
+        let ready = false;
+        while (Date.now() < readyDeadline) {
+          const os = await opponent.state();
+          if (!isConnected(os)) { reason = 'disconnected'; break; }
+          const p = os.player;
+          const start = opponentStart.player!;
+          const moved = Math.hypot(p.position.x - start.position.x, p.position.z - start.position.z) > 0.3 || Math.abs(p.position.y - start.position.y) > 0.3;
+          const looked = Math.abs(p.yaw - start.yaw) > 5 || Math.abs(p.pitch - start.pitch) > 5;
+          if (moved || looked) { ready = true; break; }
+          await sleep(100);
+        }
+        if (!ready) throw new Error('human did not move or look before the ready timeout');
+        console.log('  PvPOpponent activity detected; fight starts in 2.5 s.');
+      }
+      await sleep(2500);
+    }
     duration = Date.now();
     const deadline = duration + file.defaults.timeoutMs;
     let lastRconCheck = 0;
@@ -269,7 +292,7 @@ async function main(): Promise<void> {
     const results: PvpResult[] = [];
     for (let round = 1; round <= options.rounds; round += 1) {
       console.log(`\nRound ${round}/${options.rounds} — ${scenario.title}${options.humanOpponent ? ' (human opponent)' : ''}`);
-      const result = await runRound(agent, opponent, rcon, agentName, opponentName, scenario, file, round, options.humanOpponent);
+      const result = await runRound(agent, opponent, rcon, agentName, opponentName, scenario, file, round, options.humanOpponent, options.waitForHuman, options.readyTimeoutMs);
       results.push(result);
       console.log(`  winner=${result.winner}  time=${(result.duration_ms / 1000).toFixed(2)}s  agentHP=${result.agent.health.toFixed(1)}  opponentHP=${result.opponent.health.toFixed(1)}  agentAttacks=${result.agent.attacks}  opponentAttacks=${result.opponent.attacks}`);
       if (result.error) console.log(`  error: ${result.error}`);

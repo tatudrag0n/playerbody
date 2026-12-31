@@ -1,0 +1,52 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2026-12-31T09:58:26.020Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_axe",
+  "human_opponent": true,
+  "agentName": "Player270",
+  "opponentName": "PvPOpponent",
+  "summary": {
+    "total": 1,
+    "agentWins": 1,
+    "opponentWins": 0
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_axe",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 19420,
+      "agent": {
+        "health": 20,
+        "minHealth": 20,
+        "healthLost": 0,
+        "deaths": 0,
+        "attacks": 5,
+        "targetSwitches": 0,
+        "pathLength": 18.368740641594666,
+        "maxSpeed": 3.789944926829672,
+        "maxStep": 0.18953986077525964,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": null,
+        "targetSwitches": null,
+        "pathLength": 6.368546843601704,
+        "maxSpeed": 8.000253696863362,
+        "maxStep": 0.40001268484316815,
+        "leaseGaps": 0
+      },
+      "agentName": "Player270",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": true
+    }
+  ]
+}

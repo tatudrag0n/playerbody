@@ -19,7 +19,7 @@ PlayerBody is deliberately narrow and measurable.
 - **Leased control.** Every input command expires. If an agent stalls or crashes, vanilla keyboard control returns automatically. There is also an explicit stop endpoint.
 - **A movement yardstick.** The included benchmark measures flat speed, slalom turning, a one-block step-up and step-down, a 180° turnaround, 1/2/3-block gap jumps, a mixed floating-platform course, and seeded held-out parkour layouts, with explicit anti-cheat-style sanity checks (speed and step size).
 - **A combat yardstick.** Combat Benchmark v0.1 fights normal-AI zombies, husks, spiders, skeletons, a creeper, a witch, a shield skeleton, a carved-pumpkin enderman, a critical-hit zombie, two-mob pairs and a three-mob horde in a closed arena with iron gear, measuring kills, damage taken, attack clicks and deaths.
-- **A PvP yardstick.** PvP Benchmark v0.1 connects two real Minecraft clients, equips them through RCON, and runs scripted or human duels in a closed iron arena, measuring wins, time, attacks and deaths. `--human-opponent` leaves the second client to a person.
+- **A PvP yardstick.** PvP Benchmark v0.1 connects two real Minecraft clients, equips them through RCON, and runs scripted or human duels in a closed iron arena, measuring wins, time, attacks and deaths. `--human-opponent` leaves the second client to a person; `--wait-for-human` waits for their first movement or look before starting.
 
 See [Prior art](docs/prior-art.md) for how this relates to Mineflayer, Baritone, MineBot, Minecraft Agent Body and other work. The combination of a small player-legal movement-and-interaction body, short leases, and reproducible movement and combat benchmarks is the intended contribution.
 
