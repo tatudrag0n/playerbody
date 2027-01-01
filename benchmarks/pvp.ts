@@ -103,7 +103,7 @@ async function closeAnyScreen(client: BodyClient, timeoutMs = 2000): Promise<voi
 }
 
 const PVP_ARENA_COMMANDS = [
-  'difficulty normal', 'time set midnight', 'weather clear',
+  'difficulty normal', 'time set day', 'weather clear',
   'gamerule pvp true', 'gamerule spawn_mobs false', 'gamerule spawn_monsters false', 'gamerule spawn_patrols false',
   'gamerule advance_time false', 'gamerule advance_weather false', 'gamerule mob_griefing false',
   'gamerule keep_inventory true', 'gamerule immediate_respawn true',
@@ -114,6 +114,7 @@ const PVP_ARENA_COMMANDS = [
   'fill -3 201 -13 -3 204 13 minecraft:stone',
   'fill 23 201 -13 23 204 13 minecraft:stone',
   'fill -3 205 -13 23 205 13 minecraft:stone',
+  'fill -2 204 -12 22 204 12 minecraft:light[level=15]',
 ];
 
 async function setupRound(rcon: RconClient, agentName: string, opponentName: string, scenario: PvpScenario, file: PvpScenarioFile, humanOpponent: boolean): Promise<void> {
@@ -143,13 +144,15 @@ async function setupRound(rcon: RconClient, agentName: string, opponentName: str
   }
 }
 
-async function waitForStart(client: BodyClient, name: string, start: number[]): Promise<WorldState> {
+async function waitForStart(client: BodyClient, name: string, start: number[], lenient = false): Promise<WorldState> {
   const [sx, sy, sz] = start; const deadline = Date.now() + 6000; let last: WorldState | undefined; let stable = 0;
   while (Date.now() < deadline) {
     const state = await client.state(); last = state;
     if (isConnected(state)) {
       const p = state.player; const distance = Math.hypot(p.position.x - sx!, p.position.z - sz!); const speed = Math.hypot(p.velocity.x, p.velocity.z);
-      if (distance < 0.4 && Math.abs(p.position.y - sy!) < 0.4 && p.on_ground && speed < 0.1) { stable += 1; if (stable >= 2) return state; } else { stable = 0; }
+      if (lenient) {
+        if (distance < 8 && Math.abs(p.position.y - sy!) < 3) return state;
+      } else if (distance < 0.4 && Math.abs(p.position.y - sy!) < 0.4 && p.on_ground && speed < 0.1) { stable += 1; if (stable >= 2) return state; } else { stable = 0; }
     }
     await sleep(POLL_INTERVAL_MS);
   }
@@ -176,7 +179,7 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
   const a = emptySide(); const o = emptySide();
   if (humanOpponent) { o.attacks = null; o.targetSwitches = null; }
   let agentDeaths = 0; let opponentDeaths = 0; let reason = 'timeout'; let errorMessage: string | undefined;
-  let duration = 0;
+  let duration = Date.now();
   const agentFollower = new CombatFollower({ ...scenario.agent, targetPlayers: true });
   const opponentFollower = humanOpponent ? null : new CombatFollower({ ...scenario.opponent, targetPlayers: true });
   let agentPrev: WorldState | undefined; let opponentPrev: WorldState | undefined;
@@ -187,10 +190,19 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
     await Promise.all([closeAnyScreen(agent), closeAnyScreen(opponent)]);
     await setupRound(rcon, agentName, opponentName, scenario, file, humanOpponent);
     await Promise.all([closeAnyScreen(agent), closeAnyScreen(opponent)]);
-    const [agentStart, opponentStart] = await Promise.all([
+    let [agentStart, opponentStart] = await Promise.all([
       waitForStart(agent, agentName, [10.5, 201, -6.5]),
-      waitForStart(opponent, opponentName, [10.5, 201, 6.5]),
+      waitForStart(opponent, opponentName, [10.5, 201, 6.5], humanOpponent),
     ]);
+    for (let attempt = 0; attempt < 5 && (agentStart.player!.health < 19.5 || opponentStart.player!.health < 19.5); attempt += 1) {
+      console.log(`  start health low (${agentStart.player!.health.toFixed(1)} / ${opponentStart.player!.health.toFixed(1)}); healing before start...`);
+      await rconCommand(rcon, `effect give ${agentName} minecraft:instant_health 1 10`);
+      await rconCommand(rcon, `effect give ${opponentName} minecraft:instant_health 1 10`);
+      await sleep(300);
+      [agentStart, opponentStart] = await Promise.all([agent.state(), opponent.state()]);
+    }
+    console.log(`  start health: ${agentName} ${agentStart.player!.health.toFixed(1)}, ${opponentName} ${opponentStart.player!.health.toFixed(1)}`);
+    if (agentStart.player!.health < 19.5 || opponentStart.player!.health < 19.5) throw new Error('players are not at full health at start');
     agentPrev = agentStart; opponentPrev = opponentStart;
     a.minHealth = agentStart.player!.health; o.minHealth = opponentStart.player!.health;
     if (humanOpponent) {

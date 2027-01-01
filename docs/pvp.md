@@ -40,11 +40,15 @@ Final reports: [`pvp-final-axe-v0.6.0.json`](../benchmarks/results/pvp-final-axe
 | `duel_axe` | 5 | **5** | 0 | 12.47–16.84 s | 4.4–17.9 (avg 10.2) |
 | `duel_basic` | 5 | **5** | 0 | 7.16–8.58 s | 13.8–20.0 (avg 17.5) |
 
-Across the two final suites the agent won **10/10** rounds and never died. The recommended axe profile is not unbeatable: in the axe mirror it won 2/3, the sword shield mirror 1/3, and adding critical jumps made it worse (0/3). The actual human match has not been played yet; `--human-opponent` was smoke-tested only with an idle second client ([report](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)).
+Across the two final suites the agent won **10/10** rounds and never died. The recommended axe profile is not unbeatable: in the axe mirror it won 2/3, the sword shield mirror 1/3, and adding critical jumps made it worse (0/3). The actual human match was played on 2027-01-01; see [First human duel](#first-human-duel-2027-01-01).
 
 ## Golden apple healing
 
 The controller can now heal with a golden apple when health is at or below `healBelow`. It auto-finds `healItem` (default `minecraft:golden_apple`) in the observed `hotbar`, sends `select_slot`, backs away with `use` held for `healDurationMs` (default 1800 ms), then sends `select_slot` for the previous slot and resumes combat. `healSlot` can pin the slot; `healRetreat` controls backing away. The scenario `duel_axe_heal` gives both players three golden apples and uses the same axe/shield profile on both sides. The v0.6.1 final was 1/3 and the earlier v0.6.0 development run was 2/3 (3/6 combined), the same rough rate as the no-heal axe mirror; healing is an available capability, not a measured advantage over an equally equipped opponent. This needs hotbar observation and does not work if the apple is missing.
+
+## First human duel (2027-01-01)
+
+The user controlled `PvPOpponent` in a live duel. The first test gave the agent an iron axe and the user an iron sword; the user rejected that as unfair and it is not counted ([report](../benchmarks/results/pvp-human-live-duel-axe-vs-sword.json)). After fixing arena lighting, the 180 s timeout, the full-health start check and allowing a moving human start, the fair mirror used an iron axe + shield for both players with full iron armor. Both started at 20.0 health. The agent won in **7.69 s** with **8.4 health left**; the opponent died. The server log records `PvPOpponent was slain by Player30`. Report: [`pvp-human-live-duel-mirror.json`](../benchmarks/results/pvp-human-live-duel-mirror.json). This is one mirror match, not a human baseline. The run also required `time set day` plus ceiling light blocks, because the original arena was dark.
 
 ## Reproduce
 
@@ -70,4 +74,4 @@ node benchmarks/pvp.ts --list
 
 ## Limits
 
-PvP is a first developer-preview pass: the validated opponents are scripted, not a human baseline. Healing/golden apples, potions, bows and projectiles, sprint-reset combos, axe/sword weapon switching, elytra, tridents and team fights are not modeled. The arena is flat and enclosed and both sides use a fixed iron loadout. A real player can use any legal Minecraft tactic unless the match rules above are agreed beforehand.
+PvP is a first developer-preview pass: the validated opponents are scripted bots plus one human mirror match, not a broad human baseline. Healing/golden apples, potions, bows and projectiles, sprint-reset combos, axe/sword weapon switching, elytra, tridents and team fights are not modeled. The arena is flat and enclosed and both sides use a fixed iron loadout. A real player can use any legal Minecraft tactic unless the match rules above are agreed beforehand.

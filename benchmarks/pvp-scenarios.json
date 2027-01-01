@@ -1,7 +1,7 @@
 {
   "version": 1,
   "defaults": {
-    "timeoutMs": 60000,
+    "timeoutMs": 180000,
     "loadout": {
       "mainhand": "minecraft:iron_sword",
       "offhand": "minecraft:shield",

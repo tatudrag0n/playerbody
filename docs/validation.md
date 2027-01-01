@@ -51,7 +51,11 @@ Blocking observation was checked live: after the opponent held a shield, the age
 
 `CombatFollower` now has an opt-in `healBelow` threshold. It auto-finds a golden apple in the observed hotbar, selects it, backs away with `use` held for `healDurationMs`, then returns to the previous slot and resumes combat. The new scenario `duel_axe_heal` gives both players three golden apples and healing below 8 health in addition to the axe/shield mirror profile. Final v0.6.1 result: **1/3 agent wins**, 13.56–46.72 s, report [`pvp-final-axe-heal-v0.6.1.json`](../benchmarks/results/pvp-final-axe-heal-v0.6.1.json); the earlier v0.6.0 development run was 2/3, [`pvp-dev-axe-heal-v0.6.0.json`](../benchmarks/results/pvp-dev-axe-heal-v0.6.0.json). Combined 3/6, the same rough rate as the no-heal axe mirror: healing is a capability, not a measured advantage against an equally equipped opponent. A sprint-pressure experiment was worse (1/3) and was discarded. A v0.6.1 recommended-axe regression smoke still passed 1/1.
 
-`--human-opponent` was smoke-tested with an idle second client (agent won; [`pvp-human-mode-smoke-v0.6.0.json`](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)). The `--wait-for-human` gate was smoke-tested by sending a BodyLink look change to the opponent; the runner detected activity, started the countdown and completed the duel ([`pvp-human-ready-gate-smoke.json`](../benchmarks/results/pvp-human-ready-gate-smoke.json)). **A real human duel has not been played yet.** The scripted-opponent results above are not a human baseline.
+`--human-opponent` was smoke-tested with an idle second client (agent won; [`pvp-human-mode-smoke-v0.6.0.json`](../benchmarks/results/pvp-human-mode-smoke-v0.6.0.json)). The `--wait-for-human` gate was smoke-tested by sending a BodyLink look change to the opponent; the runner detected activity, started the countdown and completed the duel ([`pvp-human-ready-gate-smoke.json`](../benchmarks/results/pvp-human-ready-gate-smoke.json)).
+
+### First human duel (2027-01-01)
+
+The user controlled `PvPOpponent`. The first axe-vs-sword test was rejected as unfair and is not counted ([report](../benchmarks/results/pvp-human-live-duel-axe-vs-sword.json)). After making the arena day-lit, raising the timeout to 180 s, checking full health before start and allowing a moving human start, the fair mirror gave both players an iron axe + shield and full iron armor. Both started at 20.0 health; the agent won in **7.69 s** with **8.4 health remaining** and the opponent at 0. The server log records `PvPOpponent was slain by Player30`. Report: [`pvp-human-live-duel-mirror.json`](../benchmarks/results/pvp-human-live-duel-mirror.json). This is one mirror match, not a broad human baseline.
 
 ## Live v0.5.0 combat, perception and traversal validation
 
@@ -134,11 +138,11 @@ The v0.1.0 live checks (health/auth, state, look, jump, lease expiry) and the v0
 
 ## What was not validated
 
-- No human baseline or inter-rater comparison.
+- No broad human baseline or inter-rater comparison (one human mirror duel is recorded).
 - No 1×1-pillar precision, variable-height parkour, water, ladders, slabs/stairs, dynamic obstacles, packet-loss or long-horizon movement tests (v0.3 parkour plus the v0.5 step-down only).
 - The seeded generator uses 3- or 5-wide landings with 5–7-block run-ups; shorter landings and jump timing under more severe scheduler jitter remain future work.
 - No inventory-screen widgets, crafting, container transfers, chat, sleeping, trading or portals. Opening a container screen and closing it was validated; editing inside the screen was not.
-- Combat was validated for the 12 listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI), including creeper hit-and-run, carved-pumpkin enderman, shield, witch and critical-hit mode. PvP was validated against scripted opponents only (v0.6); a human duel and human baseline remain untested. Potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing and bosses were not validated.
+- Combat was validated for the 12 listed scenarios (normal difficulty, iron gear, enclosed flat arena, normal AI), including creeper hit-and-run, carved-pumpkin enderman, shield, witch and critical-hit mode. PvP was validated against scripted opponents and one human mirror duel (v0.6.1); a broad human baseline remains untested. Potions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing and bosses were not validated.
 - No dedicated physical-keyboard/mouse takeover test after lease expiry; the fallback paths are the vanilla `KeyboardInput.tick()` and vanilla mouse KeyMapping handling. Lease expiry and automatic key release were verified.
 - No production multiplayer server or anti-cheat environment.
 - Only Minecraft 26.4.1 was built and run.
