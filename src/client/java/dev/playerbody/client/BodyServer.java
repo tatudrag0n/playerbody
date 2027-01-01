@@ -12,6 +12,11 @@ import dev.playerbody.core.InputCommandParser;
 import dev.playerbody.core.PlayerBody;
 import dev.playerbody.core.ProtocolException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -140,6 +145,21 @@ public final class BodyServer {
                 response.addProperty("ok", true);
                 sendJson(exchange, 200, response);
             }
+            case "/v0/respawn" -> {
+                if (!"POST".equals(method)) { methodNotAllowed(exchange, "POST"); return; }
+                control.requestRespawn();
+                JsonObject response = new JsonObject();
+                response.addProperty("ok", true);
+                sendJson(exchange, 200, response);
+            }
+            case "/v0/screen/open" -> {
+                if (!"POST".equals(method)) { methodNotAllowed(exchange, "POST"); return; }
+                handleScreenOpen(exchange);
+            }
+            case "/v0/screen/click" -> {
+                if (!"POST".equals(method)) { methodNotAllowed(exchange, "POST"); return; }
+                handleScreenClick(exchange);
+            }
             default -> sendError(exchange, 404, "not_found", "No such endpoint");
         }
     }
@@ -181,6 +201,86 @@ public final class BodyServer {
         response.addProperty("accepted_seq", command.seq());
         response.addProperty("lease_remaining_ms", command.leaseMs());
         sendJson(exchange, 200, response);
+    }
+
+    private void handleScreenOpen(HttpExchange exchange) throws IOException {
+        try {
+            client.submit(() -> {
+                if (client.player == null) throw new IllegalStateException("No player is in a world");
+                if (client.gui.screen() == null) {
+                    client.gui.setScreen(new InventoryScreen(client.player));
+                }
+            }).get(STATE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            JsonObject response = new JsonObject();
+            response.addProperty("ok", true);
+            sendJson(exchange, 200, response);
+        } catch (TimeoutException e) {
+            sendError(exchange, 504, "screen_timeout", "Client thread did not answer in time");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            sendError(exchange, 503, "interrupted", "Screen open request was interrupted");
+        } catch (ExecutionException e) {
+            sendError(exchange, 409, "screen_open_failed", e.getCause() == null ? "Could not open inventory" : e.getCause().getMessage());
+        }
+    }
+
+    private void handleScreenClick(HttpExchange exchange) throws IOException, ProtocolException {
+        String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+        if (contentType == null || !contentType.toLowerCase().startsWith("application/json")) {
+            sendError(exchange, 415, "unsupported_media_type", "Content-Type must be application/json");
+            return;
+        }
+        byte[] body = readBody(exchange);
+        if (body == null) return;
+        JsonObject request;
+        try {
+            request = gson.fromJson(new String(body, StandardCharsets.UTF_8), JsonObject.class);
+        } catch (JsonParseException e) {
+            throw new ProtocolException("bad_request", "Invalid JSON body");
+        }
+        if (request == null || !request.has("slot")) {
+            throw new ProtocolException("bad_request", "slot is required");
+        }
+        int slot;
+        int button;
+        try {
+            slot = request.get("slot").getAsInt();
+            button = request.has("button") ? request.get("button").getAsInt() : 0;
+        } catch (RuntimeException e) {
+            throw new ProtocolException("bad_request", "slot and button must be integers");
+        }
+        String mode = request.has("mode") ? request.get("mode").getAsString() : "pickup";
+        ContainerInput input = switch (mode) {
+            case "pickup" -> ContainerInput.PICKUP;
+            case "quick_move" -> ContainerInput.QUICK_MOVE;
+            case "swap" -> ContainerInput.SWAP;
+            case "throw" -> ContainerInput.THROW;
+            default -> throw new ProtocolException("bad_request", "Unsupported screen click mode: " + mode);
+        };
+        try {
+            client.submit(() -> {
+                Screen screen = client.gui.screen();
+                if (!(screen instanceof AbstractContainerScreen<?> container)) {
+                    throw new IllegalStateException("No container screen is open");
+                }
+                AbstractContainerMenu menu = container.getMenu();
+                if (slot < 0 || slot >= menu.slots.size()) {
+                    throw new IllegalArgumentException("slot out of range");
+                }
+                if (client.player == null) throw new IllegalStateException("No player is in a world");
+                client.gameMode.handleContainerInput(menu.containerId, slot, button, input, client.player);
+            }).get(STATE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            JsonObject response = new JsonObject();
+            response.addProperty("ok", true);
+            sendJson(exchange, 200, response);
+        } catch (TimeoutException e) {
+            sendError(exchange, 504, "screen_timeout", "Client thread did not answer in time");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            sendError(exchange, 503, "interrupted", "Screen click request was interrupted");
+        } catch (ExecutionException e) {
+            sendError(exchange, 409, "screen_click_failed", e.getCause() == null ? "Could not click slot" : e.getCause().getMessage());
+        }
     }
 
     private byte[] readBody(HttpExchange exchange) throws IOException {

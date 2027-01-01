@@ -24,6 +24,7 @@ public final class ControlState {
     private PendingLook pendingLook;
     private Integer pendingSlot;
     private boolean pendingCloseScreen;
+    private boolean pendingRespawn;
 
     public ControlState() {
         this(System::nanoTime);
@@ -52,6 +53,7 @@ public final class ControlState {
         pendingLook = null;
         pendingSlot = null;
         pendingCloseScreen = false;
+        pendingRespawn = false;
     }
 
     /**
@@ -100,6 +102,7 @@ public final class ControlState {
         pendingLook = null;
         pendingSlot = null;
         pendingCloseScreen = false;
+        pendingRespawn = false;
     }
 
     public synchronized InputSnapshot snapshot(long nowNanos) {
@@ -147,6 +150,18 @@ public final class ControlState {
         boolean close = pendingCloseScreen;
         pendingCloseScreen = false;
         return close;
+    }
+
+    /** Queue a one-shot vanilla respawn request from the death screen. */
+    public synchronized void requestRespawn() {
+        pendingRespawn = true;
+    }
+
+    /** Consume a queued respawn request exactly once. */
+    public synchronized boolean takePendingRespawn() {
+        boolean respawn = pendingRespawn;
+        pendingRespawn = false;
+        return respawn;
     }
 
     private boolean activeAt(long nowNanos) {

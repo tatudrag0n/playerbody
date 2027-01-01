@@ -69,6 +69,18 @@ export interface Look {
   pitch: number;
 }
 
+export interface ScreenSlot {
+  index: number;
+  item: { item: string; count: number };
+}
+
+export interface ScreenState {
+  container_id: number;
+  menu_type: string;
+  carried: { item: string; count: number };
+  slots: ScreenSlot[];
+}
+
 export interface InputState {
   active: boolean;
   seq: number;
@@ -129,6 +141,8 @@ export interface WorldState {
   screen_open?: boolean;
   /** Identifier of the open screen, or null when no screen is open. */
   screen_type?: string | null;
+  /** Container screen details while a menu screen is open. */
+  screen?: ScreenState | null;
   player?: PlayerState;
   input?: InputState;
   senses?: Senses;

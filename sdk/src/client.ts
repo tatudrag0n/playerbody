@@ -153,6 +153,21 @@ export class BodyClient {
     return this.#request<StopResponse>('POST', '/v0/stop', undefined, true, signal, true);
   }
 
+  /** POST /v0/respawn. Requests the vanilla death-screen respawn exactly once. */
+  respawn(signal?: AbortSignal): Promise<{ ok: boolean }> {
+    return this.#request<{ ok: boolean }>('POST', '/v0/respawn', undefined, true, signal);
+  }
+
+  /** POST /v0/screen/open. Opens the player inventory screen if none is open. */
+  openInventory(signal?: AbortSignal): Promise<{ ok: boolean }> {
+    return this.#request<{ ok: boolean }>('POST', '/v0/screen/open', undefined, true, signal);
+  }
+
+  /** POST /v0/screen/click. Clicks a slot in the currently open container screen. */
+  clickSlot(slot: number, button = 0, mode: 'pickup' | 'quick_move' | 'swap' | 'throw' = 'pickup', signal?: AbortSignal): Promise<{ ok: boolean }> {
+    return this.#request<{ ok: boolean }>('POST', '/v0/screen/click', { slot, button, mode }, true, signal);
+  }
+
   /**
    * Poll GET /v0/state until the server reports both connected and a player.
    * Throws WaitForWorldTimeoutError on timeout, or the abort reason when signal aborts.
@@ -212,7 +227,7 @@ export class BodyClient {
   async #request<T>(
     method: 'GET' | 'POST',
     path: string,
-    body: InputRequest | undefined,
+    body: unknown,
     authenticated: boolean,
     signal: AbortSignal | undefined,
     allowEmpty = false,

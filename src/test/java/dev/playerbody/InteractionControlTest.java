@@ -48,6 +48,15 @@ class InteractionControlTest {
     }
 
     @Test
+    void respawnIsAOneShotRequestEvenWithoutAnActiveLease() {
+        ControlState state = new ControlState(() -> 0);
+        state.enterWorld();
+        state.requestRespawn();
+        assertTrue(state.takePendingRespawn());
+        assertFalse(state.takePendingRespawn());
+    }
+
+    @Test
     void expiryClearsOneShotRequests() {
         long[] now = {0};
         ControlState state = new ControlState(() -> now[0]);

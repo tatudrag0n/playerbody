@@ -78,6 +78,10 @@ public final class PlayerBodyClient implements ClientModInitializer {
 
         long now = System.nanoTime();
 
+        if (control.takePendingRespawn() && player.isDeadOrDying()) {
+            player.respawn();
+        }
+
         // close_screen is the only one-shot that works while a screen is open.
         if (control.takePendingCloseScreen(now) && client.gui.screen() != null) {
             client.gui.setScreen(null);

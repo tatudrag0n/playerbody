@@ -10,6 +10,7 @@ import dev.playerbody.core.Keys;
 import dev.playerbody.core.PlayerBody;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,6 +21,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -56,8 +59,11 @@ public final class ObservationBuilder {
         root.addProperty("screen_open", screen != null);
         if (screen == null) {
             root.add("screen_type", JsonNull.INSTANCE);
+            root.add("screen", JsonNull.INSTANCE);
         } else {
             root.addProperty("screen_type", screen.getClass().getSimpleName());
+            JsonObject screenJson = containerScreen(screen);
+            root.add("screen", screenJson == null ? JsonNull.INSTANCE : screenJson);
         }
 
         LocalPlayer player = client.player;
@@ -72,6 +78,26 @@ public final class ObservationBuilder {
         root.add("player", player(player));
         root.add("senses", senses(level, player));
         return root;
+    }
+
+    private static JsonObject containerScreen(Screen screen) {
+        if (!(screen instanceof AbstractContainerScreen<?> container)) {
+            return null;
+        }
+        AbstractContainerMenu menu = container.getMenu();
+        JsonObject json = new JsonObject();
+        json.addProperty("container_id", menu.containerId);
+        json.addProperty("menu_type", menu.getClass().getSimpleName());
+        json.add("carried", itemStack(menu.getCarried()));
+        JsonArray slots = new JsonArray();
+        for (Slot slot : menu.slots) {
+            JsonObject entry = new JsonObject();
+            entry.addProperty("index", slot.index);
+            entry.add("item", itemStack(slot.getItem()));
+            slots.add(entry);
+        }
+        json.add("slots", slots);
+        return json;
     }
 
     private static JsonObject inputSnapshot(InputSnapshot snapshot) {
