@@ -1,0 +1,52 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2027-01-01T06:14:56.723Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "bow_practice",
+  "human_opponent": false,
+  "agentName": "TestAgent",
+  "opponentName": "PvPSparring",
+  "summary": {
+    "total": 1,
+    "agentWins": 1,
+    "opponentWins": 0
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "bow_practice",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 7793,
+      "agent": {
+        "health": 20,
+        "minHealth": 20,
+        "healthLost": 0,
+        "deaths": 0,
+        "attacks": 0,
+        "targetSwitches": 0,
+        "pathLength": 0,
+        "maxSpeed": 0,
+        "maxStep": 0,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 20,
+        "minHealth": 3.1000032,
+        "healthLost": 16.8999968,
+        "deaths": 1,
+        "attacks": 0,
+        "targetSwitches": 0,
+        "pathLength": 12.400127592514622,
+        "maxSpeed": 8.000017488628318,
+        "maxStep": 0.30920068861938055,
+        "leaseGaps": 0
+      },
+      "agentName": "TestAgent",
+      "opponentName": "PvPSparring",
+      "humanOpponent": false
+    }
+  ]
+}

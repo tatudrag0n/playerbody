@@ -54,3 +54,6 @@ rcon-password*.txt
 # second PvP dev client game directory
 run-pvp2/
 logs/
+
+run-pvp3/
+testserver-isolated/

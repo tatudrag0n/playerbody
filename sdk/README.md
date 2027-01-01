@@ -370,6 +370,11 @@ hostile the command is neutral (all keys false, current look).
 | `targetPlayers` | `false` | Include other `minecraft:player` entities as targets (PvP). |
 | `shield` | `false` | Hold `use` while closing to raise an off-hand shield; release for melee attacks. |
 | `shieldBetweenAttacks` | `false` | Keep the shield raised between clicks. The controller lowers it for one full tick before attacking, because vanilla ignores attacks while a shield is in use. Requires `shield`. |
+| `avoidBlockedAttacks` | `false` | Do not click while the target's shield is raised (sword-only opening timing). |
+| `weaponSlot`, `shieldBreakerSlot` | unset | Switch between a primary weapon and an axe based on the target's `blocking` field. |
+| `bowSlot`, `bowMinDistance` | unset, `6` | Use a bow beyond this distance, then switch to `weaponSlot` inside it. |
+| `bowDrawMs`, `bowCooldownMs` | `1000`, `500` | Hold use to draw; wait after releasing an arrow. |
+| `bowArrowSpeed`, `bowGravity` | `3`, `0.05` | Arrow speed in blocks/tick and gravity for lead/drop aiming. |
 | `healBelow` | `0` (off) | Start eating a healing item when health is at or below this value. |
 | `healSlot`, `healItem` | auto, `minecraft:golden_apple` | Hotbar slot and item id used for healing; auto-finds the item when the slot is omitted. |
 | `healDurationMs`, `healRetreat` | `1800`, `true` | Hold `use` this long, then return to the previous slot; back away while eating. |

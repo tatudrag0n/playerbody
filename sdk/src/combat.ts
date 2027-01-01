@@ -64,6 +64,24 @@ export interface CombatFollowerOptions {
   shield?: boolean;
   /** Keep the off-hand shield raised between attack clicks. Default false. */
   shieldBetweenAttacks?: boolean;
+  /** Do not click while the target is blocking (useful for sword-only duels). Default false. */
+  avoidBlockedAttacks?: boolean;
+  /** Hotbar slot of a bow. When set, shoot at targets farther than bowMinDistance. */
+  bowSlot?: number;
+  /** Target distance below which the controller uses the melee weapon slot. Default 6. */
+  bowMinDistance?: number;
+  /** Hold use this long to fully draw the bow. Default 1000 ms. */
+  bowDrawMs?: number;
+  /** Cooldown after releasing an arrow. Default 500 ms. */
+  bowCooldownMs?: number;
+  /** Arrow speed in blocks per tick for lead and gravity aiming. Default 3. */
+  bowArrowSpeed?: number;
+  /** Arrow gravity in blocks per tick squared. Default 0.05. */
+  bowGravity?: number;
+  /** Hotbar slot of the primary weapon for dynamic shield-breaker switching. */
+  weaponSlot?: number;
+  /** Hotbar slot of an axe to use while the target is blocking. */
+  shieldBreakerSlot?: number;
   /** Retreat from a swelling creeper before its fuse completes. Default true. */
   creeperEvasion?: boolean;
   /** Creeper swelling value at which to start retreating. Default 0.25. */
@@ -100,6 +118,11 @@ const DEFAULTS = {
   creeperEvasion: true,
   creeperRetreatSwelling: 0.25,
   creeperSafeDistance: 6.5,
+  bowMinDistance: 6,
+  bowDrawMs: 1000,
+  bowCooldownMs: 500,
+  bowArrowSpeed: 3,
+  bowGravity: 0.05,
   healBelow: 0,
   healItem: 'minecraft:golden_apple',
   healDurationMs: 1800,
@@ -152,6 +175,15 @@ export class CombatFollower {
   readonly #criticalHits: boolean;
   readonly #shield: boolean;
   readonly #shieldBetweenAttacks: boolean;
+  readonly #avoidBlockedAttacks: boolean;
+  readonly #bowSlot: number | undefined;
+  readonly #bowMinDistance: number;
+  readonly #bowDrawMs: number;
+  readonly #bowCooldownMs: number;
+  readonly #bowArrowSpeed: number;
+  readonly #bowGravity: number;
+  readonly #weaponSlot: number | undefined;
+  readonly #shieldBreakerSlot: number | undefined;
   readonly #creeperEvasion: boolean;
   readonly #creeperRetreatSwelling: number;
   readonly #creeperSafeDistance: number;
@@ -167,6 +199,8 @@ export class CombatFollower {
   #retreatingFromCreeper = false;
   #strafeFlip = false;
   #shieldLowered = false;
+  #bowDrawingStart: number | undefined;
+  #bowReadyAt = 0;
   #healingUntil: number | undefined;
   #healReturnSlot: number | undefined;
 
@@ -212,6 +246,24 @@ export class CombatFollower {
     this.#criticalHits = options.criticalHits ?? DEFAULTS.criticalHits;
     this.#shield = options.shield ?? DEFAULTS.shield;
     this.#shieldBetweenAttacks = options.shieldBetweenAttacks ?? DEFAULTS.shieldBetweenAttacks;
+    this.#avoidBlockedAttacks = options.avoidBlockedAttacks ?? false;
+    if (options.bowSlot !== undefined && (!Number.isInteger(options.bowSlot) || options.bowSlot < 0 || options.bowSlot > 8)) {
+      throw new RangeError('bowSlot must be an integer between 0 and 8');
+    }
+    this.#bowSlot = options.bowSlot;
+    this.#bowMinDistance = nonNegative('bowMinDistance', options.bowMinDistance ?? DEFAULTS.bowMinDistance);
+    this.#bowDrawMs = positive('bowDrawMs', options.bowDrawMs ?? DEFAULTS.bowDrawMs);
+    this.#bowCooldownMs = nonNegative('bowCooldownMs', options.bowCooldownMs ?? DEFAULTS.bowCooldownMs);
+    this.#bowArrowSpeed = positive('bowArrowSpeed', options.bowArrowSpeed ?? DEFAULTS.bowArrowSpeed);
+    this.#bowGravity = nonNegative('bowGravity', options.bowGravity ?? DEFAULTS.bowGravity);
+    if (options.weaponSlot !== undefined && (!Number.isInteger(options.weaponSlot) || options.weaponSlot < 0 || options.weaponSlot > 8)) {
+      throw new RangeError('weaponSlot must be an integer between 0 and 8');
+    }
+    if (options.shieldBreakerSlot !== undefined && (!Number.isInteger(options.shieldBreakerSlot) || options.shieldBreakerSlot < 0 || options.shieldBreakerSlot > 8)) {
+      throw new RangeError('shieldBreakerSlot must be an integer between 0 and 8');
+    }
+    this.#weaponSlot = options.weaponSlot;
+    this.#shieldBreakerSlot = options.shieldBreakerSlot;
     this.#creeperEvasion = options.creeperEvasion ?? DEFAULTS.creeperEvasion;
     const creeperSwelling = options.creeperRetreatSwelling ?? DEFAULTS.creeperRetreatSwelling;
     if (!Number.isFinite(creeperSwelling) || creeperSwelling < 0 || creeperSwelling > 1) {
@@ -241,6 +293,49 @@ export class CombatFollower {
     const id = this.#targetId;
     if (id === null) return null;
     return state.senses.entities.find((entity) => entity.id === id && this.#eligible(entity)) ?? null;
+  }
+
+  #bowAim(player: NonNullable<WorldState['player']>, target: SenseEntity): { yaw: number; pitch: number } {
+    const eyeX = player.position.x; const eyeY = player.position.y + player.eye_height; const eyeZ = player.position.z;
+    const tx = target.x; const ty = target.y + this.#aimHeight(target); const tz = target.z;
+    const tvx = (target.velocity?.x ?? 0) / 20; const tvy = (target.velocity?.y ?? 0) / 20; const tvz = (target.velocity?.z ?? 0) / 20;
+    let aimX = tx; let aimY = ty; let aimZ = tz; let pitch = 0;
+    for (let i = 0; i < 4; i += 1) {
+      const dx = aimX - eyeX; const dz = aimZ - eyeZ; const d = Math.hypot(dx, dz);
+      const cosPitch = Math.max(0.01, Math.cos(pitch * Math.PI / 180));
+      const timeTicks = d / (this.#bowArrowSpeed * cosPitch);
+      aimX = tx + tvx * timeTicks; aimY = ty + tvy * timeTicks; aimZ = tz + tvz * timeTicks;
+      pitch = -Math.atan2(aimY - eyeY + 0.5 * this.#bowGravity * timeTicks * timeTicks, d) * 180 / Math.PI;
+    }
+    return { yaw: yawToTarget(aimX - eyeX, aimZ - eyeZ), pitch: Math.max(-90, Math.min(90, pitch)) };
+  }
+
+  #bowCommand(state: WorldState, player: NonNullable<WorldState['player']>, target: SenseEntity, keys: Required<InputKeys>): FollowerInput {
+    const now = Number.isFinite(state.now_ms) ? state.now_ms : 0;
+    const look = this.#bowAim(player, target);
+    if (player.selected_slot !== this.#bowSlot) {
+      this.#bowDrawingStart = undefined;
+      this.#seq += 1;
+      return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look, select_slot: this.#bowSlot };
+    }
+    if (this.#bowDrawingStart === undefined) {
+      if (now < this.#bowReadyAt) {
+        this.#seq += 1;
+        return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look };
+      }
+      this.#bowDrawingStart = now;
+      keys.use = true;
+      this.#seq += 1;
+      return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look };
+    }
+    keys.use = true;
+    if (now - this.#bowDrawingStart >= this.#bowDrawMs) {
+      keys.use = false;
+      this.#bowDrawingStart = undefined;
+      this.#bowReadyAt = now + this.#bowCooldownMs;
+    }
+    this.#seq += 1;
+    return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look };
   }
 
   #findHealSlot(player: NonNullable<WorldState['player']>): number | undefined {
@@ -368,6 +463,7 @@ export class CombatFollower {
         if (slot !== undefined) {
           this.#healReturnSlot = player.selected_slot ?? 0;
           if (this.#healReturnSlot === slot) this.#healReturnSlot = 0;
+          this.#bowDrawingStart = undefined;
           this.#healingUntil = now + this.#healDurationMs;
           this.#attackHeld = false;
           this.#shieldLowered = false;
@@ -377,6 +473,15 @@ export class CombatFollower {
           return { seq: this.#seq, lease_ms: this.#leaseMs, keys, look, select_slot: slot };
         }
       }
+    }
+
+    if (target !== null && this.#bowSlot !== undefined) {
+      const bdx = target.x - player.position.x; const bdz = target.z - player.position.z; const bdy = target.y + this.#aimHeight(target) - (player.position.y + player.eye_height);
+      const bowDistance = Math.hypot(bdx, bdy, bdz);
+      if (bowDistance > this.#bowMinDistance) {
+        return this.#bowCommand(state, player, target, keys);
+      }
+      this.#bowDrawingStart = undefined;
     }
 
     if (target !== null) {
@@ -437,7 +542,7 @@ export class CombatFollower {
         keys.jump = true;
       }
       const criticalReady = !this.#criticalHits || (!player.on_ground && player.velocity.y < 0);
-      const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned && criticalReady;
+      const canAttack = crosshairOnTarget && distance <= this.#attackRange && yawAligned && pitchAligned && criticalReady && !(this.#avoidBlockedAttacks && target.blocking === true);
       const shieldMode = this.#shield && this.#shieldBetweenAttacks;
       if (shieldMode) {
         const readyToClick = canAttack && !this.#attackHeld && strength >= this.#attackCooldownThreshold;
@@ -474,12 +579,26 @@ export class CombatFollower {
       }
     }
 
+    let selectSlot: number | undefined;
+    if (target !== null) {
+      let desired: number | undefined;
+      if (this.#bowSlot !== undefined) {
+        const bdx = target.x - player.position.x; const bdz = target.z - player.position.z; const bdy = target.y + this.#aimHeight(target) - (player.position.y + player.eye_height);
+        const bowDistance = Math.hypot(bdx, bdy, bdz);
+        desired = bowDistance > this.#bowMinDistance ? this.#bowSlot : (this.#weaponSlot ?? this.#bowSlot);
+      }
+      if (this.#weaponSlot !== undefined && this.#shieldBreakerSlot !== undefined) {
+        desired = target.blocking === true ? this.#shieldBreakerSlot : (desired ?? this.#weaponSlot);
+      }
+      if (desired !== undefined && player.selected_slot !== desired) selectSlot = desired;
+    }
     this.#seq += 1;
     return {
       seq: this.#seq,
       lease_ms: this.#leaseMs,
       keys,
       look,
+      ...(selectSlot === undefined ? {} : { select_slot: selectSlot }),
     };
   }
 }

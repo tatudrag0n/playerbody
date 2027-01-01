@@ -1,0 +1,120 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2027-01-01T06:02:54.466Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_sword_noshield",
+  "human_opponent": false,
+  "agentName": "TestAgent",
+  "opponentName": "PvPSparring",
+  "summary": {
+    "total": 3,
+    "agentWins": 2,
+    "opponentWins": 1
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_sword_noshield",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 7885,
+      "agent": {
+        "health": 1.2800016,
+        "minHealth": 1.2800016,
+        "healthLost": 18.7199984,
+        "deaths": 0,
+        "attacks": 7,
+        "targetSwitches": 0,
+        "pathLength": 33.34405205403694,
+        "maxSpeed": 14.13390430185609,
+        "maxStep": 0.7044523082082625,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 8,
+        "targetSwitches": 0,
+        "pathLength": 36.50643213517413,
+        "maxSpeed": 14.1356213480636,
+        "maxStep": 0.70678106740318,
+        "leaseGaps": 0
+      },
+      "agentName": "TestAgent",
+      "opponentName": "PvPSparring",
+      "humanOpponent": false
+    },
+    {
+      "round": 2,
+      "scenario": "duel_sword_noshield",
+      "winner": "opponent",
+      "passed": false,
+      "duration_ms": 8103,
+      "agent": {
+        "health": 20,
+        "minHealth": 1.2800016,
+        "healthLost": 18.7199984,
+        "deaths": 1,
+        "attacks": 7,
+        "targetSwitches": 0,
+        "pathLength": 39.508338343867166,
+        "maxSpeed": 14.16843081698433,
+        "maxStep": 0.7080405932420732,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 1.1600018,
+        "minHealth": 1.1600018,
+        "healthLost": 18.8399982,
+        "deaths": 0,
+        "attacks": 7,
+        "targetSwitches": 0,
+        "pathLength": 35.937366697870665,
+        "maxSpeed": 14.219219043509867,
+        "maxStep": 0.7109609521754934,
+        "leaseGaps": 0
+      },
+      "agentName": "TestAgent",
+      "opponentName": "PvPSparring",
+      "humanOpponent": false
+    },
+    {
+      "round": 3,
+      "scenario": "duel_sword_noshield",
+      "winner": "agent",
+      "passed": true,
+      "duration_ms": 8140,
+      "agent": {
+        "health": 1.1600018,
+        "minHealth": 1.1600018,
+        "healthLost": 18.8399982,
+        "deaths": 0,
+        "attacks": 8,
+        "targetSwitches": 0,
+        "pathLength": 36.092732706699216,
+        "maxSpeed": 14.17165897898857,
+        "maxStep": 0.7089797618658304,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 20,
+        "minHealth": 2.2800016,
+        "healthLost": 17.7199984,
+        "deaths": 1,
+        "attacks": 8,
+        "targetSwitches": 0,
+        "pathLength": 40.437933031049624,
+        "maxSpeed": 14.13738325508654,
+        "maxStep": 0.7068963132609639,
+        "leaseGaps": 0
+      },
+      "agentName": "TestAgent",
+      "opponentName": "PvPSparring",
+      "humanOpponent": false
+    }
+  ]
+}

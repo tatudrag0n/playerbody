@@ -201,3 +201,42 @@ test('does not heal without the configured item', () => {
   assert.equal(command.keys.use, false);
   assert.equal(command.keys.forward, true);
 });
+
+test('switches to the shield-breaker slot while a player target is blocking', () => {
+  const target: SenseEntity = { id: 7, type: 'minecraft:player', x: 0, y: 64, z: 2.5, distance: 2.5, hostile: false, height: 1.8, eye_height: 1.62, blocking: true };
+  const f = new CombatFollower({ targetPlayers: true, weaponSlot: 0, shieldBreakerSlot: 1, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  const breaker = f.next(stateWith([target], { selected_slot: 0 }));
+  assert.ok(breaker);
+  assert.equal(breaker.select_slot, 1);
+  const unblocked: SenseEntity = { ...target, blocking: false };
+  const sword = f.next(stateWith([unblocked], { selected_slot: 1 }));
+  assert.ok(sword);
+  assert.equal(sword.select_slot, 0);
+});
+
+test('draws and releases a bow at a distant player target', () => {
+  const target: SenseEntity = { id: 7, type: 'minecraft:player', x: 0, y: 64, z: 10, distance: 10, hostile: false, height: 1.8, eye_height: 1.62, velocity: { x: 0, y: 0, z: 0 } };
+  const f = new CombatFollower({ targetPlayers: true, bowSlot: 0, weaponSlot: 1, bowMinDistance: 5, bowDrawMs: 1000, bowCooldownMs: 500, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  const draw = f.next(stateWith([target], { now_ms: 1000, selected_slot: 0 }));
+  assert.ok(draw);
+  assert.equal(draw.keys.use, true);
+  assert.equal(draw.keys.attack, false);
+  const release = f.next(stateWith([target], { now_ms: 2000, selected_slot: 0 }));
+  assert.ok(release);
+  assert.equal(release.keys.use, false);
+  const cooldown = f.next(stateWith([target], { now_ms: 2100, selected_slot: 0 }));
+  assert.ok(cooldown);
+  assert.equal(cooldown.keys.use, false);
+  const again = f.next(stateWith([target], { now_ms: 2600, selected_slot: 0 }));
+  assert.ok(again);
+  assert.equal(again.keys.use, true);
+  assert.ok(Number.isFinite(again.look.pitch));
+});
+
+test('switches from bow to the melee weapon inside bowMinDistance', () => {
+  const target: SenseEntity = { id: 7, type: 'minecraft:player', x: 0, y: 64, z: 3, distance: 3, hostile: false, height: 1.8, eye_height: 1.62 };
+  const f = new CombatFollower({ targetPlayers: true, bowSlot: 0, weaponSlot: 1, bowMinDistance: 5, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  const command = f.next(stateWith([target], { now_ms: 1000, selected_slot: 0 }));
+  assert.ok(command);
+  assert.equal(command.select_slot, 1);
+});

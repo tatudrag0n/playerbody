@@ -1,5 +1,7 @@
 # PlayerBody PvP duels (v0.6.1)
 
+Breadth work after v0.6.1 (bow, stages, enchanted gear, potions) is recorded in [pvp-breadth.md](pvp-breadth.md).
+
 `v0.6.0` adds a player-vs-player path: two real Minecraft clients, each with BodyLink, can fight each other while an SDK controller drives the agent. The same runner can leave the second client to a human (`--human-opponent`).
 
 ## What is new
@@ -56,7 +58,7 @@ Start the Minecraft server and two dev clients. The first client uses BodyLink o
 
 ```sh
 # scripted sparring: agent (8734) vs second client (8735)
-node benchmarks/pvp.ts --scenario duel_axe --rounds 5 \
+node benchmarks/pvp.ts --scenario duel_axe --rounds 5 --scripted-opponent \
   --token-file run/config/playerbody.token \
   --rcon-password-file ./rcon-password.txt \
   --out benchmarks/results/pvp-final-axe.json
@@ -70,7 +72,7 @@ node benchmarks/pvp.ts --scenario duel_axe --rounds 1 --human-opponent \
 node benchmarks/pvp.ts --list
 ```
 
-`--human-opponent` closes any screen and equips both clients. By default it waits 2.5 s for the person to focus the `PvPOpponent` window, then starts. With `--wait-for-human` it instead waits until the opponent client changes position, yaw or pitch (or the `--ready-timeout-ms` limit, default 300000, expires), then prints that activity was detected and starts the 2.5 s countdown. A smoke test confirmed that a BodyLink look change releases the gate; the runner then completed a duel. It does not send any input to the opponent client. Use the same keyboard/mouse controls as normal Minecraft. The runner stops both clients and reports the winner when a player dies or the timeout expires.
+Scripted mode now requires `--scripted-opponent`, so a runner cannot silently take over a human client. `--human-opponent` closes any screen and equips both clients. By default it waits 2.5 s for the person to focus the `PvPOpponent` window, then starts. With `--wait-for-human` it instead waits until the opponent client changes position, yaw or pitch (or the `--ready-timeout-ms` limit, default 300000, expires), then prints that activity was detected and starts the 2.5 s countdown. A smoke test confirmed that a BodyLink look change releases the gate; the runner then completed a duel. It does not send any input to the opponent client. Use the same keyboard/mouse controls as normal Minecraft. The runner stops both clients and reports the winner when a player dies or the timeout expires.
 
 ## Limits
 

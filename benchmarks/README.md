@@ -170,7 +170,7 @@ The combat arena/loadout is fixed (normal difficulty, iron gear, closed flat roo
 
 ```sh
 node benchmarks/pvp.ts --list
-node benchmarks/pvp.ts --scenario duel_axe --rounds 5 \
+node benchmarks/pvp.ts --scenario duel_axe --rounds 5 --scripted-opponent \
   --token-file run/config/playerbody.token \
   --rcon-password-file ./rcon-password.txt \
   --out benchmarks/results/pvp-final-axe.json
@@ -181,7 +181,7 @@ node benchmarks/pvp.ts --scenario duel_axe --rounds 1 --human-opponent \
   --rcon-password-file ./rcon-password.txt
 ```
 
-Options: `--agent-url`, `--opponent-url`, `--token-file`, `--opponent-token-file`, `--scenario`, `--rounds` (1–20), `--human-opponent`, `--wait-for-human`, `--ready-timeout-ms` (1000–3600000), `--out`, the RCON options, `--list`, `--help`. With `--wait-for-human`, the human match waits for the opponent to move or look before starting. Scenarios live in `pvp-scenarios.json`; `duel_axe` is the recommended profile (agent iron axe + shield vs iron sword + shield, both strafe and shield between attacks). `duel_basic` is the baseline-opponent check, and `duel_shield`, `duel_axe_mirror`, `duel_axe_crit`, `duel_axe_no_strafe` and `duel_axe_heal` are comparison profiles. `duel_axe_heal` gives both players three golden apples and sets `healBelow: 8`; the loadout JSON supports `goldenApples` in `agentLoadout`/`opponentLoadout`.
+Options: `--agent-url`, `--opponent-url`, `--token-file`, `--opponent-token-file`, `--scenario`, `--rounds` (1–20), `--human-opponent`, `--scripted-opponent`, `--wait-for-human`, `--ready-timeout-ms` (1000–3600000), `--out`, the RCON options, `--list`, `--help`. Scripted mode requires `--scripted-opponent`; without it the runner refuses to control the opponent client. With `--wait-for-human`, the human match waits for the opponent to move or look before starting. Scenarios live in `pvp-scenarios.json`; `duel_axe` is the recommended profile (agent iron axe + shield vs iron sword + shield, both strafe and shield between attacks). `duel_basic` is the baseline-opponent check, and `duel_shield`, `duel_axe_mirror`, `duel_axe_crit`, `duel_axe_no_strafe` and `duel_axe_heal` are comparison profiles. `duel_axe_heal` gives both players three golden apples and sets `healBelow: 8`; the loadout JSON supports `goldenApples` in `agentLoadout`/`opponentLoadout`.
 
 ### Two-client setup used for validation
 

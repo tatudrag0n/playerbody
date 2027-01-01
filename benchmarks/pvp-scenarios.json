@@ -10,7 +10,11 @@
       "chest": "minecraft:iron_chestplate",
       "legs": "minecraft:iron_leggings",
       "feet": "minecraft:iron_boots",
-      "goldenApples": 0
+      "goldenApples": 0,
+      "secondary": "minecraft:air",
+      "arrows": 0,
+      "arrowItem": "minecraft:arrow",
+      "extraItems": []
     }
   },
   "scenarios": [
@@ -176,6 +180,286 @@
       "opponentLoadout": {
         "mainhand": "minecraft:iron_axe",
         "goldenApples": 3
+      }
+    },
+    {
+      "id": "duel_switch",
+      "title": "Iron sword+axe — agent switches to axe only while target blocks",
+      "description": "Both have an iron sword in slot 0 and an iron axe in slot 1, plus shield. Agent uses the axe while the target is blocking, then returns to the sword; opponent stays on sword.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "weaponSlot": 0,
+        "shieldBreakerSlot": 1
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_sword",
+        "secondary": "minecraft:iron_axe"
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_sword",
+        "secondary": "minecraft:iron_axe"
+      }
+    },
+    {
+      "id": "duel_shield_wait",
+      "title": "Iron sword shield duel — wait for an unblocked opening",
+      "description": "Agent waits instead of clicking into a raised shield; otherwise same sword+shield strafing profile.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "avoidBlockedAttacks": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      }
+    },
+    {
+      "id": "bow_practice",
+      "title": "Bow practice — hybrid bow/melee vs stationary iron target",
+      "description": "Agent starts with a bow in slot 0, sword in slot 1 and 64 arrows; opponent stands with a disabled target filter and full iron armor.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "opponent": {
+        "targetTypes": [
+          "minecraft:bat"
+        ]
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_sword",
+        "offhand": "minecraft:shield"
+      }
+    },
+    {
+      "id": "duel_sword_noshield",
+      "title": "Iron sword duel — no shields",
+      "description": "Both players have iron swords and full iron armor, no shield. Agent strafes; opponent also strafes.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600
+      },
+      "agentLoadout": {
+        "offhand": "minecraft:air"
+      },
+      "opponentLoadout": {
+        "offhand": "minecraft:air"
+      }
+    },
+    {
+      "id": "bow_hybrid",
+      "title": "Bow + sword hybrid vs shield-strafing sword opponent",
+      "description": "Agent opens with a bow, switches to its sword inside 5 blocks, and keeps an off-hand shield; opponent uses sword + shield.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_sword"
+      }
+    },
+    {
+      "id": "bow_mirror",
+      "title": "Bow + sword mirror on the open-roof stage",
+      "description": "Both players have a bow in slot 0, iron sword in slot 1, 64 arrows, an off-hand shield and full iron armor. Agent shoots at range and switches to its sword inside 5 blocks.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64
+      }
+    },
+    {
+      "id": "duel_enchanted_potions",
+      "title": "Enchanted axe + healing potions",
+      "description": "Both players have Sharpness V iron axes, Protection IV iron armor, an Unbreaking shield, and two drinkable strong healing potions. Agent heals below 8 health.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "healBelow": 8,
+        "healItem": "minecraft:potion",
+        "healDurationMs": 1800,
+        "healRetreat": true
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "healBelow": 8,
+        "healItem": "minecraft:potion",
+        "healDurationMs": 1800,
+        "healRetreat": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe[enchantments={\"minecraft:sharpness\":5}]",
+        "helmet": "minecraft:iron_helmet[enchantments={\"minecraft:protection\":4}]",
+        "chest": "minecraft:iron_chestplate[enchantments={\"minecraft:protection\":4}]",
+        "legs": "minecraft:iron_leggings[enchantments={\"minecraft:protection\":4}]",
+        "feet": "minecraft:iron_boots[enchantments={\"minecraft:protection\":4}]",
+        "offhand": "minecraft:shield[enchantments={\"minecraft:unbreaking\":3}]",
+        "extraItems": [
+          {
+            "slot": 4,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          }
+        ]
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe[enchantments={\"minecraft:sharpness\":5}]",
+        "helmet": "minecraft:iron_helmet[enchantments={\"minecraft:protection\":4}]",
+        "chest": "minecraft:iron_chestplate[enchantments={\"minecraft:protection\":4}]",
+        "legs": "minecraft:iron_leggings[enchantments={\"minecraft:protection\":4}]",
+        "feet": "minecraft:iron_boots[enchantments={\"minecraft:protection\":4}]",
+        "offhand": "minecraft:shield[enchantments={\"minecraft:unbreaking\":3}]",
+        "extraItems": [
+          {
+            "slot": 4,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "duel_tipped_bow",
+      "title": "Tipped bow mirror — arrows of strong poison",
+      "description": "Both players have a bow, an iron sword, 64 arrows of strong poison and a shield. Agent uses the bow at range and switches to the sword inside 5 blocks.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "bowSlot": 0,
+        "weaponSlot": 1,
+        "bowMinDistance": 5,
+        "bowDrawMs": 1000,
+        "bowCooldownMs": 500
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64,
+        "arrowItem": "minecraft:tipped_arrow[potion_contents={potion:\"minecraft:strong_poison\"}]"
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:bow",
+        "secondary": "minecraft:iron_sword",
+        "arrows": 64,
+        "arrowItem": "minecraft:tipped_arrow[potion_contents={potion:\"minecraft:strong_poison\"}]"
       }
     }
   ]
