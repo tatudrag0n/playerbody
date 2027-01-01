@@ -192,7 +192,7 @@ function summarize(state: WorldState | undefined): { x: number; y: number; z: nu
   const p = state.player; return { x: p.position.x, y: p.position.y, z: p.position.z, yaw: p.yaw, tick: p.tick };
 }
 
-interface SideMetrics { health: number; minHealth: number; healthLost: number; deaths: number; attacks: number | null; targetSwitches: number | null; pathLength: number; maxSpeed: number; maxStep: number; leaseGaps: number }
+interface SideMetrics { health: number; minHealth: number; healthLost: number; deaths: number; attacks: number | null; criticalAttacks?: number; targetSwitches: number | null; pathLength: number; maxSpeed: number; maxStep: number; leaseGaps: number }
 interface PvpResult { round: number; scenario: string; stage: string; winner: string; passed: boolean; duration_ms: number; error?: string; agent: SideMetrics; opponent: SideMetrics; agentName: string; opponentName: string; humanOpponent: boolean }
 
 function emptySide(): SideMetrics { return { health: 0, minHealth: 20, healthLost: 0, deaths: 0, attacks: 0, targetSwitches: 0, pathLength: 0, maxSpeed: 0, maxStep: 0, leaseGaps: 0 }; }
@@ -206,7 +206,7 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
   const opponentFollower = humanOpponent ? null : new CombatFollower({ ...scenario.opponent, targetPlayers: true });
   let agentPrev: WorldState | undefined; let opponentPrev: WorldState | undefined;
   let agentSent = false; let opponentSent = false; let agentTarget: string | number | null = null; let opponentTarget: string | number | null = null;
-  let agentAttacks = 0; let opponentAttacks = 0; let agentSwitches = 0; let opponentSwitches = 0;
+  let agentAttacks = 0; let opponentAttacks = 0; let agentSwitches = 0; let opponentSwitches = 0; let agentCriticalAttacks = 0;
 
   try {
     await Promise.all([closeAnyScreen(agent), closeAnyScreen(opponent)]);
@@ -285,7 +285,7 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
         }
       }
       const ac = agentFollower.next(as);
-      if (ac !== null) { try { await agent.input(ac); } catch (error) { if (error instanceof BodyHttpError && error.status === 409) reason = 'disconnected'; else { reason = 'error'; errorMessage = error instanceof Error ? error.message : String(error); } break; } agentSent = true; if (ac.keys.attack) agentAttacks++; const t = agentFollower.targetId; if (t !== agentTarget) { if (t !== null && agentTarget !== null) agentSwitches++; agentTarget = t; } }
+      if (ac !== null) { try { await agent.input(ac); } catch (error) { if (error instanceof BodyHttpError && error.status === 409) reason = 'disconnected'; else { reason = 'error'; errorMessage = error instanceof Error ? error.message : String(error); } break; } agentSent = true; if (ac.keys.attack) { agentAttacks++; if (!as.player!.on_ground && as.player!.velocity.y < 0) agentCriticalAttacks++; } const t = agentFollower.targetId; if (t !== agentTarget) { if (t !== null && agentTarget !== null) agentSwitches++; agentTarget = t; } }
       if (opponentFollower !== null) {
         const oc = opponentFollower.next(os);
         if (oc !== null) { try { await opponent.input(oc); } catch (error) { if (error instanceof BodyHttpError && error.status === 409) reason = 'disconnected'; else { reason = 'error'; errorMessage = error instanceof Error ? error.message : String(error); } break; } opponentSent = true; if (oc.keys.attack) opponentAttacks++; const t = opponentFollower.targetId; if (t !== opponentTarget) { if (t !== null && opponentTarget !== null) opponentSwitches++; opponentTarget = t; } }
@@ -300,7 +300,7 @@ async function runRound(agent: BodyClient, opponent: BodyClient, rcon: RconClien
       else reason = 'agent';
     } else if (reason === 'timeout') { reason = 'timeout'; }
     a.deaths = agentDeaths; o.deaths = opponentDeaths;
-    a.attacks = agentAttacks; o.attacks = humanOpponent ? null : opponentAttacks;
+    a.attacks = agentAttacks; a.criticalAttacks = agentCriticalAttacks; o.attacks = humanOpponent ? null : opponentAttacks;
     a.targetSwitches = agentSwitches; o.targetSwitches = humanOpponent ? null : opponentSwitches;
     a.healthLost = Math.max(0, 20 - a.minHealth); o.healthLost = Math.max(0, 20 - o.minHealth);
   } catch (error) { reason = 'error'; errorMessage = error instanceof Error ? error.message : String(error); }
@@ -338,7 +338,7 @@ async function main(): Promise<void> {
       console.log(`\nRound ${round}/${options.rounds} — ${scenario.title} on ${stage.title}${options.humanOpponent ? ' (human opponent)' : ''}`);
       const result = await runRound(agent, opponent, rcon, agentName, opponentName, scenario, file, stage, round, options.humanOpponent, options.waitForHuman, options.readyTimeoutMs);
       results.push(result);
-      console.log(`  winner=${result.winner}  time=${(result.duration_ms / 1000).toFixed(2)}s  agentHP=${result.agent.health.toFixed(1)}  opponentHP=${result.opponent.health.toFixed(1)}  agentAttacks=${result.agent.attacks}  opponentAttacks=${result.opponent.attacks}`);
+      console.log(`  winner=${result.winner}  time=${(result.duration_ms / 1000).toFixed(2)}s  agentHP=${result.agent.health.toFixed(1)}  opponentHP=${result.opponent.health.toFixed(1)}  agentAttacks=${result.agent.attacks}  agentCriticals=${result.agent.criticalAttacks}  opponentAttacks=${result.opponent.attacks}`);
       if (result.error) console.log(`  error: ${result.error}`);
     }
     const agentWins = results.filter((r) => r.winner === 'agent').length; const opponentWins = results.filter((r) => r.winner === 'opponent').length;

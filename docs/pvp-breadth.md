@@ -59,6 +59,7 @@ Loadout fields include `secondary`, `arrows`, `arrowItem`, `extraItems`, and `go
 | `duel_enchanted_potions` on `open_sky` | loss 34.65 s, opponent 4.9 |
 | `duel_enchanted_potions` on `pillars` (repeat) | loss 26.77 s, opponent 8.7 |
 | `duel_enchanted_potions_crit` (critical jumps) on `pillars` | loss 33.46 s, opponent 13.9 |
+| same critical scenario, with critical-attack counter | loss 39.21 s, opponent 20.0; 4 attacks, **4 critical attacks** |
 
 The user asked for wins in varied situations; that is not yet achieved. The one advanced-gear win is recorded, but the axe, sword-shield, bow, and tipped-bow scenarios are still human losses. Potions are limited to healing; crossbow, trident, mace, harming potions, and sprint-reset combos are not modeled.
 
