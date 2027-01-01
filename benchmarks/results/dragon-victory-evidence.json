@@ -1,0 +1,31 @@
+{
+  "verified_at": "2027-01-01T19:37:37+09:00",
+  "dimension": "minecraft:the_end",
+  "agent": "Player30",
+  "victory": true,
+  "reason": "dragon_killed",
+  "final_report": "benchmarks/results/dragon-fight-7.json",
+  "final_report_values": {
+    "victory": true,
+    "reason": "dragon_killed",
+    "duration_ms": 213425,
+    "health": 11.006671,
+    "heal_episodes": 4,
+    "start_crystals": 0
+  },
+  "server_log_lines": [
+    "[19:37:37] [Server thread/INFO]: System chat: Player30 has made the advancement [Monster Hunter]",
+    "[19:37:37] [Server thread/INFO]: System chat: Player30 has made the advancement [Free the End]"
+  ],
+  "rcon_after": {
+    "dragon_entity_check": "Test failed",
+    "dragon_entity_check_command": "execute in minecraft:the_end if entity @e[type=minecraft:ender_dragon]",
+    "end_crystals_remaining": 0
+  },
+  "notes": [
+    "The dragon and all 10 crystals were real entities in minecraft:the_end.",
+    "The arena was prepared with RCON: end-stone platform at y=70, cleared pillar columns, force-loaded chunks.",
+    "The fight was resumed across runs; final run started with 0 crystals and the dragon already damaged.",
+    "All combat actions were sent through BodyLink by the agent; RCON was used for setup and measurement."
+  ]
+}

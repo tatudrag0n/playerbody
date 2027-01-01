@@ -24,6 +24,8 @@ const HOSTILE_TYPES = new Set([
 export interface CombatFollowerOptions {
   /** Restrict targets to these entity type ids. Default: all hostile entities. */
   targetTypes?: readonly string[];
+  /** Non-hostile entity types that are still valid targets (e.g. minecraft:end_crystal). */
+  targetPassiveTypes?: readonly string[];
   /** Include other players as targets (PvP). Default false. */
   targetPlayers?: boolean;
   /** Prefer a target of this type when several hostiles are visible. */
@@ -78,6 +80,8 @@ export interface CombatFollowerOptions {
   bowArrowSpeed?: number;
   /** Arrow gravity in blocks per tick squared. Default 0.05. */
   bowGravity?: number;
+  /** Scale the target velocity used for bow lead. Default 1. */
+  bowLeadFactor?: number;
   /** Hotbar slot of the primary weapon for dynamic shield-breaker switching. */
   weaponSlot?: number;
   /** Hotbar slot of an axe to use while the target is blocking. */
@@ -156,6 +160,7 @@ function positive(name: string, value: number): number {
  */
 export class CombatFollower {
   readonly #targetTypes: ReadonlySet<string> | undefined;
+  readonly #targetPassiveTypes: ReadonlySet<string> | undefined;
   readonly #targetPlayers: boolean;
   readonly #targetPriority: readonly string[];
   readonly #maxTargetDistance: number;
@@ -182,6 +187,7 @@ export class CombatFollower {
   readonly #bowCooldownMs: number;
   readonly #bowArrowSpeed: number;
   readonly #bowGravity: number;
+  readonly #bowLeadFactor: number;
   readonly #weaponSlot: number | undefined;
   readonly #shieldBreakerSlot: number | undefined;
   readonly #creeperEvasion: boolean;
@@ -206,6 +212,7 @@ export class CombatFollower {
 
   constructor(options: CombatFollowerOptions = {}) {
     this.#targetTypes = options.targetTypes === undefined ? undefined : new Set(options.targetTypes);
+    this.#targetPassiveTypes = options.targetPassiveTypes === undefined ? undefined : new Set(options.targetPassiveTypes);
     this.#targetPlayers = options.targetPlayers ?? false;
     this.#targetPriority = options.targetPriority ?? [];
     this.#maxTargetDistance = positive('maxTargetDistance', options.maxTargetDistance ?? DEFAULTS.maxTargetDistance);
@@ -256,6 +263,7 @@ export class CombatFollower {
     this.#bowCooldownMs = nonNegative('bowCooldownMs', options.bowCooldownMs ?? DEFAULTS.bowCooldownMs);
     this.#bowArrowSpeed = positive('bowArrowSpeed', options.bowArrowSpeed ?? DEFAULTS.bowArrowSpeed);
     this.#bowGravity = nonNegative('bowGravity', options.bowGravity ?? DEFAULTS.bowGravity);
+    this.#bowLeadFactor = nonNegative('bowLeadFactor', options.bowLeadFactor ?? 1);
     if (options.weaponSlot !== undefined && (!Number.isInteger(options.weaponSlot) || options.weaponSlot < 0 || options.weaponSlot > 8)) {
       throw new RangeError('weaponSlot must be an integer between 0 and 8');
     }
@@ -298,7 +306,7 @@ export class CombatFollower {
   #bowAim(player: NonNullable<WorldState['player']>, target: SenseEntity): { yaw: number; pitch: number } {
     const eyeX = player.position.x; const eyeY = player.position.y + player.eye_height; const eyeZ = player.position.z;
     const tx = target.x; const ty = target.y + this.#aimHeight(target); const tz = target.z;
-    const tvx = (target.velocity?.x ?? 0) / 20; const tvy = (target.velocity?.y ?? 0) / 20; const tvz = (target.velocity?.z ?? 0) / 20;
+    const tvx = (target.velocity?.x ?? 0) / 20 * this.#bowLeadFactor; const tvy = (target.velocity?.y ?? 0) / 20 * this.#bowLeadFactor; const tvz = (target.velocity?.z ?? 0) / 20 * this.#bowLeadFactor;
     let aimX = tx; let aimY = ty; let aimZ = tz; let pitch = 0;
     for (let i = 0; i < 4; i += 1) {
       const dx = aimX - eyeX; const dz = aimZ - eyeZ; const d = Math.hypot(dx, dz);
@@ -353,6 +361,7 @@ export class CombatFollower {
       if (!this.#targetPlayers) return false;
       return this.#targetTypes === undefined || this.#targetTypes.has('minecraft:player');
     }
+    if (this.#targetPassiveTypes?.has(entity.type)) return true;
     if (entity.hostile === false) return false;
     if (this.#targetTypes !== undefined) return this.#targetTypes.has(entity.type);
     if (entity.hostile === true) return true;

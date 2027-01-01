@@ -45,7 +45,7 @@ public record BodyConfig(boolean enabled, int port, int senseRadius, int senseVe
         int senseRadius = readInt(properties, "sense_radius", 5, 1, 8);
         int senseVertical = readInt(properties, "sense_vertical", 4, 1, 8);
         int senseFov = readInt(properties, "sense_fov", 360, 30, 360);
-        int entityRadius = readInt(properties, "entity_radius", 16, 0, 32);
+        int entityRadius = readInt(properties, "entity_radius", 16, 0, 128);
         int maxEntities = readInt(properties, "max_entities", 24, 0, 64);
         String token = loadOrCreateToken(configDir.resolve("playerbody.token"));
         return new BodyConfig(enabled, port, senseRadius, senseVertical, senseFov, entityRadius, maxEntities, token);

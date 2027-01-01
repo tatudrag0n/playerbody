@@ -1,0 +1,55 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2027-01-01T07:17:31.390Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_enchanted_potions_crit_aggressive",
+  "stage": "pillars",
+  "human_opponent": true,
+  "agentName": "Player30",
+  "opponentName": "PvPOpponent",
+  "summary": {
+    "total": 1,
+    "agentWins": 0,
+    "opponentWins": 0
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_enchanted_potions_crit_aggressive",
+      "stage": "pillars",
+      "winner": "error",
+      "passed": false,
+      "duration_ms": 1800910,
+      "error": "human did not move or look before the ready timeout",
+      "agent": {
+        "health": 0,
+        "minHealth": 20,
+        "healthLost": 0,
+        "deaths": 0,
+        "attacks": 0,
+        "targetSwitches": 0,
+        "pathLength": 0,
+        "maxSpeed": 0,
+        "maxStep": 0,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 0,
+        "minHealth": 20,
+        "healthLost": 0,
+        "deaths": 0,
+        "attacks": null,
+        "targetSwitches": null,
+        "pathLength": 0,
+        "maxSpeed": 0,
+        "maxStep": 0,
+        "leaseGaps": 0
+      },
+      "agentName": "Player30",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": true
+    }
+  ]
+}

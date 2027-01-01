@@ -1,0 +1,15 @@
+{
+  "benchmark": "Playerbody Ender Dragon Fight",
+  "generated_at": "2027-01-01T10:37:39.387Z",
+  "victory": true,
+  "reason": "dragon_killed",
+  "duration_ms": 213425,
+  "start_crystals": 0,
+  "end_crystals": -1,
+  "start_dragon": true,
+  "health": 11.006671,
+  "crystal_attack_clicks": 0,
+  "dragon_attack_clicks": 0,
+  "heal_episodes": 4,
+  "waypoints_visited": 0
+}

@@ -240,3 +240,12 @@ test('switches from bow to the melee weapon inside bowMinDistance', () => {
   assert.ok(command);
   assert.equal(command.select_slot, 1);
 });
+
+test('can target a passive end crystal while keeping dragon parts excluded', () => {
+  const crystal: SenseEntity = { id: 30, type: 'minecraft:end_crystal', x: 20, y: 90, z: 0, distance: 20, hostile: false, height: 2, width: 2 };
+  const part: SenseEntity = { id: 31, type: 'minecraft:ender_dragon', x: 0, y: 80, z: 0, distance: 10, hostile: false, height: 2, width: 2 };
+  const main: SenseEntity = { id: 32, type: 'minecraft:ender_dragon', x: 0, y: 80, z: 0, distance: 10, hostile: true, height: 8, width: 16 };
+  const f = new CombatFollower({ targetTypes: ['minecraft:ender_dragon'], targetPassiveTypes: ['minecraft:end_crystal'], targetPriority: ['minecraft:end_crystal'], maxTargetDistance: 128, alignmentToleranceDeg: 30, pitchToleranceDeg: 40 });
+  f.next(stateWith([part, main, crystal], { now_ms: 1000 }));
+  assert.equal(f.targetId, 30);
+});
