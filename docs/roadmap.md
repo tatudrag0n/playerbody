@@ -67,7 +67,7 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 
 - Done: `targetPlayers`, living-entity `blocking`/`using_item`, `shieldBetweenAttacks` with a one-tick shield release before attacking, strafing collision flips.
 - Done: `benchmarks/pvp.ts` with two real clients, RCON arena/loadout setup, scripted sparring and `--human-opponent`.
-- Results: final `duel_axe` 5/5 and `duel_basic` 5/5 vs scripted opponents; axe mirror 2/3, sword shield mirror 1/3. The recommended profile is not unbeatable. On 2027-01-01 the user played a fair both-axe mirror; the agent won in 7.69 s with 8.4 health left.
+- Results: final `duel_axe` 5/5 and `duel_basic` 5/5 vs scripted opponents; axe mirror 2/3, sword shield mirror 1/3. The recommended profile is not unbeatable. On 2027-01-01 the user played a fair both-axe mirror; the agent won in 7.69 s with 8.4 health left, then won a five-round same-loadout series 4–1.
 - Done in v0.6.1: optional golden-apple healing (1/3 final, 2/3 dev; 3/6 combined, not a measured advantage). Next: broader human baseline, potions, bows, sprint-reset combos, weapon switching and team fights. See [pvp.md](pvp.md).
 
 ## M4 — Long-horizon play
@@ -95,7 +95,7 @@ The v0.4.0 run passed 21/21 trials (7 scenarios × 3 repeats). The first prototy
 - [x] Melee combat controller and Combat Benchmark v0.1 (v0.4; 21/21 final trials).
 - [x] Creeper/enderman handling, shields and critical-hit jumping (v0.5).
 - [x] Player targeting, shield-between-attacks timing and two-client PvP benchmark (v0.6; 10/10 vs scripted).
-- [x] First human PvP match (2027-01-01; fair both-axe mirror, agent won 7.69 s, 8.4 health left).
+- [x] First human PvP match (2027-01-01; fair both-axe mirror, agent won 7.69 s, 8.4 health left; five-round series agent 4–1).
 - [ ] Broad human PvP baseline.
 - [x] Optional golden-apple healing for PvP (v0.6.1; 3/6 across final+dev healing axe mirrors).
 - [ ] Potions, bow/ranged weapons, open-terrain kiting, packet loss and boss fights.
