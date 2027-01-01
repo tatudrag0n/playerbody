@@ -4,7 +4,7 @@
 
 PlayerBody is an open-source **native body for Minecraft Java Edition agents**. An external agent sees a player-centric observation and drives the same inputs a player has: look, walk, sprint, jump, sneak, attack, use, and hotbar selection. No teleport, no noclip, no server plugin, no world edits. The body is a Fabric client mod; the brain stays outside the game and speaks **BodyLink v0** over loopback HTTP.
 
-> **Status: v0.6.1 developer preview (Minecraft Java 26.4.1).** The body now includes **player-vs-player duels**: a two-client PvP benchmark, player targeting, opponent shield/item-use observation, shield-between-attacks timing, and optional golden-apple healing. The recommended iron axe profile beat scripted shield-strafing opponents 5/5; in a fair both-axe mirror duel the agent beat the user in 7.69 s with 8.4 health left (both started at 20.0), then won a five-round same-loadout human series 4–1. Broader mob combat, FOV, parkour and the interaction layer remain included. See [PvP rules](docs/pvp.md), [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
+> **Status: v0.7.0 developer preview (Minecraft Java 26.4.1).** The body now includes **player-vs-player duels**: a two-client PvP benchmark, player targeting, opponent shield/item-use observation, shield-between-attacks timing, and optional golden-apple healing. The recommended iron axe profile beat scripted shield-strafing opponents 5/5; in a fair both-axe mirror duel the agent beat the user in 7.69 s with 8.4 health left (both started at 20.0), then won a five-round same-loadout human series 4–1. v0.7.0 adds bow aiming, pillars/blocks/open-sky stages, enchanted gear, healing potions, tipped arrows and sword opening timing. Broader mob combat, FOV, parkour and the interaction layer remain included. See [PvP rules](docs/pvp.md), [Current evidence](#current-evidence) and [Roadmap](docs/roadmap.md).
 
 ![PlayerBody icon](src/main/resources/assets/playerbody/icon.png)
 
@@ -83,7 +83,7 @@ Requirements: Minecraft **Java Edition 26.4.1**, Fabric Loader **0.20.1 or newer
 
    ```sh
    curl http://127.0.0.1:8734/v0/health
-   # {"ok":true,"name":"playerbody","version":"0.6.1","protocol":0}
+   # {"ok":true,"name":"playerbody","version":"0.7.0","protocol":0}
    curl -H "Authorization: Bearer $(cat ~/.minecraft/config/playerbody.token)" \
         http://127.0.0.1:8734/v0/state
    ```
@@ -186,7 +186,7 @@ See [docs/design.md](docs/design.md) for the principles, threading model, securi
 
 ## Scope and honest limitations
 
-v0.6.1 is a movement + interaction + melee/PvP body, not a complete Minecraft agent.
+v0.7.0 is a movement + interaction + melee/PvP body, not a complete Minecraft agent.
 
 - Implemented: look, forward/back/strafe, jump, sprint, sneak, leases, stop, nearby line-of-sight terrain/entities (including hitbox, Enemy status, velocity, creeper swelling, opponent shield/item use), optional FOV cone, hotbar contents and selection, attack/use, block breaking with progress, block placement, held item use, screen observation and close, TypeScript client, waypoint follower, gap-aware `ParkourFollower`, `CombatFollower` (creeper evasion, shield, critical hits, target priority, player targeting, golden-apple healing), seeded parkour courses, one-block step-down scenario, combat benchmark, two-client PvP benchmark and movement benchmark runner.
 - **Not yet implemented:** potions and other consumables beyond golden apples, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, a broad human PvP baseline (one mirror duel is recorded), 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, obstacle avoidance or general path planning, inventory GUI operation, crafting, container management, chat, sleeping, trading, portals. See [Roadmap](docs/roadmap.md).
@@ -201,7 +201,7 @@ v0.6.1 is a movement + interaction + melee/PvP body, not a complete Minecraft ag
 ```sh
 ./gradlew test            # Java unit tests (lease state, strict input parser, interaction state/parser)
 ./gradlew build           # compile, test, package the Fabric mod
-npm --prefix sdk test     # SDK / follower / parkour / combat / PvP / CLI tests (63 tests)
+npm --prefix sdk test     # SDK / follower / parkour / combat / PvP / CLI tests (66 tests)
 npm --prefix sdk run typecheck
 ```
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-PlayerBody v0.6.1 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and a first two-client PvP layer and benchmark. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
+PlayerBody v0.7.0 is a working movement body with same-level gap/parkour locomotion, a first player-legal interaction layer, a broader melee mob combat controller, and a first two-client PvP layer and benchmark. The destination is player-level play in real Minecraft. This is a direction, not a promise of dates.
 
 ## M0 — Native movement body (done for v0.1)
 

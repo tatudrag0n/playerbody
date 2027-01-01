@@ -1,4 +1,4 @@
-# PlayerBody PvP duels (v0.6.1)
+# PlayerBody PvP duels (v0.7.0)
 
 Breadth work after v0.6.1 (bow, stages, enchanted gear, potions) is recorded in [pvp-breadth.md](pvp-breadth.md).
 

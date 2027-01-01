@@ -1,4 +1,4 @@
-# PvP breadth on main (after v0.6.1)
+# PvP breadth (v0.7.0)
 
 This page records the post-v0.6.1 breadth work: new stages, a bow policy, sword-only opening timing, dynamic weapon switching, and advanced item loadouts. It is not a claim that the agent beats the user in every situation; the honest human record is below.
 

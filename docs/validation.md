@@ -1,6 +1,6 @@
-# Validation notes — v0.6.1 (2026-12-31)
+# Validation notes — v0.7.0 (2026-12-31)
 
-This page records what was actually executed for the v0.6.1 developer preview, on which software, and what the evidence does not cover. v0.6 adds player-target PvP, a two-client PvP benchmark, `blocking`/`using_item` entity observation, and shield-between-attacks timing; v0.6.1 adds optional golden-apple healing. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
+This page records what was actually executed for the v0.7.0 developer preview, on which software, and what the evidence does not cover. v0.6 adds player-target PvP, a two-client PvP benchmark, `blocking`/`using_item` entity observation, and shield-between-attacks timing; v0.6.1 adds optional golden-apple healing. Earlier evidence is retained below. Raw reports are in [`benchmarks/results/`](../benchmarks/results/).
 
 ## Environment
 
@@ -27,7 +27,7 @@ The test server and its RCON password are local test artifacts and are not commi
 | `gradlew test` — `InputCommandParserTest` | 6/6 passed |
 | `gradlew test` — `InteractionControlTest` | 8/8 passed |
 | `gradlew test` — `InteractionParserTest` | 6/6 passed |
-| `npm --prefix sdk test` | 63/63 passed |
+| `npm --prefix sdk test` | 66/66 passed |
 | `npm --prefix sdk run typecheck` | passed, no errors |
 | `tsc -p benchmarks/tsconfig.json` | passed, no errors |
 | `gradlew build` | passed (compile, test, validateAccessWidener, jar) |
