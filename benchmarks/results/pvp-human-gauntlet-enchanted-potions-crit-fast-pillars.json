@@ -1,0 +1,55 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2027-01-01T06:46:46.110Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_enchanted_potions_crit_fast",
+  "stage": "pillars",
+  "human_opponent": true,
+  "agentName": "Player30",
+  "opponentName": "PvPOpponent",
+  "summary": {
+    "total": 1,
+    "agentWins": 0,
+    "opponentWins": 1
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_enchanted_potions_crit_fast",
+      "stage": "pillars",
+      "winner": "opponent",
+      "passed": false,
+      "duration_ms": 34403,
+      "agent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 6,
+        "targetSwitches": 0,
+        "pathLength": 91.03685170843434,
+        "maxSpeed": 14.774412640762717,
+        "maxStep": 0.6374578340972875,
+        "leaseGaps": 0,
+        "criticalAttacks": 6
+      },
+      "opponent": {
+        "health": 16.470398,
+        "minHealth": 16.470398,
+        "healthLost": 3.5296020000000006,
+        "deaths": 0,
+        "attacks": null,
+        "targetSwitches": null,
+        "pathLength": 124.57164923955555,
+        "maxSpeed": 8.347821584802467,
+        "maxStep": 0.35875492762085315,
+        "leaseGaps": 0
+      },
+      "agentName": "Player30",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": true
+    }
+  ]
+}
