@@ -32,7 +32,7 @@ function usage(): string {
     '  --token-file PATH         Agent token file (default SDK discovery).',
     '  --opponent-token-file P   Opponent token file (default same as agent).',
     '  --scenario ID             PvP scenario. Default: first scenario.',
-    '  --stage ID                Stage: iron_arena (default), pillars, open_sky.',
+    '  --stage ID                Stage: iron_arena (default), pillars, blocks, open_sky.',
     '  --rounds N                Number of duels. Default 1.',
     '  --human-opponent          Do not control the opponent client; a human plays it.',
     '  --scripted-opponent       Required to control both clients with scripted policies.',
@@ -131,6 +131,7 @@ const PVP_IRON_BUILD = [
 const PVP_STAGES: Record<string, PvpStage> = {
   iron_arena: { id: 'iron_arena', title: 'Closed iron arena', commands: [...PVP_COMMON_COMMANDS, ...PVP_IRON_BUILD], agentStart: [10.5, 201, -6.5, 0, 0], opponentStart: [10.5, 201, 6.5, 180, 0], agentSpawn: '10 201 -6', opponentSpawn: '10 201 6' },
   pillars: { id: 'pillars', title: 'Four-pillar cover arena', commands: [...PVP_COMMON_COMMANDS, ...PVP_IRON_BUILD, 'fill 4 201 -4 4 203 -4 minecraft:stone', 'fill 16 201 -4 16 203 -4 minecraft:stone', 'fill 4 201 4 4 203 4 minecraft:stone', 'fill 16 201 4 16 203 4 minecraft:stone'], agentStart: [10.5, 201, -6.5, 0, 0], opponentStart: [10.5, 201, 6.5, 180, 0], agentSpawn: '10 201 -6', opponentSpawn: '10 201 6' },
+  blocks: { id: 'blocks', title: 'Central wall and scattered block cover', commands: [...PVP_COMMON_COMMANDS, ...PVP_IRON_BUILD, 'fill 8 201 0 12 202 0 minecraft:stone', 'fill 5 201 -3 5 201 -3 minecraft:stone', 'fill 15 201 -3 15 201 -3 minecraft:stone', 'fill 5 201 3 5 201 3 minecraft:stone', 'fill 15 201 3 15 201 3 minecraft:stone'], agentStart: [10.5, 201, -6.5, 0, 0], opponentStart: [10.5, 201, 6.5, 180, 0], agentSpawn: '10 201 -6', opponentSpawn: '10 201 6' },
   open_sky: { id: 'open_sky', title: 'Open-roof iron arena', commands: [...PVP_COMMON_COMMANDS, 'fill -4 201 -14 24 205 14 minecraft:air', 'fill -3 200 -13 23 200 13 minecraft:stone', 'fill -3 201 -13 23 204 -13 minecraft:stone', 'fill -3 201 13 23 204 13 minecraft:stone', 'fill -3 201 -13 -3 204 13 minecraft:stone', 'fill 23 201 -13 23 204 13 minecraft:stone'], agentStart: [10.5, 201, -6.5, 0, 0], opponentStart: [10.5, 201, 6.5, 180, 0], agentSpawn: '10 201 -6', opponentSpawn: '10 201 6' },
 };
 

@@ -1,0 +1,54 @@
+{
+  "benchmark": "Playerbody PvP Benchmark",
+  "version": "0.1.0",
+  "generated_at": "2027-01-01T06:35:21.240Z",
+  "node": "v26.15.1",
+  "platform": "win32",
+  "scenario": "duel_enchanted_potions",
+  "stage": "blocks",
+  "human_opponent": true,
+  "agentName": "Player30",
+  "opponentName": "PvPOpponent",
+  "summary": {
+    "total": 1,
+    "agentWins": 0,
+    "opponentWins": 1
+  },
+  "results": [
+    {
+      "round": 1,
+      "scenario": "duel_enchanted_potions",
+      "stage": "blocks",
+      "winner": "opponent",
+      "passed": false,
+      "duration_ms": 28805,
+      "agent": {
+        "health": 0,
+        "minHealth": 0,
+        "healthLost": 20,
+        "deaths": 1,
+        "attacks": 13,
+        "targetSwitches": 0,
+        "pathLength": 87.39802550136984,
+        "maxSpeed": 14.368131513519,
+        "maxStep": 0.5571739985641909,
+        "leaseGaps": 0
+      },
+      "opponent": {
+        "health": 5.8130665,
+        "minHealth": 5.8130665,
+        "healthLost": 14.1869335,
+        "deaths": 0,
+        "attacks": null,
+        "targetSwitches": null,
+        "pathLength": 111.92105649813267,
+        "maxSpeed": 9.560214378199188,
+        "maxStep": 0.4463713048513488,
+        "leaseGaps": 0
+      },
+      "agentName": "Player30",
+      "opponentName": "PvPOpponent",
+      "humanOpponent": true
+    }
+  ]
+}

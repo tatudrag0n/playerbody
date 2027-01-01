@@ -9,6 +9,7 @@ This page records the post-v0.6.1 breadth work: new stages, a bow policy, sword-
 - `iron_arena` — the original closed 25×25 interior with ceiling lights.
 - `pillars` — same arena plus four 3-high stone pillars at (4,−4), (16,−4), (4,4), (16,4).
 - `open_sky` — the same floor and walls without the roof or light blocks; time is day.
+- `blocks` — the closed arena plus a central 5×2 stone wall and four scattered stone blocks.
 
 Stage geometry is defined in `PVP_STAGES` in `benchmarks/pvp.ts`; the stage id is included in reports.
 
@@ -53,6 +54,8 @@ Loadout fields include `secondary`, `arrows`, `arrowItem`, `extraItems`, and `go
 | `bow_mirror` on `open_sky` | loss 14.48 s, opponent at 20.0 |
 | `duel_tipped_bow` on `open_sky` | loss 15.56 s, opponent at 20.0 |
 | `duel_enchanted_potions` on `pillars` | **win 36.68 s**, agent health 11.0 |
+| `duel_enchanted_potions` on `iron_arena` | loss 41.68 s, opponent 13.5 |
+| `duel_enchanted_potions` on `blocks` | loss 28.80 s, opponent 5.8 |
 
 The user asked for wins in varied situations; that is not yet achieved. The one advanced-gear win is recorded, but the axe, sword-shield, bow, and tipped-bow scenarios are still human losses. Potions are limited to healing; crossbow, trident, mace, harming potions, and sprint-reset combos are not modeled.
 
