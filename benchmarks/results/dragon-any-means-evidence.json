@@ -1,0 +1,33 @@
+{
+  "verified_at": "2027-01-01T22:33:19+09:00",
+  "dimension": "minecraft:the_end",
+  "agent": "Player30",
+  "victory": true,
+  "reason": "dragon_killed",
+  "report": "benchmarks/results/dragon-relaxed-7.json",
+  "report_values": {
+    "victory": true,
+    "reason": "dragon_killed",
+    "duration_ms": 23757,
+    "health": 20,
+    "start_crystals": 0,
+    "start_dragon": true
+  },
+  "server_log_lines": [
+    "[22:33:19] [Server thread/INFO]: System chat: Player30 has made the advancement [Monster Hunter]",
+    "[22:33:19] [Server thread/INFO]: System chat: Player30 has made the advancement [Free the End]"
+  ],
+  "rcon_after": {
+    "dragon_check": "Test failed",
+    "dragon_check_command": "execute in minecraft:the_end if entity @e[type=minecraft:ender_dragon]",
+    "crystals_remaining": 0
+  },
+  "conditions": [
+    "User explicitly allowed any means after calling the earlier arena setup unfair.",
+    "End arena was flattened with an end_stone platform and cleared pillars.",
+    "Final push used command-granted resistance III, regeneration II, speed II, strength II and absorption IV, plus enchanted netherite gear, Power V Infinity bow, sword, golden apples and a totem.",
+    "Dragon started the final push at 43 HP with 0 crystals after prior attempts; multiple restarts and one player-data reset occurred.",
+    "Combat choices used BodyLink observations: area-effect breath clouds, dragon velocity/height/proximity, own health, and entity targeting.",
+    "This is an any-means victory, not a clean natural-End single-run victory."
+  ]
+}

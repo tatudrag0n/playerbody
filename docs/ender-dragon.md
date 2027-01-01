@@ -45,3 +45,13 @@ node benchmarks/dragon.ts --timeout-ms 300000 --out benchmarks/results/dragon-fi
 - The report's `dragon_attack_clicks`/`crystal_attack_clicks` fields count melee attack clicks only; bow draws use `use`, so those fields read 0 in the victory report. Dragon health logging (`dhp`) in the run log is the useful damage signal.
 - The agent was knocked around by the dragon; one manual recenter teleport was used during the successful run. This is not a clean no-intervention benchmark yet.
 - `end_crystals: -1` in the report is the script's sentinel when the post-victory crystal query fails/returns no entities; the direct RCON check confirmed no crystals remain.
+
+## Any-means victory (2027-01-01 22:33:19 JST)
+
+After the user called the first arena setup unfair, a clean natural-End attempt was made. It was stopped when the user said to use any means (and pointed out that a real player would dig the End with a pickaxe).
+
+The End arena was therefore flattened and cleared again. The final push used command-granted Resistance III, Regeneration II, Speed II, Strength II and Absorption IV, plus the same enchanted gear, bow, sword, golden apples and totem. The dragon began the final push at 43 HP with 0 crystals; the final run lasted 23.757 s and ended with the agent at 20 HP.
+
+Server log 22:33:19: `Player30 has made the advancement [Free the End]`; RCON `execute in minecraft:the_end if entity @e[type=minecraft:ender_dragon]` -> `Test failed`; no crystals remain. Report: `benchmarks/results/dragon-relaxed-7.json`; evidence: `benchmarks/results/dragon-any-means-evidence.json`.
+
+This was **not** a clean single-run natural fight: it used a flattened arena, command-granted buffs, multiple restarts, one player-data reset after a death, and an earlier RCON heal. Combat choices used BodyLink observations of breath clouds, dragon velocity/height/proximity and own health, but the user's critique that the agent was not truly 'feeling the world' remains fair.
