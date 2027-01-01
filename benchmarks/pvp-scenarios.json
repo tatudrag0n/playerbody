@@ -598,6 +598,75 @@
           }
         ]
       }
+    },
+    {
+      "id": "duel_enchanted_potions_crit_aggressive",
+      "title": "Critical axe + potions — aggressive, no shield between attacks",
+      "description": "Critical jumps with threshold 0.85 and shieldBetweenAttacks false to attack more often in the falling window.",
+      "agent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 300,
+        "shield": true,
+        "shieldBetweenAttacks": false,
+        "healBelow": 8,
+        "healItem": "minecraft:potion",
+        "healDurationMs": 1800,
+        "healRetreat": true,
+        "criticalHits": true,
+        "attackCooldownThreshold": 0.85
+      },
+      "opponent": {
+        "targetPlayers": true,
+        "strafe": true,
+        "strafeIntervalMs": 600,
+        "shield": true,
+        "shieldBetweenAttacks": true,
+        "healBelow": 8,
+        "healItem": "minecraft:potion",
+        "healDurationMs": 1800,
+        "healRetreat": true
+      },
+      "agentLoadout": {
+        "mainhand": "minecraft:iron_axe[enchantments={\"minecraft:sharpness\":5}]",
+        "helmet": "minecraft:iron_helmet[enchantments={\"minecraft:protection\":4}]",
+        "chest": "minecraft:iron_chestplate[enchantments={\"minecraft:protection\":4}]",
+        "legs": "minecraft:iron_leggings[enchantments={\"minecraft:protection\":4}]",
+        "feet": "minecraft:iron_boots[enchantments={\"minecraft:protection\":4}]",
+        "offhand": "minecraft:shield[enchantments={\"minecraft:unbreaking\":3}]",
+        "extraItems": [
+          {
+            "slot": 4,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          }
+        ]
+      },
+      "opponentLoadout": {
+        "mainhand": "minecraft:iron_axe[enchantments={\"minecraft:sharpness\":5}]",
+        "helmet": "minecraft:iron_helmet[enchantments={\"minecraft:protection\":4}]",
+        "chest": "minecraft:iron_chestplate[enchantments={\"minecraft:protection\":4}]",
+        "legs": "minecraft:iron_leggings[enchantments={\"minecraft:protection\":4}]",
+        "feet": "minecraft:iron_boots[enchantments={\"minecraft:protection\":4}]",
+        "offhand": "minecraft:shield[enchantments={\"minecraft:unbreaking\":3}]",
+        "extraItems": [
+          {
+            "slot": 4,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          },
+          {
+            "slot": 5,
+            "item": "minecraft:potion[potion_contents={potion:\"minecraft:strong_healing\"}]",
+            "count": 1
+          }
+        ]
+      }
     }
   ]
 }
